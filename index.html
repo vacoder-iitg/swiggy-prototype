@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy NutriAI — AI Healthy Meal Personalisation Prototype</title>
+  <meta
+    name="description"
+    content="Interactive Swiggy Food & Instamart prototype featuring AI menu nutrition inference, messy-request full-day meal planning, behavioral learning & hostel group prediction, Photo-to-Plan thali scanner, and monthly Budget-Saver mode."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23fc8019'/%3E%3Ctext x='18' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='21' fill='white'%3ES%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Swiggy Consumer Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <a href="#top" class="brand-logo" id="brand-home-link">
+          <div class="swiggy-glyph" aria-hidden="true">S</div>
+          <div class="brand-title">
+            <span class="brand-name">
+              Swiggy
+              <span class="feature-tag">NutriAI</span>
+            </span>
+            <span class="delivery-loc" id="active-location-label">
+              <strong>Brahmaputra Hostel, Block B</strong> • 9 mins Instamart / 24 mins Food
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="persona-switcher" role="group" aria-label="Student Persona Switcher">
+          <span class="persona-label">Profile</span>
+          <button type="button" class="persona-btn active" id="persona-btn-aarav" data-persona="aarav">
+            Aarav (Eggetarian)
+          </button>
+          <button type="button" class="persona-btn" id="persona-btn-rohan" data-persona="rohan">
+            Rohan (Veg Gym)
+          </button>
+          <button type="button" class="persona-btn" id="persona-btn-aman" data-persona="aman">
+            Aman (Veg Exam)
+          </button>
+        </div>
+
+        <button type="button" class="cart-trigger-btn" id="open-cart-btn">
+          <span>Food + Instamart Tray</span>
+          <span class="cart-count-badge" id="cart-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell" id="top">
+    <!-- Hero Live Personalisation Summary -->
+    <section class="hero-strip" aria-labelledby="main-heading">
+      <div class="hero-copy">
+        <h1 id="main-heading">AI Healthy Meal Personalisation across Food &amp; Instamart</h1>
+        <p id="persona-summary-line">
+          Inferring missing macro data across local menus, turning messy hostel constraints into full-day plans, and keeping monthly budgets on pace.
+        </p>
+      </div>
+      <div class="live-macro-hud">
+        <div class="hud-stat">
+          <span class="hud-stat-label">Daily Protein Goal</span>
+          <span class="hud-stat-value accent-green" id="hud-protein-target">90 g</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat-label">Target Daily Cap</span>
+          <span class="hud-stat-value accent-orange" id="hud-daily-budget">₹300</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat-label">Tray Protein / ₹</span>
+          <span class="hud-stat-value" id="hud-tray-summary">0 g • ₹0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Core AI Feature Navigation Tabs -->
+    <nav class="pillar-nav" aria-label="NutriAI Feature Modules">
+      <button type="button" class="pillar-tab active" id="tab-btn-nutrition" data-tab="nutrition">
+        <span class="pillar-num">1</span>
+        <span class="pillar-tab-text">
+          <span class="pillar-tab-title">Missing Nutrition AI</span>
+          <span class="pillar-tab-sub">Infers protein, kcal &amp; score</span>
+        </span>
+      </button>
+
+      <button type="button" class="pillar-tab" id="tab-btn-planner" data-tab="planner">
+        <span class="pillar-num">2</span>
+        <span class="pillar-tab-text">
+          <span class="pillar-tab-title">Messy Prompt Day Plan</span>
+          <span class="pillar-tab-sub">Food + Instamart ₹300 plan</span>
+        </span>
+      </button>
+
+      <button type="button" class="pillar-tab" id="tab-btn-predict" data-tab="predict">
+        <span class="pillar-num">3</span>
+        <span class="pillar-tab-text">
+          <span class="pillar-tab-title">Learns &amp; Predicts</span>
+          <span class="pillar-tab-sub">Rohan vs Aman + Group of 3</span>
+        </span>
+      </button>
+
+      <button type="button" class="pillar-tab" id="tab-btn-photo" data-tab="photo">
+        <span class="pillar-num">4</span>
+        <span class="pillar-tab-text">
+          <span class="pillar-tab-title">Photo-to-Plan</span>
+          <span class="pillar-tab-sub">Mess thali &amp; menu gap-fixer</span>
+        </span>
+      </button>
+
+      <button type="button" class="pillar-tab" id="tab-btn-budget" data-tab="budget">
+        <span class="pillar-num">5</span>
+        <span class="pillar-tab-text">
+          <span class="pillar-tab-title">Budget-Saver Mode</span>
+          <span class="pillar-tab-sub">₹1,800 pace alert &amp; swaps</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- PILLAR 1: AI CREATES THE NUTRITION DATA THAT DOESN'T EXIST          -->
+    <!-- =================================================================== -->
+    <section class="pillar-panel active" id="panel-nutrition" aria-labelledby="p1-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="p1-heading">AI Creates the Menu Nutrition Data That Doesn’t Exist</h2>
+          <p>
+            Swiggy menus rarely list macros — a dish called “Power Bowl” shows zero numbers. NutriAI parses dish names, descriptions, cooking fats, and standard Indian restaurant container weights (350g–500g) to estimate protein, calories, and a Healthy Score.
+          </p>
+        </div>
+
+        <div class="mode-switch-bar" role="group" aria-label="Toggle Raw vs AI Menu">
+          <button type="button" class="mode-switch-btn" id="toggle-raw-menu">
+            Standard Swiggy Menu (Today)
+          </button>
+          <button type="button" class="mode-switch-btn active" id="toggle-ai-menu">
+            NutriAI Enriched Menu
+          </button>
+        </div>
+      </div>
+
+      <div class="two-col-layout">
+        <!-- Left: Restaurant Menu List -->
+        <div class="surface-card">
+          <div class="card-section-title">
+            <span>BowlCo &amp; Campus Kitchens • 4.4 ★ (24 mins)</span>
+            <span class="channel-badge channel-food">Swiggy Food</span>
+          </div>
+          <p class="card-section-sub">
+            Switch between “Standard Swiggy Menu” and “NutriAI Enriched” above, or click <strong>Why these numbers?</strong> on any dish to inspect the AI portion decomposition.
+          </p>
+
+          <div class="menu-list" id="menu-items-container"></div>
+        </div>
+
+        <!-- Right: AI Decomposition Inspector + Custom Dish Estimator -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+          <div class="surface-card" id="dish-inspector-card">
+            <div class="card-section-title">
+              <span>AI Portion &amp; Ingredient Breakdown</span>
+              <span class="feature-tag" id="inspector-confidence-tag">92% Confidence</span>
+            </div>
+            <p class="card-section-sub" id="inspector-dish-title">
+              Inspecting: Tandoori Paneer Power Bowl
+            </p>
+            <div id="inspector-breakdown-body"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-section-title">
+              <span>Test Any Unlabeled Swiggy Dish Live</span>
+            </div>
+            <p class="card-section-sub">
+              Paste any restaurant dish name &amp; menu description with zero nutrition numbers to run NutriAI estimation.
+            </p>
+
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-dish-preset="butter-chicken">
+                Butter Chicken Kulcha Bowl
+              </button>
+              <button type="button" class="preset-chip" data-dish-preset="rajma-chawal">
+                Homestyle Rajma Chawal
+              </button>
+              <button type="button" class="preset-chip" data-dish-preset="soya-shawarma">
+                Tandoori Soya Chaap Wheat Roll
+              </button>
+            </div>
+
+            <form id="custom-dish-form">
+              <div class="form-field">
+                <label for="custom-dish-name">Dish Name</label>
+                <input
+                  type="text"
+                  id="custom-dish-name"
+                  class="text-input"
+                  value="Smoky Paneer Tikka &amp; Chickpea Power Bowl"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="custom-dish-desc">Menu Description &amp; Typical Portion</label>
+                <textarea
+                  id="custom-dish-desc"
+                  class="textarea-input"
+                  rows="2"
+                >Char-grilled paneer cubes tossed with spiced kala chana, brown jeera rice, roasted peanuts and mint yogurt chutney (450g bowl)</textarea>
+              </div>
+              <button type="submit" class="primary-orange-btn" id="estimate-dish-btn" style="width: 100%;">
+                Estimate Protein, Calories &amp; Health Score
+              </button>
+            </form>
+
+            <div id="custom-dish-output" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PILLAR 2: AI UNDERSTANDS MESSY REQUESTS AND PLANS THE DAY           -->
+    <!-- =================================================================== -->
+    <section class="pillar-panel" id="panel-planner" aria-labelledby="p2-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="p2-heading">AI Understands Messy Student Requests &amp; Plans the Full Day</h2>
+          <p>
+            No checkbox filter can combine workout splits, exam stress, daily rupee caps, Jain / no-onion-garlic rules, and hostel appliances across both <strong>Swiggy Food</strong> and <strong>Swiggy Instamart</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="prompt-composer">
+        <div class="card-section-title" style="margin-bottom: 8px;">
+          <span>Ask NutriAI in plain Hinglish or English</span>
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
+            Cross-platform Food + Instamart solver
+          </span>
+        </div>
+
+        <div class="preset-chips">
+          <button type="button" class="preset-chip" id="preset-legday-btn" data-prompt-preset="legday">
+            Leg day + Exam week + ₹300 + No onion-garlic + Mini fridge
+          </button>
+          <button type="button" class="preset-chip" id="preset-allnighter-btn" data-prompt-preset="allnighter">
+            All-nighter study till 3am, ₹240 max, pure veg, electric kettle only
+          </button>
+          <button type="button" class="preset-chip" id="preset-recovery-btn" data-prompt-preset="recovery">
+            Pull day hypertrophy, ₹390 budget, lactose-free, classes 9am–5pm
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <textarea
+            id="messy-prompt-input"
+            class="textarea-input"
+            rows="2"
+            style="flex: 1; min-width: 260px; font-size: 14px; font-weight: 500;"
+          >Leg day tomorrow, exam week, ₹300 for the whole day, no onion-garlic, hostel has a mini fridge.</textarea>
+          <button type="button" class="primary-orange-btn" id="generate-day-plan-btn">
+            Build Full-Day Plan
+          </button>
+        </div>
+
+        <div class="parsed-signals-bar" id="parsed-constraints-bar"></div>
+      </div>
+
+      <div class="plan-summary-banner" id="day-plan-summary-banner"></div>
+
+      <div class="day-timeline" id="day-plan-cards-container"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PILLAR 3: AI LEARNS AND PREDICTS                                    -->
+    <!-- =================================================================== -->
+    <section class="pillar-panel" id="panel-predict" aria-labelledby="p3-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="p3-heading">AI Learns Individual Habits &amp; Predicts Hostel Group Orders</h2>
+          <p>
+            Rohan and Aman are both vegetarian gym-goers in the same hostel — yet they receive completely different meal plans because of learned late-night ordering times, curd dislikes, exam schedules, and month-end budgets.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rohan vs Aman Side-by-Side Comparison -->
+      <div class="persona-compare-grid" id="rohan-aman-comparison"></div>
+
+      <div class="equal-col-layout">
+        <!-- Proactive Group of 3 Prediction -->
+        <div class="group-predict-card">
+          <div class="card-section-title">
+            <span>Proactive Hostel Group-of-3 Prediction</span>
+            <span class="channel-badge channel-food">9:15 PM Window</span>
+          </div>
+          <p class="card-section-sub">
+            NutriAI noticed 3 gym-goers within 180m (Brahmaputra Block B) consistently order high-protein dinners between 9:10 PM and 9:30 PM — forming a group cart before anyone has to text on WhatsApp.
+          </p>
+
+          <div class="hostel-radar" id="group-peers-container"></div>
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+              background: var(--swiggy-orange-soft);
+              padding: 12px 14px;
+              border-radius: 12px;
+              margin-top: 12px;
+              flex-wrap: wrap;
+            "
+          >
+            <div>
+              <strong style="font-size: 13.5px; color: var(--text-primary); display: block;">
+                Save ₹83 total (₹0 delivery + 15% Trio Protein Bundle)
+              </strong>
+              <span style="font-size: 12px; color: var(--text-secondary);" id="group-status-text">
+                2 of 3 hostelmates active • Auto-dispatches at 9:15 PM
+              </span>
+            </div>
+            <button type="button" class="primary-orange-btn" id="join-group-order-btn">
+              Lock My 9:15 PM Slot
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekly AI Order History Note + Behavioral Simulator -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="weekly-note-card">
+            <div class="card-section-title">
+              <span>Weekly Note from Order History</span>
+              <span class="feature-tag">Sunday Digest</span>
+            </div>
+            <p
+              id="weekly-ai-note-copy"
+              style="font-size: 14.5px; font-weight: 700; margin: 10px 0 8px; line-height: 1.45;"
+            ></p>
+            <p id="weekly-ai-note-sub" style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px;"></p>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="secondary-teal-btn" id="accept-weekly-fix-btn">
+                Yes, Auto-Add Thursdays
+              </button>
+              <button type="button" class="preset-chip" id="simulate-habit-btn" style="padding: 9px 14px;">
+                Simulate New 10:10 PM Order Signal
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-section-title">
+              <span>Learned Taste &amp; Timing Signals (Live Memory)</span>
+            </div>
+            <ul class="habit-list" id="active-learned-signals-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PILLAR 4: PHOTO-TO-PLAN (HOSTEL MESS THALI OR MENU)                 -->
+    <!-- =================================================================== -->
+    <section class="pillar-panel" id="panel-photo" aria-labelledby="p4-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="p4-heading">Photo-to-Plan: Snap Your Hostel Mess Thali or Canteen Menu</h2>
+          <p>
+            Students already paid for their hostel mess. Instead of pushing a ₹250 replacement meal, NutriAI scores their plate in seconds (<strong>“22 g protein, low fiber”</strong>) and suggests one ₹25–₹35 <strong>Swiggy Instamart</strong> add-on to close the macro gap.
+          </p>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <div class="mode-switch-bar">
+            <button type="button" class="mode-switch-btn active" id="scan-sample-thali-btn">
+              Hostel Mess Thali
+            </button>
+            <button type="button" class="mode-switch-btn" id="scan-sample-menu-btn">
+              Night Canteen Menu
+            </button>
+          </div>
+
+          <label
+            for="photo-upload-input"
+            class="preset-chip"
+            style="cursor: pointer; font-weight: 700; padding: 8px 14px; background: var(--bg-surface);"
+          >
+            Upload Photo
+          </label>
+          <input type="file" id="photo-upload-input" accept="image/*" style="display: none;" />
+        </div>
+      </div>
+
+      <div class="two-col-layout">
+        <!-- Left: Visual Plate / Menu Stage with AI Bounding Pins -->
+        <div class="surface-card">
+          <div class="card-section-title" style="margin-bottom: 10px;">
+            <span id="scanner-stage-title">Detected: Tuesday Hostel Lunch Thali</span>
+            <span class="feature-tag" id="scanner-score-pill">22 g Protein • Low Fiber</span>
+          </div>
+
+          <div class="scanner-stage" id="scanner-stage-box">
+            <img
+              src="./assets/hostel-mess-thali.jpg"
+              alt="Hostel mess stainless steel thali being analyzed by Swiggy NutriAI"
+              class="scanner-img"
+              id="scanner-thali-img"
+            />
+            <img
+              src="./assets/canteen-menu.jpg"
+              alt="Printed hostel night canteen menu card analyzed by Swiggy NutriAI"
+              class="scanner-img"
+              id="scanner-menu-img"
+              style="display: none;"
+            />
+            <img
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              alt="Custom uploaded meal photo analyzed by Swiggy NutriAI"
+              class="scanner-img"
+              id="scanner-custom-img"
+              style="display: none;"
+            />
+            <div id="scanner-hotspots-layer"></div>
+          </div>
+        </div>
+
+        <!-- Right: AI Diagnosis + 1-Tap Instamart Add-on Fix -->
+        <div class="surface-card" id="photo-analysis-panel"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PILLAR 5: BUDGET-SAVER MODE                                         -->
+    <!-- =================================================================== -->
+    <section class="pillar-panel" id="panel-budget" aria-labelledby="p5-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="p5-heading">Budget-Saver Mode: Monthly Pace Guard &amp; Early Smart Swaps</h2>
+          <p>
+            Tell NutriAI <strong>“₹1,800 left for the month”</strong>. It tracks daily spend velocity, warns early when you’re ₹200 over pace, and swaps high-markup items for high-protein Instamart &amp; homestyle combos before your wallet hits zero.
+          </p>
+        </div>
+      </div>
+
+      <div id="budget-pace-alert-container"></div>
+
+      <div class="two-col-layout">
+        <!-- Left: Monthly Controls + Burn-down SVG Curve -->
+        <div class="surface-card">
+          <div class="card-section-title">
+            <span>Monthly Wallet &amp; Burn-Down Forecast</span>
+            <span id="budget-daily-allowance-badge" class="channel-badge channel-instamart">
+              ₹150 / day safe pace
+            </span>
+          </div>
+          <p class="card-section-sub">
+            Adjust your remaining monthly allowance or days left to test how NutriAI recalculates pace and swaps meals.
+          </p>
+
+          <div class="equal-col-layout" style="margin-bottom: 16px;">
+            <div class="form-field" style="margin-bottom: 0;">
+              <label for="monthly-budget-input">Remaining Monthly Budget (₹)</label>
+              <input
+                type="number"
+                id="monthly-budget-input"
+                class="text-input"
+                min="600"
+                max="8000"
+                step="50"
+                value="1800"
+              />
+            </div>
+
+            <div class="form-field" style="margin-bottom: 0;">
+              <label for="days-left-input">
+                Days Left in Month: <strong id="days-left-readout">12 days</strong>
+              </label>
+              <input
+                type="range"
+                id="days-left-input"
+                min="5"
+                max="25"
+                value="12"
+                style="margin-top: 8px; accent-color: var(--swiggy-orange);"
+              />
+            </div>
+          </div>
+
+          <div class="chart-wrap" id="budget-svg-chart-container"></div>
+        </div>
+
+        <!-- Right: Early Smart Swaps -->
+        <div class="surface-card">
+          <div class="card-section-title">
+            <span>Proactive Protein-Preserving Swaps</span>
+            <button type="button" class="secondary-teal-btn" id="apply-all-swaps-btn" style="padding: 7px 12px; font-size: 12px;">
+              Apply All Swaps
+            </button>
+          </div>
+          <p class="card-section-sub">
+            Each swap lowers cost while keeping or increasing total daily protein so you never sacrifice gym recovery at month-end.
+          </p>
+
+          <div id="budget-swaps-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified Swiggy Food + Instamart Cart Drawer -->
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Unified Swiggy Food and Instamart Tray">
+    <div class="cart-header">
+      <div>
+        <h3 style="font-size: 17px; font-weight: 800;">Unified NutriAI Tray</h3>
+        <span style="font-size: 12px; color: var(--text-secondary);">
+          Splits 10-min Instamart &amp; scheduled Swiggy Food automatically
+        </span>
+      </div>
+      <button
+        type="button"
+        id="close-cart-btn"
+        style="font-size: 20px; font-weight: 700; color: var(--text-secondary); padding: 4px 8px;"
+        aria-label="Close Tray"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="cart-body" id="cart-items-body"></div>
+
+    <div class="cart-footer" id="cart-footer-summary"></div>
+  </aside>
+
+  <!-- Interactive Toast Feedback -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
