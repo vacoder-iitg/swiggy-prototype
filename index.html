@@ -157,122 +157,105 @@
         <span class="pill-orange">Swiggy Student NutriAI • Live Personalised Feature</span>
       </div>
 
-      <!-- Personalised History Hero -->
+      <!-- Simple Personalised Hero -->
       <section class="personal-hero" aria-labelledby="hero-heading">
-        <div style="max-width: 680px;">
-          <span class="pill-green" id="current-diet-mode-badge">
-            Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)
-          </span>
-        <h1 id="hero-heading" style="margin-top: 8px;">
-          Welcome back, Aarav — Personalised Meals, FudAI Protein Scanner &amp; 30-Day Huge Offers
-        </h1>
-        <p style="font-size: 13.5px; color: var(--text-secondary);">
-          Trained on your past 90 days of orders: you regularly eat <strong>grilled paneer bowls, homestyle toor/moong dal, whole-wheat rotis, farm eggs, and sprouts</strong>.
-        </p>
-        <div class="history-tags">
-          <span class="history-tag">✓ Top Habit: Paneer &amp; Dal Bowls (18 orders)</span>
-          <span class="history-tag">✓ Morning Staple: Boiled Eggs &amp; Curd (14 orders)</span>
-          <span class="history-tag">✓ Continuous Upload Streak: 29 Days Verified</span>
-        </div>
-      </div>
-
-      <div class="hero-kpis">
-        <div class="kpi-box">
-          <span class="kpi-label">Active Protein Target</span>
-          <span class="kpi-val" style="color: var(--swiggy-green);" id="kpi-protein-val">65 g / day</span>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Monthly AI Savings</span>
-          <span class="kpi-val" style="color: var(--swiggy-orange-hover);" id="kpi-savings-val">₹2,186</span>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Today’s FudAI Points</span>
-          <span class="kpi-val" id="kpi-today-pts-val">0 / +50 Pts</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4 Distinct Navigation Panels (Panel 3 = FudAI Click/Upload Analyzer, Panel 4 = Separate 30-Day Huge Offers Panel) -->
-    <nav class="nav-tabs" aria-label="Aarav Personalised Modules">
-      <button type="button" class="nav-tab active" data-tab="plan" id="tab-btn-plan">
-        <span class="tab-step">1</span>
-        <span>
-          <span class="tab-title">Veg / Non-Veg &amp; ICMR Sliders</span>
-          <span class="tab-sub">ICMR 'My Plate' AI meals, monthly plan &amp; savings</span>
-        </span>
-      </button>
-
-      <button type="button" class="nav-tab" data-tab="share" id="tab-btn-share">
-        <span class="tab-step">2</span>
-        <span>
-          <span class="tab-title">Share Order with Friends</span>
-          <span class="tab-sub">Instant 60% OFF on Delivery Charge</span>
-        </span>
-      </button>
-
-      <button type="button" class="nav-tab" data-tab="fudai" id="tab-btn-fudai">
-        <span class="tab-step">3</span>
-        <span>
-          <span class="tab-title">Click / Upload Photo (FudAI)</span>
-          <span class="tab-sub">Analyze protein first → then earn +50 pts</span>
-        </span>
-      </button>
-
-      <button type="button" class="nav-tab" data-tab="rewards" id="tab-btn-rewards">
-        <span class="tab-step">4</span>
-        <span>
-          <span class="tab-title">30-Day Streak &amp; Huge Offers</span>
-          <span class="tab-sub" id="tab-rewards-sub">🔒 29/30 Continuous Days (1 upload left)</span>
-        </span>
-      </button>
-    </nav>
-
-    <!-- =================================================================== -->
-    <!-- PANEL 1: VEG / NON-VEG MODE -> ICMR MULTI-SLIDERS -> AI AUTO-FOODS  -->
-    <!-- =================================================================== -->
-    <section class="view-panel active" id="panel-plan">
-      <!-- STEP A (BEFORE SLIDERS): VEG vs NON-VEG ICMR DIETARY PREFERENCE -->
-      <div class="diet-mode-bar" aria-label="Dietary Preference Veg or Non-Veg">
         <div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span class="pill-green" id="icmr-table-ref-badge">ICMR-NIN Table 1.2a (Vegetarian Reference)</span>
-            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Step 1 • Choose Dietary Preference First</span>
+          <span class="pill-green" id="current-diet-mode-badge">
+            Pure Veg • 72g Protein • 2,000 Kcal
+          </span>
+          <h1 id="hero-heading" style="margin-top: 8px;">
+            Hi Aarav, Your AI Meal Plan
+          </h1>
+        </div>
+
+        <div class="hero-kpis">
+          <div class="kpi-box">
+            <span class="kpi-label">Daily Protein</span>
+            <span class="kpi-val" style="color: var(--swiggy-green);" id="kpi-protein-val">72 g / day</span>
           </div>
-          <h2 style="font-size: 17px; font-weight: 800; margin-top: 4px;">
-            Select Veg or Non-Veg Diet Mode (ICMR 'My Plate for the Day')
-          </h2>
+          <div class="kpi-box">
+            <span class="kpi-label">Monthly Saved</span>
+            <span class="kpi-val" style="color: var(--swiggy-orange-hover);" id="kpi-savings-val">₹2,465</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Today’s Points</span>
+            <span class="kpi-val" id="kpi-today-pts-val">0 / +50 Pts</span>
+          </div>
         </div>
+      </section>
 
-        <div class="diet-toggle-group">
-          <button type="button" class="diet-toggle-btn active-veg" id="diet-btn-veg" data-diet-mode="veg">
-            <span class="fssai-mark veg" aria-hidden="true"></span>
-            <span>Pure Vegetarian (ICMR 1.2a)</span>
-          </button>
-          <button type="button" class="diet-toggle-btn" id="diet-btn-nonveg" data-diet-mode="nonveg">
-            <span class="fssai-mark nonveg" aria-hidden="true"></span>
-            <span>Non-Vegetarian (ICMR 1.2b)</span>
-          </button>
-        </div>
-      </div>
+      <!-- 4 Simple Navigation Panels -->
+      <nav class="nav-tabs" aria-label="Aarav Personalised Modules">
+        <button type="button" class="nav-tab active" data-tab="plan" id="tab-btn-plan">
+          <span class="tab-step">1</span>
+          <span>
+            <span class="tab-title">Meal Plan &amp; Sliders</span>
+            <span class="tab-sub">Diet, sliders &amp; custom plans</span>
+          </span>
+        </button>
 
-      <!-- STEP B: MULTI-SLIDER ICMR NUTRIENT & FOOD-GROUP PERSONALISATION DECK -->
-      <div class="protein-slider-card">
-        <div class="section-head">
+        <button type="button" class="nav-tab" data-tab="share" id="tab-btn-share">
+          <span class="tab-step">2</span>
+          <span>
+            <span class="tab-title">Share with Friends</span>
+            <span class="tab-sub">60% OFF on Delivery Charge</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="fudai" id="tab-btn-fudai">
+          <span class="tab-step">3</span>
+          <span>
+            <span class="tab-title">Scan Meal Photo</span>
+            <span class="tab-sub">FudAI protein check → +50 pts</span>
+          </span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="rewards" id="tab-btn-rewards">
+          <span class="tab-step">4</span>
+          <span>
+            <span class="tab-title">30-Day Rewards</span>
+            <span class="tab-sub" id="tab-rewards-sub">🔒 29/30 Days (1 upload left)</span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- =================================================================== -->
+      <!-- PANEL 1: VEG / NON-VEG MODE -> SLIDERS -> AI AUTO-FOODS             -->
+      <!-- =================================================================== -->
+      <section class="view-panel active" id="panel-plan">
+        <!-- VEG vs NON-VEG TOGGLE -->
+        <div class="diet-mode-bar" aria-label="Dietary Preference Veg or Non-Veg">
           <div>
-            <h2 id="slider-heading">
-              ICMR-NIN Nutrient &amp; Food-Group Sliders: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">72 g Protein • 2,000 Kcal (ICMR Veg Baseline)</span>
-            </h2>
-            <p style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
-              Adjust any slider below — NutriAI automatically enforces ICMR macro energy balance (~15–20% Protein, ≤30% Fat, ~50–55% Carbs, ≤25–30g Sugar restriction), recalculates IFCT vitamins &amp; minerals (Tables 1.3–1.5), and selects the best matching Swiggy meals.
-            </p>
+            <h2 style="font-size: 16px; font-weight: 800;">Diet Preference</h2>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span class="pill-orange" id="slider-tier-pill">98% ICMR Guideline Match</span>
-            <button type="button" class="friend-chip" id="reset-icmr-baseline-btn" style="padding: 6px 12px; font-size: 11.5px;">
-              ↺ Reset to Official ICMR 2000 Kcal Plate
+
+          <div class="diet-toggle-group">
+            <button type="button" class="diet-toggle-btn active-veg" id="diet-btn-veg" data-diet-mode="veg">
+              <span class="fssai-mark veg" aria-hidden="true"></span>
+              <span>Pure Veg</span>
+            </button>
+            <button type="button" class="diet-toggle-btn" id="diet-btn-nonveg" data-diet-mode="nonveg">
+              <span class="fssai-mark nonveg" aria-hidden="true"></span>
+              <span>Non-Veg</span>
             </button>
           </div>
         </div>
+
+        <!-- NUTRITION SLIDERS -->
+        <div class="protein-slider-card">
+          <div class="section-head">
+            <div>
+              <h2 id="slider-heading">
+                Nutrition Sliders: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">72g Protein • 2,000 Kcal</span>
+              </h2>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="pill-orange" id="slider-tier-pill">98% Balanced</span>
+              <button type="button" class="friend-chip" id="reset-icmr-baseline-btn" style="padding: 6px 12px; font-size: 11.5px;">
+                ↺ Reset
+              </button>
+            </div>
+          </div>
 
         <div class="icmr-sliders-grid">
           <!-- Slider 1: Daily Energy (Kcal) -->

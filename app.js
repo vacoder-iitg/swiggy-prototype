@@ -1172,10 +1172,12 @@
 
   function syncTopKPIs() {
     const { totalSaved } = calculateMonthlySavingsNumbers();
-    const modeLabel = state.dietMode === 'veg' ? 'ICMR 1.2a Pure Veg' : 'ICMR 1.2b Non-Veg';
+    const modeLabel = state.dietMode === 'veg' ? 'Pure Veg' : 'Non-Veg';
 
-    document.getElementById('current-diet-mode-badge').textContent =
-      `${modeLabel}: ${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal • ≤${state.fatTarget}g Fat`;
+    const dietBadgeEl = document.getElementById('current-diet-mode-badge');
+    if (dietBadgeEl) {
+      dietBadgeEl.textContent = `${modeLabel} • ${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal`;
+    }
     document.getElementById('kpi-protein-val').textContent = `${state.proteinTarget} g / day`;
     document.getElementById('kpi-savings-val').textContent = `₹${totalSaved.toLocaleString('en-IN')}`;
 
@@ -1190,32 +1192,33 @@
 
     const headerStreak = document.getElementById('header-streak-pill');
     headerStreak.innerHTML = `
-      <span>${state.continuousStreakDays >= 30 ? '🎉 30/30 Huge Offers Unlocked!' : `🔥 ${state.continuousStreakDays}/30 Continuous Days`}</span>
+      <span>${state.continuousStreakDays >= 30 ? '🎉 30/30 Unlocked!' : `🔥 ${state.continuousStreakDays}/30 Days`}</span>
       <span>•</span>
-      <span>${state.totalPoints.toLocaleString('en-IN')} NutriPoints</span>
+      <span>${state.totalPoints.toLocaleString('en-IN')} Pts</span>
     `;
 
     const tabRewardsSub = document.getElementById('tab-rewards-sub');
     if (state.continuousStreakDays >= 30) {
-      tabRewardsSub.textContent = '🎉 30/30 UNLOCKED • Claim 65% OFF!';
+      tabRewardsSub.textContent = '🎉 30/30 Unlocked • Claim Offers';
     } else {
-      tabRewardsSub.textContent = `🔒 ${state.continuousStreakDays}/30 Continuous Days (1 upload left)`;
+      tabRewardsSub.textContent = `🔒 ${state.continuousStreakDays}/30 Days (1 upload left)`;
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 4. PANEL 1: VEG/NON-VEG SELECTOR, 6 ICMR SLIDERS, MY PLATE TABLE & AI MEALS
+  // 4. PANEL 1: VEG/NON-VEG SELECTOR, SLIDERS & AI MEALS
   // ---------------------------------------------------------------------------
   function renderPlanView() {
     const isVeg = state.dietMode === 'veg';
     const base = ICMR_BASELINES[state.dietMode];
 
-    // 1. Sync Veg / Non-Veg toggle buttons & ICMR Table badge
+    // 1. Sync Veg / Non-Veg toggle buttons
     const vegBtn = document.getElementById('diet-btn-veg');
     const nvBtn = document.getElementById('diet-btn-nonveg');
     vegBtn.className = `diet-toggle-btn ${isVeg ? 'active-veg' : ''}`;
     nvBtn.className = `diet-toggle-btn ${!isVeg ? 'active-nonveg' : ''}`;
-    document.getElementById('icmr-table-ref-badge').textContent = base.shortRef;
+    const refBadge = document.getElementById('icmr-table-ref-badge');
+    if (refBadge) refBadge.textContent = isVeg ? 'Pure Veg' : 'Non-Veg';
 
     // 2. Sync all 6 slider DOM positions & live percentage labels
     document.getElementById('slider-icmr-kcal').value = state.energyTarget;
@@ -1233,9 +1236,9 @@
     document.getElementById('val-icmr-protein').textContent = `${state.proteinTarget} g (${pEnergyPct}% E)`;
     document.getElementById('val-icmr-cereals').textContent = `${state.cerealsTarget} g (${cEnergyPct}% E)`;
     document.getElementById('val-icmr-fat').textContent = `${state.fatTarget} g (${fEnergyPct}% E)`;
-    document.getElementById('ref-icmr-protein').textContent = `ICMR Ref: ${base.protein}g (${isVeg ? '15%' : '16%'} E)`;
-    document.getElementById('ref-icmr-cereals').textContent = `ICMR: ${base.cereals}g (${isVeg ? '42%' : '45%'} E)`;
-    document.getElementById('ref-icmr-fat').textContent = `ICMR: ${base.fat}g (30% E)`;
+    document.getElementById('ref-icmr-protein').textContent = `Target: ${base.protein}g`;
+    document.getElementById('ref-icmr-cereals').textContent = `Target: ${base.cereals}g`;
+    document.getElementById('ref-icmr-fat').textContent = `Max: ${base.fat}g`;
     document.getElementById('val-icmr-sugar').textContent =
       state.sugarLimit === 0 ? '0 g (Zero Sugar)' : `≤ ${state.sugarLimit} g / day`;
 
@@ -1246,17 +1249,17 @@
       `${state.vegFruitTarget} g (~${Math.round(plate.totals.fibre)}g Fibre)`;
 
     document.getElementById('slider-protein-readout').textContent =
-      `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Vegetarian' : 'Non-Veg'})`;
-    document.getElementById('slider-tier-pill').textContent = `${plate.compliance}% ICMR Guideline Match`;
+      `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Veg' : 'Non-Veg'})`;
+    document.getElementById('slider-tier-pill').textContent = `${plate.compliance}% Balanced`;
 
-    // 4. AI Auto-Select & Scale Top 3 Swiggy Meals for Active Veg/Non-Veg + ICMR Sliders
+    // 4. AI Auto-Select & Scale Top 3 Swiggy Meals
     const recommended = selectBestIcmrMeals(plate);
     state.currentRecommendedMeals = recommended;
 
     document.getElementById('recommended-section-heading').textContent = isVeg
-      ? 'AI Auto-Selected Best Vegetarian Swiggy Meals (ICMR Table 1.2a Match)'
-      : 'AI Auto-Selected Best Non-Vegetarian Swiggy Meals (ICMR Table 1.2b Match)';
-    document.getElementById('inline-diet-mode-label').textContent = isVeg ? 'Pure Vegetarian' : 'Non-Vegetarian';
+      ? 'Recommended Pure Veg Meals'
+      : 'Recommended Non-Veg Meals';
+    document.getElementById('inline-diet-mode-label').textContent = isVeg ? 'Pure Veg' : 'Non-Veg';
     document.getElementById('inline-protein-label').textContent =
       `${state.proteinTarget}g P • ${state.energyTarget.toLocaleString('en-IN')} Kcal • ≤${state.fatTarget}g Fat`;
     document.getElementById('recommended-icmr-badge').textContent =
