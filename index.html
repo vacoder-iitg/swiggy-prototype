@@ -241,9 +241,6 @@
           <h2 style="font-size: 17px; font-weight: 800; margin-top: 4px;">
             Select Veg or Non-Veg Diet Mode (ICMR 'My Plate for the Day')
           </h2>
-          <p style="font-size: 12.5px; color: var(--text-secondary);">
-            Switching mode loads the official ICMR-NIN 2000 Kcal baseline (<strong>Table 1.2a Veg: 72g P, 66g Fat, 85g Pulses, 300ml Milk/Curd</strong> vs <strong>Table 1.2b Non-Veg: 79g P, 67g Fat, 70g Chicken/Meat/Eggs + 55g Pulses</strong>) and filters every Swiggy dish accordingly.
-          </p>
         </div>
 
         <div class="diet-toggle-group">
@@ -383,27 +380,28 @@
       <div class="grid-2">
         <div class="card">
           <div class="section-head">
-            <h3>AI 30-Day ICMR Monthly Plan &amp; Fulfilling Restaurants</h3>
+            <h3 id="plan-schedule-heading">AI Customised Plan &amp; Fulfilling Restaurants</h3>
             <span class="pill-green" id="monthly-total-protein-pill">2,160 g protein / month</span>
           </div>
-          <p class="section-desc">
-            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your ICMR-balanced monthly rotation:
+          <p class="section-desc" id="plan-schedule-desc">
+            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your active recurring rotation:
           </p>
           <div id="monthly-schedule-container" style="margin-bottom: 18px;"></div>
           <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
-            Verified Restaurants Providing Your Monthly Plan
+            Verified Restaurants Providing Your Plan
           </h4>
           <div id="partner-restaurants-container"></div>
         </div>
 
         <div class="card">
           <div class="section-head">
-            <h3>AI Subscription &amp; Bulk-Order Savings</h3>
-            <span class="pill-orange">Smart Wallet</span>
+            <h3>Customise Plan &amp; AI Auto-Subscription Savings</h3>
+            <span class="pill-orange" id="ai-auto-off-pill">AI Auto-Off Active</span>
           </div>
           <p class="section-desc">
-            Exact monthly savings versus ordering single meals every day when combining a monthly restaurant subscription and bulk weekly crates:
+            Choose Monthly, Weekly Alternate Days, Every Friday Night, or pick your own days &amp; meal slot — AI automatically reduces your bill based on your subscription schedule:
           </p>
+          <div id="custom-plan-builder" style="margin-bottom: 14px;"></div>
           <div id="subscription-options-container"></div>
           <div class="savings-highlight-box" id="monthly-savings-summary"></div>
         </div>
