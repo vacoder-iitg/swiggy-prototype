@@ -4,9 +4,10 @@ Working interactive prototype built specifically for **Aarav Sharma (Brahmaputra
 
 ## 4 Core Modules
 
-1. **Previous-Data Balanced Diet Baseline → Protein Slider (`65g` to `140g/day`), Monthly Plan & Bulk Savings**
-   - Starts with a **Balanced Diet (`65g/day`)** baseline inferred from Aarav's 42 past Swiggy orders (*grilled paneer bowls, homestyle toor/moong dal, wheat rotis, boiled eggs, and sprouts*).
-   - Sliding the **Daily Protein Target** higher dynamically updates today's healthy dishes, builds a **30-Day Monthly Meal Plan**, maps **Verified Partner Restaurants** (*BowlCo Campus Kitchen*, *FitTiffin Homestyle Mess*, *Tandoor & Greens*, and *Swiggy Instamart Hostel Hub*), and calculates **Monthly Subscription (20% off) + Bulk Weekly Crate (11% off)** rupee savings.
+1. **Veg / Non-Veg Dietary Mode + 6 ICMR-NIN 'My Plate for the Day' Sliders → AI Auto-Selected Swiggy Meals, Monthly Plan & Bulk Savings**
+   - **Step 1 (Before Sliders) — Pure Vegetarian vs Non-Vegetarian Selector**: Switches between official **ICMR-NIN Table 1.2a Vegetarian (`2,000 Kcal`, `72g P`, `66g Fat`, `250g Cereals/Millets`, `85g Pulses`, `300ml Milk/Curd`, `35g Nuts`)** and **ICMR-NIN Table 1.2b Non-Vegetarian (`2,000 Kcal`, `79g P`, `67g Fat`, `260g Cereals/Millets`, `70g Chicken/Fish/Eggs + 55g Pulses`, `300ml Milk/Curd`, `30g Nuts`)**.
+   - **Step 2 — 6 Coupled ICMR Nutrient & Food-Group Sliders**: *Daily Energy (`1,600–2,800 Kcal`)*, *Daily Protein (`55–145g`)*, *Cereals & Millets (`150–360g`)*, *Total Fat Cap (`40–90g`, ≤30% energy)*, *Vegetables, GLV & Whole Fruits (`300–750g`, excluding potato & avoiding fruit juices)*, and *Added Sugar Limit (`0–30g`, auto-reducing cereals when sugar increases per ICMR Table 1.2 footnote)*.
+   - **Live IFCT Fibre, Vitamin & Mineral Yield (Tables 1.3, 1.4 & 1.5)**: Computes dietary fibre, Calcium, Iron, Zinc, Magnesium, Vitamin C, Folate (B9), and Vitamin D3 per 100g raw weights, auto-ranks compliant Swiggy meals, maps **Verified Partner Restaurants**, and calculates **Monthly Subscription (20% off) + Bulk Weekly ICMR Crate (11% off)** rupee savings.
 
 2. **Share Order with Friends (`60% OFF on Delivery Charge`)**
    - Lets Aarav add 1 or more hostel friends to share an order.

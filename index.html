@@ -107,8 +107,8 @@
       <button type="button" class="nav-tab active" data-tab="plan" id="tab-btn-plan">
         <span class="tab-step">1</span>
         <span>
-          <span class="tab-title">Balanced Diet &amp; Protein Slider</span>
-          <span class="tab-sub">Monthly AI plan, kitchens &amp; bulk savings</span>
+          <span class="tab-title">Veg / Non-Veg &amp; ICMR Sliders</span>
+          <span class="tab-sub">ICMR 'My Plate' AI meals, monthly plan &amp; savings</span>
         </span>
       </button>
 
@@ -138,64 +138,206 @@
     </nav>
 
     <!-- =================================================================== -->
-    <!-- PANEL 1: BALANCED BASELINE -> PROTEIN SLIDER -> MONTHLY PLAN & BULK -->
+    <!-- PANEL 1: VEG / NON-VEG MODE -> ICMR MULTI-SLIDERS -> AI AUTO-FOODS  -->
     <!-- =================================================================== -->
     <section class="view-panel active" id="panel-plan">
+      <!-- STEP A (BEFORE SLIDERS): VEG vs NON-VEG ICMR DIETARY PREFERENCE -->
+      <div class="diet-mode-bar" aria-label="Dietary Preference Veg or Non-Veg">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="pill-green" id="icmr-table-ref-badge">ICMR-NIN Table 1.2a (Vegetarian Reference)</span>
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Step 1 • Choose Dietary Preference First</span>
+          </div>
+          <h2 style="font-size: 17px; font-weight: 800; margin-top: 4px;">
+            Select Veg or Non-Veg Diet Mode (ICMR 'My Plate for the Day')
+          </h2>
+          <p style="font-size: 12.5px; color: var(--text-secondary);">
+            Switching mode loads the official ICMR-NIN 2000 Kcal baseline (<strong>Table 1.2a Veg: 72g P, 66g Fat, 85g Pulses, 300ml Milk/Curd</strong> vs <strong>Table 1.2b Non-Veg: 79g P, 67g Fat, 70g Chicken/Meat/Eggs + 55g Pulses</strong>) and filters every Swiggy dish accordingly.
+          </p>
+        </div>
+
+        <div class="diet-toggle-group">
+          <button type="button" class="diet-toggle-btn active-veg" id="diet-btn-veg" data-diet-mode="veg">
+            <span class="fssai-mark veg" aria-hidden="true"></span>
+            <span>Pure Vegetarian (ICMR 1.2a)</span>
+          </button>
+          <button type="button" class="diet-toggle-btn" id="diet-btn-nonveg" data-diet-mode="nonveg">
+            <span class="fssai-mark nonveg" aria-hidden="true"></span>
+            <span>Non-Vegetarian (ICMR 1.2b)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP B: MULTI-SLIDER ICMR NUTRIENT & FOOD-GROUP PERSONALISATION DECK -->
       <div class="protein-slider-card">
         <div class="section-head">
           <div>
             <h2 id="slider-heading">
-              Adjust Your Daily Protein Goal: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">65 g / day (Balanced Diet Baseline)</span>
+              ICMR-NIN Nutrient &amp; Food-Group Sliders: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">72 g Protein • 2,000 Kcal (ICMR Veg Baseline)</span>
             </h2>
-            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
-              Starts at your healthy Balanced Diet baseline from previous orders. Slide right if you want more protein — NutriAI rebuilds today’s options, your <strong>30-day monthly restaurant plan</strong>, and <strong>subscription + bulk savings</strong>.
+            <p style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
+              Adjust any slider below — NutriAI automatically enforces ICMR macro energy balance (~15–20% Protein, ≤30% Fat, ~50–55% Carbs, ≤25–30g Sugar restriction), recalculates IFCT vitamins &amp; minerals (Tables 1.3–1.5), and selects the best matching Swiggy meals.
             </p>
           </div>
-          <span class="pill-orange" id="slider-tier-pill">Balanced Everyday Mode</span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="pill-orange" id="slider-tier-pill">98% ICMR Guideline Match</span>
+            <button type="button" class="friend-chip" id="reset-icmr-baseline-btn" style="padding: 6px 12px; font-size: 11.5px;">
+              ↺ Reset to Official ICMR 2000 Kcal Plate
+            </button>
+          </div>
         </div>
 
-        <input
-          type="range"
-          id="protein-goal-slider"
-          class="protein-range-input"
-          min="65"
-          max="140"
-          step="15"
-          value="65"
-          aria-label="Daily Protein Target Slider"
-        />
-        <div class="slider-stops">
-          <span>65g (Balanced Diet)</span>
-          <span>80g (Active Fit)</span>
-          <span>95g (Lean Muscle)</span>
-          <span>110g (Strength Split)</span>
-          <span>125g (High Hypertrophy)</span>
-          <span>140g (Max Athlete)</span>
+        <div class="icmr-sliders-grid">
+          <!-- Slider 1: Daily Energy (Kcal) -->
+          <div class="icmr-slider-tile primary-tile">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">1. Daily Energy (Kcal)</span>
+              <span class="icmr-slider-val" id="val-icmr-kcal">2,000 Kcal</span>
+            </div>
+            <input type="range" id="slider-icmr-kcal" min="1600" max="2800" step="100" value="2000" aria-label="Daily Energy Kcal Slider" />
+            <div class="icmr-slider-sub">
+              <span>1,600 (Cut)</span>
+              <span>ICMR Ref: 2,000 Kcal</span>
+              <span>2,800 (Active)</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Daily Protein (g) — kept id="protein-goal-slider" for continuity -->
+          <div class="icmr-slider-tile primary-tile green-accent">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">2. Daily Protein Target</span>
+              <span class="icmr-slider-val" id="val-icmr-protein">72 g (14.4% E)</span>
+            </div>
+            <input type="range" id="protein-goal-slider" min="55" max="145" step="5" value="72" aria-label="Daily Protein Target Slider" />
+            <div class="icmr-slider-sub">
+              <span>55g</span>
+              <span id="ref-icmr-protein">ICMR Ref: 72g (~15% E)</span>
+              <span>145g</span>
+            </div>
+          </div>
+
+          <!-- Slider 3:Cereals & Millets (g/day raw) — Table 1.2a: 250g (42% E), 1.2b: 260g (45% E), Table 1.3 Millets 7g fiber/100g -->
+          <div class="icmr-slider-tile">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">3. Cereals &amp; Millets (Carbs)</span>
+              <span class="icmr-slider-val" id="val-icmr-cereals">250 g (42% E)</span>
+            </div>
+            <input type="range" id="slider-icmr-cereals" min="150" max="360" step="10" value="250" aria-label="Cereals and Millets Slider" />
+            <div class="icmr-slider-sub">
+              <span>150g Low-Carb</span>
+              <span id="ref-icmr-cereals">ICMR: 250g (42% E)</span>
+              <span>360g High</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Total Fat Cap (g/day) — Table 1.2a: 66g (30% E), 1.2b: 67g (30% E) -->
+          <div class="icmr-slider-tile">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">4. Total Fat Cap (≤30% E)</span>
+              <span class="icmr-slider-val" id="val-icmr-fat">66 g (29.7% E)</span>
+            </div>
+            <input type="range" id="slider-icmr-fat" min="40" max="90" step="2" value="66" aria-label="Daily Total Fat Slider" />
+            <div class="icmr-slider-sub">
+              <span>40g Low-Oil</span>
+              <span id="ref-icmr-fat">ICMR: 66g (30% E)</span>
+              <span>90g</span>
+            </div>
+          </div>
+
+          <!-- Slider 5: Vegetables, GLV & Fresh Fruits (g/day) — ICMR: 400g Veg/GLV + 100g Fruits = 500g (excl. potato, avoid juices) -->
+          <div class="icmr-slider-tile green-accent">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">5. Vegetables, GLV &amp; Fruits</span>
+              <span class="icmr-slider-val" id="val-icmr-vegfruit">500 g (~38g Fiber)</span>
+            </div>
+            <input type="range" id="slider-icmr-vegfruit" min="300" max="750" step="50" value="500" aria-label="Vegetables GLV and Fruits Slider" />
+            <div class="icmr-slider-sub">
+              <span>300g</span>
+              <span>ICMR: 400g Veg + 100g Fruit</span>
+              <span>750g Rich</span>
+            </div>
+          </div>
+
+          <!-- Slider 6: Milk/Curd & Nuts/Seeds OR Added Sugar Cap — ICMR Note: Sugar restricted to 25-30g/day -->
+          <div class="icmr-slider-tile">
+            <div class="icmr-slider-head">
+              <span class="icmr-slider-title">6. Added Sugar Limit (ICMR Note)</span>
+              <span class="icmr-slider-val" id="val-icmr-sugar">≤ 20 g / day</span>
+            </div>
+            <input type="range" id="slider-icmr-sugar" min="0" max="30" step="5" value="20" aria-label="Added Sugar Restriction Slider" />
+            <div class="icmr-slider-sub">
+              <span>0g Zero-Sugar</span>
+              <span>ICMR Max: 25–30g/day</span>
+              <span>30g Cap</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE ICMR 'MY PLATE FOR THE DAY' AUTO-BALANCED ALLOCATION & IFCT MICRONUTRIENTS (TABLES 1.2–1.5) -->
+        <div class="icmr-plate-grid">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+              <strong style="font-size: 13px;" id="icmr-plate-table-title">
+                AI Auto-Adjusted ICMR 'My Plate for the Day' Food Groups (Raw Weight/Day)
+              </strong>
+              <span class="pill-green" id="icmr-energy-split-pill">15% P • 30% F • 55% C</span>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="icmr-table" aria-label="ICMR My Plate Food Groups Breakdown">
+                <thead>
+                  <tr>
+                    <th>ICMR Food Group</th>
+                    <th>Target / Day</th>
+                    <th>Energy</th>
+                    <th>Protein</th>
+                    <th>Fat / Carbs</th>
+                  </tr>
+                </thead>
+                <tbody id="icmr-food-groups-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+            <div>
+              <strong style="font-size: 13px; display: block; margin-bottom: 4px;">
+                IFCT Vitamin, Mineral &amp; Fibre Yield (Tables 1.3, 1.4 &amp; 1.5)
+              </strong>
+              <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px;">
+                Computed directly from per-100g raw IFCT values across your active Cereals/Millets, Pulses, Milk/Curd (300ml), GLV/Vegetables, Fruits, Nuts &amp; <span id="icmr-protein-source-span">Paneer/Soy</span>:
+              </p>
+              <div class="micro-grid" id="icmr-micronutrients-grid"></div>
+            </div>
+
+            <div id="icmr-ai-adjustment-banner" style="padding: 10px 12px; border-radius: 11px; background: var(--swiggy-orange-soft); border: 1px solid #fdba74; font-size: 12px; color: var(--text-primary);"></div>
+          </div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom: 20px;">
         <div class="section-head">
-          <h3>Recommended Healthy Options for You Today</h3>
-          <span style="font-size: 12px; font-weight: 700; color: var(--swiggy-green-dark);">
-            96% match with your past Paneer, Egg &amp; Homestyle Dal orders
+          <div>
+            <h3 id="recommended-section-heading">AI Auto-Selected Best Swiggy Meals (ICMR Vegetarian Match)</h3>
+            <p class="section-desc" style="margin-bottom: 0;">
+              Ranked automatically by NutriAI against your active <strong><span id="inline-diet-mode-label">Vegetarian</span> ICMR sliders</strong> (<strong id="inline-protein-label">72g P • 2,000 Kcal</strong>) — strictly filtering non-compliant oil, sugar, and dietary items.
+            </p>
+          </div>
+          <span class="pill-green" id="recommended-icmr-badge">
+            ✓ Whole Fruits &amp; GLV • Zero Potato Filler
           </span>
         </div>
-        <p class="section-desc">
-          Curated specifically from Aarav’s repeat preferences — dynamically scaled to your <strong id="inline-protein-label">65g</strong> daily protein setting.
-        </p>
 
-        <div class="grid-3" id="recommended-meals-grid"></div>
+        <div class="grid-3" id="recommended-meals-grid" style="margin-top: 14px;"></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="section-head">
-            <h3>AI 30-Day Monthly Plan &amp; Fulfilling Restaurants</h3>
-            <span class="pill-green" id="monthly-total-protein-pill">1,950 g protein / month</span>
+            <h3>AI 30-Day ICMR Monthly Plan &amp; Fulfilling Restaurants</h3>
+            <span class="pill-green" id="monthly-total-protein-pill">2,160 g protein / month</span>
           </div>
           <p class="section-desc">
-            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your monthly rotation:
+            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your ICMR-balanced monthly rotation:
           </p>
           <div id="monthly-schedule-container" style="margin-bottom: 18px;"></div>
           <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
@@ -534,6 +676,7 @@
     <img id="preload-thali" src="./assets/hostel-mess-thali.jpg" alt="" />
     <img id="preload-egg" src="./assets/egg-milk-breakfast.jpg" alt="" />
     <img id="preload-sprouts" src="./assets/sprouts-chaat-bowl.jpg" alt="" />
+    <img id="preload-chicken" src="./assets/chicken-millet-bowl.jpg" alt="" />
   </div>
 
   <script src="./fudai-engine.js"></script>

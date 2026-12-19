@@ -3,314 +3,271 @@
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // 1. AARAV SHARMA'S HISTORICAL DATA & PROTEIN SLIDER TIERS (65g -> 140g)
+  // 1. OFFICIAL ICMR-NIN 'MY PLATE FOR THE DAY' & IFCT TABLES (1.2a, 1.2b, 1.3, 1.4, 1.5)
+  //    Source: ICMR-NIN Dietary Guidelines for Indians & Indian Food Composition Tables (IFCT 2017)
   // ---------------------------------------------------------------------------
-  const PROTEIN_TIERS = {
-    65: {
-      modeName: 'Balanced Diet Baseline',
-      pill: 'Balanced Everyday Mode',
-      heroBadge: 'Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)',
-      dailySingleCost: 235,
-      meals: [
-        {
-          id: 'm-65-1',
-          name: 'Homestyle Toor Dal, Light Paneer & 2 Phulka Thali',
-          restaurant: 'FitTiffin Homestyle Kitchen',
-          price: 135,
-          protein: 24,
-          kcal: 510,
-          fats: 14,
-          image: './assets/hostel-mess-thali.jpg',
-          why: 'Matches 18 of your past balanced lunch orders — steady carbs, low oil, 24g complete protein.'
-        },
-        {
-          id: 'm-65-2',
-          name: '2 Boiled Farm Eggs + Spiced Moong Sprouts & Curd Cup',
-          restaurant: 'Swiggy Instamart + BowlCo',
-          price: 89,
-          protein: 22,
-          kcal: 340,
-          fats: 11,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'Your regular 8:30 AM hostel breakfast staple with gut-friendly curd and slow fiber.'
-        },
-        {
-          id: 'm-65-3',
-          name: 'Light Tandoori Paneer & Cucumber Millet Salad Bowl',
-          restaurant: 'BowlCo Campus Kitchen',
-          price: 149,
-          protein: 23,
-          kcal: 430,
-          fats: 13,
-          image: './assets/paneer-power-bowl.jpg',
-          why: 'Balanced dinner under 450 kcal matching your weekday low-gravy preference.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: '2 Boiled Eggs + Toned Milk / Sprouts Rotation', macro: '20g P • 310 kcal' },
-        { slot: 'Lunch (30d)', plan: 'Homestyle Toor/Moong Dal + Paneer Subzi + 2 Wheat Rotis', macro: '23g P • 510 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Light Grilled Paneer / Rajma Brown Rice Bowl', macro: '22g P • 440 kcal' }
-      ]
+  const ICMR_BASELINES = {
+    veg: {
+      tableRef: "ICMR-NIN Table 1.2a — 'My Plate for the Day' (Vegetarian, 2000 Kcal)",
+      shortRef: 'ICMR-NIN Table 1.2a (Vegetarian Reference)',
+      kcal: 2000,
+      protein: 72, // ~72g (15% energy)
+      fat: 66, // ~66g (30% energy)
+      cereals: 250, // 250g raw (42% energy, ~843 Kcal, ~25g P, ~172g C)
+      pulses: 85, // 85g raw (14% energy, ~274 Kcal, ~20g P, ~42g C)
+      animalMeatEgg: 0,
+      milkMl: 300, // 300ml (11% energy, ~216 Kcal, ~10g P, ~13g F)
+      vegGlv: 400, // 400g excl. potato (9% energy, ~174 Kcal, ~10g P)
+      fruits: 100, // 100g fresh whole fruit, avoid juices (3% energy, ~56 Kcal)
+      nutsSeeds: 35, // 35g (9% energy, ~181 Kcal, ~6g P, ~15g F)
+      fatsOils: 27, // 27g visible oil (12% energy, ~243 Kcal, ~27g F)
+      sugarMax: 20
     },
-    80: {
-      modeName: 'Active Fitness Boost',
-      pill: '+15g Protein Boost',
-      heroBadge: 'AI Adjusted Plan: Active Fitness Boost (80g Protein/day)',
-      dailySingleCost: 265,
-      meals: [
-        {
-          id: 'm-80-1',
-          name: 'Tandoori Paneer & Kala Chana Balanced Power Bowl',
-          restaurant: 'BowlCo Campus Kitchen',
-          price: 159,
-          protein: 31,
-          kcal: 525,
-          fats: 15,
-          image: './assets/paneer-power-bowl.jpg',
-          why: 'Upgraded paneer portion (+40g) over your usual balanced bowl to support active recovery.'
-        },
-        {
-          id: 'm-80-2',
-          name: '3 Boiled Farm Eggs + Chilled Toned Milk (500ml)',
-          restaurant: 'Swiggy Instamart Morning Drop',
-          price: 78,
-          protein: 26,
-          kcal: 390,
-          fats: 14,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'Adds +1 egg and 500ml milk to your morning habit for effortless +6g extra protein.'
-        },
-        {
-          id: 'm-80-3',
-          name: 'Bombay Steamed Moong Sprouts & Roasted Peanut Chaat',
-          restaurant: 'FitTiffin Homestyle Kitchen',
-          price: 95,
-          protein: 23,
-          kcal: 320,
-          fats: 9,
-          image: './assets/sprouts-chaat-bowl.jpg',
-          why: 'High-fiber evening bridge meal keeping daily fats clean at 38g total.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: '3 Boiled Eggs + 500ml Toned Milk Pack', macro: '26g P • 390 kcal' },
-        { slot: 'Lunch (30d)', plan: 'Tandoori Paneer & Kala Chana Brown Rice Bowl', macro: '31g P • 525 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Moong Dal Khichdi + Sprouts Peanut Salad', macro: '23g P • 410 kcal' }
-      ]
-    },
-    95: {
-      modeName: 'Lean Muscle Plan',
-      pill: '+30g Lean Muscle Tier',
-      heroBadge: 'AI Adjusted Plan: Lean Muscle Building (95g Protein/day)',
-      dailySingleCost: 295,
-      meals: [
-        {
-          id: 'm-95-1',
-          name: 'Char-Grilled Paneer Tikka (160g) & Chickpea Power Bowl',
-          restaurant: 'BowlCo Campus Kitchen',
-          price: 169,
-          protein: 38,
-          kcal: 545,
-          fats: 16,
-          image: './assets/paneer-power-bowl.jpg',
-          why: '160g grilled paneer + black chickpeas hits 38g lunch protein without heavy butter gravy.'
-        },
-        {
-          id: 'm-95-2',
-          name: '4 Boiled Eggs + Probiotic Curd & Multigrain Toast',
-          restaurant: 'FitTiffin Homestyle Kitchen',
-          price: 109,
-          protein: 31,
-          kcal: 430,
-          fats: 16,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'High-leucine morning anchor tailored from your egg & curd history.'
-        },
-        {
-          id: 'm-95-3',
-          name: 'High-Protein Sprouts Chaat + Roasted Masala Chana Box',
-          restaurant: 'Tandoor & Greens',
-          price: 105,
-          protein: 26,
-          kcal: 360,
-          fats: 8,
-          image: './assets/sprouts-chaat-bowl.jpg',
-          why: 'Closes your 95g target cleanly with 11g gut-friendly fiber.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: '4 Boiled Eggs + Multigrain Toast & Curd', macro: '31g P • 430 kcal' },
-        { slot: 'Lunch (30d)', plan: '160g Grilled Paneer & Kala Chana Bowl', macro: '38g P • 545 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Soya-Dal Homestyle Thali + Sprouts Box', macro: '26g P • 435 kcal' }
-      ]
-    },
-    110: {
-      modeName: 'Strength Training Split',
-      pill: '+45g Strength Tier',
-      heroBadge: 'AI Adjusted Plan: Strength Split (110g Protein/day)',
-      dailySingleCost: 330,
-      meals: [
-        {
-          id: 'm-110-1',
-          name: 'Double Paneer & Soya Tikka High-Protein Thali',
-          restaurant: 'Tandoor & Greens',
-          price: 185,
-          protein: 44,
-          kcal: 590,
-          fats: 18,
-          image: './assets/paneer-power-bowl.jpg',
-          why: 'Combines grilled paneer + soya chaap strips with thick toor dal for 44g protein.'
-        },
-        {
-          id: 'm-110-2',
-          name: '5 Farm Eggs (3 Whole + 2 Whites) & 500ml Toned Milk',
-          restaurant: 'Swiggy Instamart Morning Drop',
-          price: 96,
-          protein: 37,
-          kcal: 445,
-          fats: 15,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'Keeps dietary fat controlled by shifting extra eggs to lean whites + chilled milk.'
-        },
-        {
-          id: 'm-110-3',
-          name: 'Moong Sprouts Bowl + 15g Dark Cocoa Protein Bar',
-          restaurant: 'BowlCo + Instamart',
-          price: 115,
-          protein: 29,
-          kcal: 385,
-          fats: 10,
-          image: './assets/sprouts-chaat-bowl.jpg',
-          why: 'Post-workout evening recovery pairing matching your snacking clock.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: '5 Eggs (Lean Mix) + 500ml Chilled Milk', macro: '37g P • 445 kcal' },
-        { slot: 'Lunch (30d)', plan: 'Double Paneer & Soya Tikka Homestyle Thali', macro: '44g P • 590 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Sprouts Chaat + Cocoa Protein Bar / Dal Bowl', macro: '29g P • 385 kcal' }
-      ]
-    },
-    125: {
-      modeName: 'High Hypertrophy Plan',
-      pill: '+60g Hypertrophy Tier',
-      heroBadge: 'AI Adjusted Plan: High Hypertrophy (125g Protein/day)',
-      dailySingleCost: 365,
-      meals: [
-        {
-          id: 'm-125-1',
-          name: 'Athlete 200g Tandoori Paneer & Rajma Quinoa Power Bowl',
-          restaurant: 'BowlCo Campus Kitchen',
-          price: 199,
-          protein: 49,
-          kcal: 640,
-          fats: 20,
-          image: './assets/paneer-power-bowl.jpg',
-          why: 'Full 200g paneer block char-grilled over high-protein rajma & brown rice.'
-        },
-        {
-          id: 'm-125-2',
-          name: '6 Farm Eggs Pepper Box + High-Protein Epigamia Shake',
-          restaurant: 'FitTiffin + Instamart',
-          price: 135,
-          protein: 44,
-          kcal: 510,
-          fats: 18,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'Delivers 44g fast + slow digesting morning protein in one coordinated slot.'
-        },
-        {
-          id: 'm-125-3',
-          name: 'Loaded Sprouts, Tofu & Roasted Chana Recovery Box',
-          restaurant: 'Tandoor & Greens',
-          price: 125,
-          protein: 32,
-          kcal: 410,
-          fats: 11,
-          image: './assets/sprouts-chaat-bowl.jpg',
-          why: 'Plant-protein evening finisher keeping total daily protein at 125g.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: '6 Boiled Eggs + High-Protein Milk Shake', macro: '44g P • 510 kcal' },
-        { slot: 'Lunch (30d)', plan: '200g Tandoori Paneer & Rajma Power Bowl', macro: '49g P • 640 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Tofu, Sprouts & Roasted Chana Wheat Wrap', macro: '32g P • 410 kcal' }
-      ]
-    },
-    140: {
-      modeName: 'Max Athlete Protocol',
-      pill: '+75g Max Athlete Tier',
-      heroBadge: 'AI Adjusted Plan: Max Athlete Protocol (140g Protein/day)',
-      dailySingleCost: 395,
-      meals: [
-        {
-          id: 'm-140-1',
-          name: 'Pro-Athlete 220g Paneer + Soya Tikka & Dal Tadka Box',
-          restaurant: 'Tandoor & Greens',
-          price: 215,
-          protein: 55,
-          kcal: 685,
-          fats: 21,
-          image: './assets/paneer-power-bowl.jpg',
-          why: 'Maximum vegetarian + dairy protein density from your top-rated tandoor kitchen.'
-        },
-        {
-          id: 'm-140-2',
-          name: '6 Egg-White & 3 Whole-Egg Masala Box + Whey Milk 250ml',
-          restaurant: 'FitTiffin + Instamart',
-          price: 149,
-          protein: 49,
-          kcal: 525,
-          fats: 16,
-          image: './assets/egg-milk-breakfast.jpg',
-          why: 'Precision egg-white boost keeps cholesterol moderate while hitting 49g morning protein.'
-        },
-        {
-          id: 'm-140-3',
-          name: 'Double Sprouts, Soya Granules & Probiotic Curd Combo',
-          restaurant: 'BowlCo Campus Kitchen',
-          price: 135,
-          protein: 36,
-          kcal: 430,
-          fats: 10,
-          image: './assets/sprouts-chaat-bowl.jpg',
-          why: 'Digestion-friendly probiotic dinner closing all 140g daily protein.'
-        }
-      ],
-      schedule: [
-        { slot: 'Breakfast (30d)', plan: 'Egg-White & Whole-Egg Box + 25g Whey Milk', macro: '49g P • 525 kcal' },
-        { slot: 'Lunch (30d)', plan: '220g Grilled Paneer + Soya & Dal Thali', macro: '55g P • 685 kcal' },
-        { slot: 'Dinner (30d)', plan: 'Soya-Sprouts Bowl + 200g Probiotic Curd', macro: '36g P • 430 kcal' }
-      ]
+    nonveg: {
+      tableRef: "ICMR-NIN Table 1.2b — 'My Plate for the Day' (Non-Vegetarian, 2000 Kcal)",
+      shortRef: 'ICMR-NIN Table 1.2b (Non-Vegetarian Reference)',
+      kcal: 2000,
+      protein: 79, // ~79g (16% energy)
+      fat: 67, // ~67g (30% energy)
+      cereals: 260, // 260g raw (45% energy, ~876 Kcal, ~25g P, ~178g C)
+      pulses: 55, // 55g raw (9% energy, ~177 Kcal, ~13g P, ~27g C)
+      animalMeatEgg: 70, // 70g Chicken/meat/fish/eggs (5% energy, ~103 Kcal, ~15g P, ~5g F)
+      milkMl: 300, // 300ml (11% energy, ~216 Kcal, ~10g P, ~13g F)
+      vegGlv: 400, // 400g excl. potato (8% energy, ~184 Kcal, ~10g P)
+      fruits: 100, // 100g fresh whole fruit (3% energy, ~56 Kcal)
+      nutsSeeds: 30, // 30g (11% energy, ~155 Kcal, ~5g P, ~12g F)
+      fatsOils: 27, // 27g visible oil (12% energy, ~243 Kcal, ~27g F)
+      sugarMax: 20
     }
   };
+
+  // Per-100g raw IFCT nutrient vectors directly from provided Tables 1.3, 1.4 & 1.5
+  // Macros (g, Kcal), Fibre (g), Vitamins (B9 folate µg, Vit C mg, Vit A µg, Vit B12/D3 µg, B1 µg), Minerals (Calcium mg, Iron mg, Zinc mg, Magnesium mg)
+  const IFCT_PER_100G = {
+    // 60% Whole Cereals + 40% Millets blend (Table 1.3: Cereals 9.3P/6Fibre, Millets 9.9P/7Fibre/60.4Ca/3.2Fe)
+    cerealsMillets: { p: 9.54, f: 1.8, c: 69.2, kcal: 338, fibre: 6.4, ca: 35.0, fe: 2.92, zn: 1.87, mg: 71.0, folate: 19.2, vitC: 0, vitA: 1.6, vitD3: 0 },
+    pulses:         { p: 22.8, f: 3.0, c: 49.0, kcal: 323, fibre: 12.0, ca: 102.2, fe: 6.25, zn: 2.45, mg: 133.3, folate: 157.1, vitC: 0, vitA: 8.3, vitD3: 0 },
+    milkCurd:       { p: 3.2,  f: 4.2, c: 5.1,  kcal: 72,  fibre: 0,   ca: 127.6, fe: 0.18, zn: 0.12, mg: 7.3,  folate: 3.1,  vitC: 3.3, vitA: 17.2, vitD3: 0 },
+    milkProducts:   { p: 21.6, f: 18.6,c: 16.0, kcal: 337, fibre: 0,   ca: 755.0, fe: 1.86, zn: 0.28, mg: 7.3,  folate: 11.8, vitC: 1.5, vitA: 76.5, vitD3: 0 }, // Paneer/Chhena
+    // 35% GLV + 65% Other Vegetables (excl. potato per ICMR footnote)
+    vegGlv:         { p: 2.5,  f: 0.5, c: 5.0,  kcal: 38.5,fibre: 2.0, ca: 122.5, fe: 3.44, zn: 0.25, mg: 26.3, folate: 29.6, vitC: 31.3, vitA: 151.2, vitD3: 0 },
+    fruits:         { p: 1.0,  f: 0.6, c: 11.0, kcal: 59,  fibre: 2.0, ca: 28.2,  fe: 0.59, zn: 0.10, mg: 10.3, folate: 11.4, vitC: 36.7, vitA: 35.5, vitD3: 0 },
+    nutsSeeds:      { p: 17.5, f: 41.3,c: 18.0, kcal: 516, fibre: 9.0, ca: 211.6, fe: 6.58, zn: 2.63, mg: 185.6,folate: 47.6, vitC: 0.4, vitA: 1.3,  vitD3: 0 },
+    // Non-Veg blend: 55% Poultry/Chicken (20.8P, 6.8F, D3 1.13), 25% Egg (13.3P, 10F, D3 2.68), 20% Fish (18.4P, 3.1F, Ca 323.1, VitA 439)
+    chickenEggFish: { p: 18.4, f: 6.86,c: 0.65, kcal: 196, fibre: 0,   ca: 92.4,  fe: 1.61, zn: 1.27, mg: 10.3, folate: 13.5, vitC: 0.5, vitA: 120.4, vitD3: 1.51 },
+    fatsOils:       { p: 0,    f: 100, c: 0,    kcal: 900, fibre: 0,   ca: 0,     fe: 0,    zn: 0,    mg: 0,    folate: 0,    vitC: 0,   vitA: 0,     vitD3: 0 }
+  };
+
+  // Comprehensive Swiggy ICMR Meal Pool (Pure Vegetarian + Non-Vegetarian)
+  // AI scores & scales these automatically against all 6 ICMR sliders + Veg/Non-Veg filter!
+  const ICMR_SWIGGY_CATALOG = [
+    // --------------------- PURE VEGETARIAN MEALS (ICMR Table 1.2a) ---------------------
+    {
+      id: 'veg-dal-millet-thali',
+      diet: 'veg',
+      slot: 'lunch',
+      name: 'ICMR Homestyle Toor Dal, Palak GLV, Ragi-Wheat Phulkas & Curd Thali',
+      restaurant: 'FitTiffin Homestyle Kitchen',
+      basePrice: 139,
+      baseP: 25,
+      baseKcal: 640,
+      baseFat: 17,
+      baseCarbs: 94,
+      baseFiber: 13.5,
+      addedSugar: 0,
+      cerealIntensity: 'medium',
+      glvGrams: 185,
+      icmrHighlight: '85g Pulses + Ragi Millets (60.4mg Ca) + 185g Spinach GLV (8.07mg Fe/100g)',
+      image: './assets/hostel-mess-thali.jpg',
+      whyBase: 'Built strictly on ICMR Table 1.2a: replaces potato filler with iron-rich Palak GLV, toor dal pulses & 150ml probiotic curd.'
+    },
+    {
+      id: 'veg-paneer-chana-bowl',
+      diet: 'veg',
+      slot: 'dinner',
+      name: 'Char-Grilled Paneer, Kala Chana, Brown Rice & Broccoli GLV Power Bowl',
+      restaurant: 'BowlCo Campus Kitchen',
+      basePrice: 165,
+      baseP: 36,
+      baseKcal: 595,
+      baseFat: 20,
+      baseCarbs: 62,
+      baseFiber: 12.2,
+      addedSugar: 0,
+      cerealIntensity: 'medium',
+      glvGrams: 160,
+      icmrHighlight: 'Milk Products (755mg Ca/100g) + Whole Kala Chana Pulses (22.8g P/100g)',
+      image: './assets/paneer-power-bowl.jpg',
+      whyBase: 'Matches your #1 past order habit while keeping visible oil ≤9g and delivering high bioavailable calcium + plant folate.'
+    },
+    {
+      id: 'veg-sprouts-nuts-fruit',
+      diet: 'veg',
+      slot: 'breakfast',
+      name: 'Steamed Green Moong Sprouts, 35g Almonds/Peanuts, Fresh Guava & 200ml Milk',
+      restaurant: 'Swiggy Instamart + FitTiffin',
+      basePrice: 105,
+      baseP: 23,
+      baseKcal: 485,
+      baseFat: 18,
+      baseCarbs: 54,
+      baseFiber: 12.8,
+      addedSugar: 0,
+      cerealIntensity: 'low',
+      glvGrams: 155,
+      icmrHighlight: 'ICMR 35g Nuts & Seeds + 100g Whole Fresh Fruit (Zero Juice, 0g Added Sugar)',
+      image: './assets/sprouts-chaat-bowl.jpg',
+      whyBase: 'Fulfils ICMR’s exact 35g Nuts/Seeds & 100g Fresh Fruit quota (avoiding fruit juices) with rich Vitamin C (36.7mg) for iron uptake.'
+    },
+    {
+      id: 'veg-soya-paneer-athlete',
+      diet: 'veg',
+      slot: 'lunch',
+      name: 'High-Protein Tandoori Soya-Paneer Tikka, Rajma Dal & Bajra Roti Box',
+      restaurant: 'Tandoor & Greens Protein Kitchen',
+      basePrice: 185,
+      baseP: 46,
+      baseKcal: 685,
+      baseFat: 21,
+      baseCarbs: 74,
+      baseFiber: 14.6,
+      addedSugar: 0,
+      cerealIntensity: 'medium',
+      glvGrams: 150,
+      icmrHighlight: 'High-Protein Vegetarian Boost (Pulses + Dairy Paneer + Pearl Millet)',
+      image: './assets/paneer-power-bowl.jpg',
+      whyBase: 'Auto-selected when Protein slider rises above ICMR’s 72g baseline — scales lean soya + paneer without breaching the 30% fat cap.'
+    },
+    {
+      id: 'veg-lowcarb-palak-tofu',
+      diet: 'veg',
+      slot: 'dinner',
+      name: 'Low-Cereal Palak Methi GLV, Grilled Paneer-Tofu & Roasted Chana Salad',
+      restaurant: 'BowlCo Campus Kitchen',
+      basePrice: 159,
+      baseP: 34,
+      baseKcal: 440,
+      baseFat: 16,
+      baseCarbs: 36,
+      baseFiber: 13.8,
+      addedSugar: 0,
+      cerealIntensity: 'low',
+      glvGrams: 260,
+      icmrHighlight: '260g Leafy GLV + Vegetables (397µg Vit A & 45.6mg Vit C/100g) • Low Cereal',
+      image: './assets/sprouts-chaat-bowl.jpg',
+      whyBase: 'Auto-selected when Cereals/Kcal sliders are reduced or Vegetables/GLV slider is pushed ≥550g.'
+    },
+
+    // --------------------- NON-VEGETARIAN MEALS (ICMR Table 1.2b) ---------------------
+    {
+      id: 'nv-chicken-millet-bowl',
+      diet: 'nonveg',
+      slot: 'lunch',
+      name: 'ICMR Herb-Grilled Chicken Breast, Boiled Egg, Ragi-Brown Rice, Toor Dal & Spinach Bowl',
+      restaurant: 'BowlCo Campus Kitchen',
+      basePrice: 179,
+      baseP: 42,
+      baseKcal: 645,
+      baseFat: 18,
+      baseCarbs: 76,
+      baseFiber: 11.4,
+      addedSugar: 0,
+      cerealIntensity: 'medium',
+      glvGrams: 180,
+      icmrHighlight: 'ICMR 1.2b Complete Plate: Poultry (20.8g P/100g) + 55g Pulses + GLV Spinach + Millets',
+      image: './assets/chicken-millet-bowl.jpg',
+      whyBase: 'Directly mirrors ICMR Table 1.2b Non-Veg plate: lean grilled poultry + pulse dal + sautéed GLV spinach & broccoli (zero potato).'
+    },
+    {
+      id: 'nv-eggs-milk-almonds',
+      diet: 'nonveg',
+      slot: 'breakfast',
+      name: '3 Boiled Farm Eggs, 300ml Chilled Toned Milk, 30g Almonds & Fresh Cut Papaya',
+      restaurant: 'Swiggy Instamart + FitTiffin',
+      basePrice: 109,
+      baseP: 32,
+      baseKcal: 535,
+      baseFat: 24,
+      baseCarbs: 44,
+      baseFiber: 6.8,
+      addedSugar: 0,
+      cerealIntensity: 'low',
+      glvGrams: 120,
+      icmrHighlight: 'IFCT Table 1.4 Vitamin D3 (2.68µg/100g Egg) + 300ml Milk + 30g Nuts + 100g Whole Fruit',
+      image: './assets/egg-milk-breakfast.jpg',
+      whyBase: 'Covers ICMR Table 1.2b’s entire 300ml Milk, 30g Nuts & 100g Fresh Fruit target plus natural Cholecalciferol (Vit D3) from whole eggs.'
+    },
+    {
+      id: 'nv-fish-dal-thali',
+      diet: 'nonveg',
+      slot: 'dinner',
+      name: 'Tawa-Seared Fish / Chicken Tikka, Moong Dal, Methi Sabzi & 2 Whole-Wheat Rotis Thali',
+      restaurant: 'FitTiffin Homestyle Kitchen',
+      basePrice: 175,
+      baseP: 35,
+      baseKcal: 615,
+      baseFat: 17,
+      baseCarbs: 78,
+      baseFiber: 10.6,
+      addedSugar: 0,
+      cerealIntensity: 'medium',
+      glvGrams: 175,
+      icmrHighlight: 'IFCT Fish & Poultry (323mg Ca & 439µg Vit A/100g) + Whole-Wheat Chapatis + Moong Pulse',
+      image: './assets/hostel-mess-thali.jpg',
+      whyBase: 'Balances marine/poultry complete amino acids with 55g ICMR pulses and low-oil whole-wheat phulkas.'
+    },
+    {
+      id: 'nv-double-chicken-egg-box',
+      diet: 'nonveg',
+      slot: 'lunch',
+      name: 'Athlete 180g Tandoori Chicken Breast, 2 Egg Whites, Kala Chana & Broccoli Greens Box',
+      restaurant: 'Tandoor & Greens Protein Kitchen',
+      basePrice: 205,
+      baseP: 54,
+      baseKcal: 630,
+      baseFat: 16,
+      baseCarbs: 58,
+      baseFiber: 11.2,
+      addedSugar: 0,
+      cerealIntensity: 'low',
+      glvGrams: 210,
+      icmrHighlight: 'High-Protein Lean Poultry + Egg Whites (2,772µg Niacin B3 & 1.82mg Zinc/100g)',
+      image: './assets/chicken-millet-bowl.jpg',
+      whyBase: 'Auto-selected when Non-Veg Protein slider exceeds 95g/day — adds lean chicken breast & egg whites while keeping total fat ≤30% energy.'
+    }
+  ];
 
   const PARTNER_RESTAURANTS = [
     {
       id: 'rest-bowlco',
       name: 'BowlCo Campus Kitchen',
       meta: '4.5 ★ • 1.2 km from Brahmaputra Hostel • 20 mins',
-      role: 'Supplies 14 Lunches & 10 Dinners / month (Grilled Paneer & Chana Bowls)',
-      badge: '98% On-Time Subscription Partner'
+      roleVeg: 'Supplies 14 Lunches & 10 Dinners / mo (ICMR Grilled Paneer, Kala Chana & Ragi-Millet GLV Bowls)',
+      roleNonVeg: 'Supplies 14 Lunches & 10 Dinners / mo (ICMR Grilled Chicken Breast, Egg, Millet & GLV Bowls)',
+      badge: 'ICMR Macro-Verified Partner'
     },
     {
       id: 'rest-fittiffin',
       name: 'FitTiffin Homestyle Mess',
       meta: '4.6 ★ • 0.9 km away • 18 mins',
-      role: 'Supplies 16 Homestyle Dal-Roti Thalis & Boiled Egg Boxes / month',
-      badge: 'Zero Heavy Oil Certified'
+      roleVeg: 'Supplies 16 Homestyle Toor/Moong Dal, Palak GLV & Phulka Thalis (≤27g/day visible oil)',
+      roleNonVeg: 'Supplies 16 Tawa Chicken/Fish, Moong Dal, GLV Sabzi & Whole-Wheat Roti Thalis',
+      badge: '≤27g ICMR Oil Cap Certified'
     },
     {
       id: 'rest-tandoor',
       name: 'Tandoor & Greens Protein Kitchen',
       meta: '4.4 ★ • 1.8 km away • 25 mins',
-      role: 'Supplies High-Protein Soya Tikka, Paneer & Sprouts Boxes',
+      roleVeg: 'Supplies High-Protein Soya-Paneer Tikka, Bajra Roti & Sprouts Boxes (0g added sugar)',
+      roleNonVeg: 'Supplies High-Protein Tandoori Chicken Breast, Egg-White & Chickpea Recovery Boxes',
       badge: 'Bulk Tiffin Partner'
     },
     {
       id: 'rest-instamart',
       name: 'Swiggy Instamart Hostel Hub',
       meta: '4.7 ★ • 0.6 km dark store • 9 mins',
-      role: 'Weekly bulk crates: 30-Egg Trays, Toned Milk, Curd Cups & Protein Bars',
+      roleVeg: 'Weekly ICMR bulk crates: 300ml/day Toned Milk & Curd, 35g/day Almonds/Seeds & Fresh Whole Fruits',
+      roleNonVeg: 'Weekly ICMR bulk crates: 30-Egg Trays, 300ml/day Toned Milk, 30g/day Nuts & Fresh Whole Fruits',
       badge: 'Bulk Crate Pricing'
     }
   ];
@@ -323,8 +280,8 @@
 
   const SHAREABLE_AARAV_MEALS = [
     { id: 'sm-1', name: 'Tandoori Paneer & Kala Chana Power Bowl (38g P)', price: 169, protein: 38 },
-    { id: 'sm-2', name: 'Homestyle Toor Dal, Paneer & 2 Phulka Thali (24g P)', price: 135, protein: 24 },
-    { id: 'sm-3', name: 'Double Paneer & Soya Tikka High-Protein Box (44g P)', price: 185, protein: 44 }
+    { id: 'sm-2', name: 'Homestyle Toor Dal, Palak GLV & 2 Phulka Thali (25g P)', price: 139, protein: 25 },
+    { id: 'sm-3', name: 'ICMR Herb-Grilled Chicken, Egg & Millet Bowl (42g P)', price: 179, protein: 42 }
   ];
 
   // Huge 30-Day Continuous Streak Personalised Offers (Visible in Separate Panel 4!)
@@ -387,13 +344,27 @@
   ];
 
   // ---------------------------------------------------------------------------
-  // 2. STRICT APPLICATION STATE
+  // 2. STRICT APPLICATION STATE (Starts at ICMR Table 1.2a Veg 2000 Kcal Baseline)
   //    Notice: NO image is pre-uploaded or pre-analyzed! Points start at 0 today
   //    (29/30 continuous days) and ONLY increment after upload + FudAI analysis!
   // ---------------------------------------------------------------------------
   const state = {
     activeTab: 'plan',
-    proteinTarget: 65,
+
+    // Step 1: Veg vs Non-Veg ICMR Dietary Mode (before sliders)
+    dietMode: 'veg', // 'veg' (Table 1.2a) | 'nonveg' (Table 1.2b)
+
+    // Step 2: 6 Coupled ICMR-NIN Sliders
+    energyTarget: 2000, // 1600..2800 Kcal
+    proteinTarget: 72, // 55..145 g/day (ICMR 1.2a = 72g, 1.2b = 79g)
+    cerealsTarget: 250, // 150..360 g raw/day (ICMR 1.2a = 250g, 1.2b = 260g)
+    fatTarget: 66, // 40..90 g/day (ICMR ≤30% energy: 66g veg, 67g nonveg)
+    vegFruitTarget: 500, // 300..750 g/day (ICMR: 400g Veg/GLV + 100g Fruit = 500g)
+    sugarLimit: 20, // 0..30 g/day (ICMR Note: restrict to 25-30g; reduce cereals if sugar taken)
+    lastAdjustmentReason:
+      'Initialized to Official ICMR-NIN Table 1.2a Vegetarian 2,000 Kcal Plate (72g Protein, 250g Cereals/Millets, 85g Pulses, 300ml Milk/Curd, 400g GLV/Veg + 100g Fresh Fruit, ≤66g Fat).',
+
+    currentRecommendedMeals: [],
     useMonthlySub: true,
     useBulkOrder: true,
     selectedAaravShareMealId: 'sm-1',
@@ -415,6 +386,269 @@
     simCameraSceneKey: 'thali',
     bag: []
   };
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function snapStep(v, step, lo, hi) {
+    return clamp(Math.round(v / step) * step, lo, hi);
+  }
+
+  // Apply official ICMR 2000 Kcal baseline for Veg (Table 1.2a) or Non-Veg (Table 1.2b)
+  function applyIcmrModeBaseline(mode) {
+    state.dietMode = mode === 'nonveg' ? 'nonveg' : 'veg';
+    const base = ICMR_BASELINES[state.dietMode];
+    state.energyTarget = base.kcal;
+    state.proteinTarget = base.protein;
+    state.cerealsTarget = base.cereals;
+    state.fatTarget = base.fat;
+    state.vegFruitTarget = base.vegGlv + base.fruits; // 500g
+    state.sugarLimit = base.sugarMax;
+    state.selectedAaravShareMealId = state.dietMode === 'nonveg' ? 'sm-3' : 'sm-1';
+    state.lastAdjustmentReason =
+      state.dietMode === 'veg'
+        ? 'Loaded ICMR-NIN Table 1.2a (Vegetarian 2,000 Kcal): 250g Cereals/Millets (42% E), 85g Pulses (14% E), 300ml Milk/Curd, 400g GLV/Veg, 100g Whole Fruit, 35g Nuts/Seeds & 27g Oils (~72g P, ~66g Fat).'
+        : 'Loaded ICMR-NIN Table 1.2b (Non-Vegetarian 2,000 Kcal): 260g Cereals/Millets (45% E), 70g Chicken/Meat/Fish/Eggs + 55g Pulses, 300ml Milk/Curd, 400g GLV/Veg, 100g Whole Fruit, 30g Nuts & 27g Oils (~79g P, ~67g Fat).';
+  }
+
+  // AI Coupled ICMR Auto-Adjustment whenever any slider moves
+  function handleIcmrSliderChange(changedKey, rawVal) {
+    const base = ICMR_BASELINES[state.dietMode];
+
+    if (changedKey === 'kcal') {
+      state.energyTarget = snapStep(rawVal, 100, 1600, 2800);
+      const scale = state.energyTarget / 2000;
+      // Scale Cereals, Fat (≤30% energy), and minimum ICMR 15-16% Protein proportionally
+      state.cerealsTarget = snapStep(base.cereals * scale, 10, 150, 360);
+      state.fatTarget = snapStep(base.fat * scale, 2, 40, 90);
+      state.proteinTarget = snapStep(Math.max(state.proteinTarget, base.protein * scale), 5, 55, 145);
+      state.lastAdjustmentReason = `AI scaled ICMR food groups to ${state.energyTarget.toLocaleString('en-IN')} Kcal: Cereals/Millets auto-set to ${state.cerealsTarget}g and Fat capped at ${state.fatTarget}g (≤30% ICMR energy rule).`;
+    } else if (changedKey === 'protein') {
+      state.proteinTarget = snapStep(rawVal, 5, 55, 145);
+      // If user boosts protein significantly, trim excess cereals slightly so total Kcal & fat stay within ICMR bounds
+      const extraP = Math.max(0, state.proteinTarget - base.protein);
+      if (extraP > 20) {
+        const cerealTrim = Math.min(60, Math.round((extraP - 15) * 0.75));
+        state.cerealsTarget = snapStep( (state.energyTarget / 2000) * base.cereals - cerealTrim, 10, 150, 360);
+      }
+      // Enforce ICMR fat ≤ 30% of energy
+      const maxIcmrFat = snapStep((state.energyTarget * 0.30) / 9, 2, 40, 90);
+      if (state.fatTarget > maxIcmrFat) state.fatTarget = maxIcmrFat;
+      state.lastAdjustmentReason =
+        state.dietMode === 'veg'
+          ? `AI raised Vegetarian protein to ${state.proteinTarget}g/day by scaling Pulses (22.8g P/100g) + Low-Fat Paneer/Soy (21.6g P/100g) while trimming refined cereals to ${state.cerealsTarget}g.`
+          : `AI raised Non-Veg protein to ${state.proteinTarget}g/day by scaling Lean Poultry/Fish/Egg Whites (20.8g P/100g, Table 1.3) + 55g Pulses while keeping Fat ≤${state.fatTarget}g.`;
+    } else if (changedKey === 'cereals') {
+      state.cerealsTarget = snapStep(rawVal, 10, 150, 360);
+      state.lastAdjustmentReason = `Cereals & Millets set to ${state.cerealsTarget}g/day (40% Ragi/Bajra millet share for 7g fibre & 60.4mg Calcium per 100g per IFCT Tables 1.3 & 1.5).`;
+    } else if (changedKey === 'fat') {
+      const requestedFat = snapStep(rawVal, 2, 40, 90);
+      const maxAllowed30Pct = Math.round((state.energyTarget * 0.315) / 9);
+      state.fatTarget = requestedFat;
+      state.lastAdjustmentReason =
+        requestedFat > maxAllowed30Pct
+          ? `Fat set to ${requestedFat}g (${Math.round((requestedFat * 900) / state.energyTarget)}% energy) — AI prioritizes unsaturated Nuts/Seeds (Table 1.2) and restricts cooking oil to ≤27g/day.`
+          : `Total Fat capped at ${requestedFat}g (${Math.round((requestedFat * 900) / state.energyTarget)}% of energy, compliant with ICMR’s ≤30% total fat guideline).`;
+    } else if (changedKey === 'vegfruit') {
+      state.vegFruitTarget = snapStep(rawVal, 50, 300, 750);
+      state.lastAdjustmentReason = `Vegetables, GLV & Fresh Fruits set to ${state.vegFruitTarget}g/day (excluding potato; whole fruits only, avoiding juices per ICMR Table 1.2 footnote).`;
+    } else if (changedKey === 'sugar') {
+      const prevSugar = state.sugarLimit;
+      state.sugarLimit = snapStep(rawVal, 5, 0, 30);
+      // Direct implementation of ICMR Table 1.2a Note:
+      // "One may consume sugar, but it must be restricted to 25-30 grams per day. To adjust the total calories, cereals must be reduced if sugar is taken."
+      const deltaSugar = state.sugarLimit - prevSugar;
+      if (deltaSugar !== 0) {
+        state.cerealsTarget = snapStep(state.cerealsTarget - deltaSugar * 1.1, 10, 150, 360);
+      }
+      state.lastAdjustmentReason =
+        state.sugarLimit === 0
+          ? `Zero Added Sugar mode active — full complex carbohydrate allowance restored to ${state.cerealsTarget}g Cereals & Millets.`
+          : `Per ICMR Table 1.2 Note ("restrict sugar to 25–30g/day; reduce cereals if sugar is taken"), AI auto-adjusted Cereals & Millets to ${state.cerealsTarget}g.`;
+    }
+  }
+
+  // Compute complete ICMR 'My Plate' food-group weights + IFCT Vitamins/Minerals (Tables 1.2–1.5)
+  function computeIcmrPlateAndNutrients() {
+    const isVeg = state.dietMode === 'veg';
+    const base = ICMR_BASELINES[state.dietMode];
+    const kcalScale = state.energyTarget / 2000;
+
+    const cerealsG = state.cerealsTarget;
+    const vegGlvG = Math.round(state.vegFruitTarget * 0.80); // 400g of 500g
+    const fruitsG = Math.round(state.vegFruitTarget * 0.20); // 100g of 500g
+    const milkMl = Math.round(300 * Math.max(0.9, Math.min(1.35, kcalScale)));
+    const nutsG = Math.round(base.nutsSeeds * Math.max(0.85, Math.min(1.25, state.fatTarget / base.fat)));
+
+    // Protein from fixed groups so far
+    const fixedP =
+      (cerealsG / 100) * IFCT_PER_100G.cerealsMillets.p +
+      (vegGlvG / 100) * IFCT_PER_100G.vegGlv.p +
+      (fruitsG / 100) * IFCT_PER_100G.fruits.p +
+      (milkMl / 100) * IFCT_PER_100G.milkCurd.p +
+      (nutsG / 100) * IFCT_PER_100G.nutsSeeds.p;
+
+    const remainingP = Math.max(12, state.proteinTarget - fixedP);
+
+    let pulsesG = base.pulses;
+    let paneerSoyG = 0;
+    let meatEggFishG = 0;
+
+    if (isVeg) {
+      // ICMR 1.2a uses ~85g pulses (~19.4g P); extra protein above 72g comes from extra pulses + low-fat paneer/soy (milkProducts Table 1.3: 21.6g P/100g)
+      pulsesG = Math.round(clamp(70 + remainingP * 1.15, 60, 145));
+      const pulseP = (pulsesG / 100) * IFCT_PER_100G.pulses.p;
+      const deficitP = Math.max(0, remainingP - pulseP);
+      paneerSoyG = Math.round((deficitP / IFCT_PER_100G.milkProducts.p) * 100);
+    } else {
+      // ICMR 1.2b uses 55g pulses + 70g chicken/meat/eggs; higher protein scales lean chicken/fish/egg whites
+      pulsesG = Math.round(clamp(50 * kcalScale + Math.min(25, remainingP * 0.2), 45, 95));
+      const pulseP = (pulsesG / 100) * IFCT_PER_100G.pulses.p;
+      const deficitP = Math.max(8, remainingP - pulseP);
+      meatEggFishG = Math.round(clamp((deficitP / IFCT_PER_100G.chickenEggFish.p) * 100, 65, 360));
+    }
+
+    // Visible cooking oil adjusted to stay within fatTarget (bounded 14g..34g, ICMR ref = 27g)
+    const intrinsicFat =
+      (cerealsG / 100) * IFCT_PER_100G.cerealsMillets.f +
+      (pulsesG / 100) * IFCT_PER_100G.pulses.f +
+      (milkMl / 100) * IFCT_PER_100G.milkCurd.f +
+      (paneerSoyG / 100) * (IFCT_PER_100G.milkProducts.f * 0.55) + // low-fat paneer/soy blend
+      (meatEggFishG / 100) * IFCT_PER_100G.chickenEggFish.f +
+      (vegGlvG / 100) * IFCT_PER_100G.vegGlv.f +
+      (fruitsG / 100) * IFCT_PER_100G.fruits.f +
+      (nutsG / 100) * IFCT_PER_100G.nutsSeeds.f;
+
+    const oilsG = Math.round(clamp(state.fatTarget - intrinsicFat, 12, 34));
+
+    const groups = [
+      { key: 'cerealsMillets', label: 'Cereals (incl. Ragi/Bajra Millets)', grams: cerealsG, unit: 'g' },
+      { key: 'pulses', label: 'Pulses & Legumes (Dal / Chana)', grams: pulsesG, unit: 'g' }
+    ];
+    if (!isVeg) {
+      groups.push({ key: 'chickenEggFish', label: 'Chicken / Fish / Farm Eggs (1.2b)', grams: meatEggFishG, unit: 'g' });
+    } else if (paneerSoyG > 0) {
+      groups.push({ key: 'milkProducts', label: 'Low-Fat Paneer / Soya Boost (1.3)', grams: paneerSoyG, unit: 'g', lowFatFactor: 0.55 });
+    }
+    groups.push(
+      { key: 'milkCurd', label: 'Milk / Probiotic Curd', grams: milkMl, unit: 'ml' },
+      { key: 'vegGlv', label: 'Vegetables & Green Leafy (excl. potato)', grams: vegGlvG, unit: 'g' },
+      { key: 'fruits', label: 'Fresh Whole Fruits (avoid juices)', grams: fruitsG, unit: 'g' },
+      { key: 'nutsSeeds', label: 'Nuts & Oilseeds (Almonds/Peanuts)', grams: nutsG, unit: 'g' },
+      { key: 'fatsOils', label: 'Visible Cooking Fats & Oils', grams: oilsG, unit: 'g' }
+    );
+
+    const totals = { kcal: 0, p: 0, f: 0, c: 0, fibre: 0, ca: 0, fe: 0, zn: 0, mg: 0, folate: 0, vitC: 0, vitA: 0, vitD3: 0 };
+    const rows = groups.map((g) => {
+      const ref = IFCT_PER_100G[g.key];
+      const mult = g.grams / 100;
+      const fatFactor = g.lowFatFactor || 1;
+      const p = ref.p * mult;
+      const f = ref.f * mult * fatFactor;
+      const c = ref.c * mult;
+      const kcal = g.key === 'milkProducts' ? Math.round((p * 4 + f * 9 + c * 4)) : Math.round(ref.kcal * mult);
+
+      totals.kcal += kcal;
+      totals.p += p;
+      totals.f += f;
+      totals.c += c;
+      totals.fibre += ref.fibre * mult;
+      totals.ca += ref.ca * mult;
+      totals.fe += ref.fe * mult;
+      totals.zn += ref.zn * mult;
+      totals.mg += ref.mg * mult;
+      totals.folate += ref.folate * mult;
+      totals.vitC += ref.vitC * mult;
+      totals.vitA += ref.vitA * mult;
+      totals.vitD3 += ref.vitD3 * mult;
+
+      return {
+        label: g.label,
+        amount: `${g.grams} ${g.unit}`,
+        kcal: Math.round(kcal),
+        p: Math.round(p * 10) / 10,
+        f: Math.round(f * 10) / 10,
+        c: Math.round(c)
+      };
+    });
+
+    const macroE = Math.max(1, totals.p * 4 + totals.f * 9 + totals.c * 4);
+    const pPct = Math.round(((totals.p * 4) / macroE) * 100);
+    const fPct = Math.round(((totals.f * 9) / macroE) * 100);
+    const cPct = Math.max(0, 100 - pPct - fPct);
+
+    // ICMR Compliance Score (penalizes fat >30% E, low veg/fruit <450g, sugar >25g)
+    let compliance = 99;
+    if (fPct > 31) compliance -= (fPct - 31) * 2;
+    if (state.vegFruitTarget < 450) compliance -= 5;
+    if (state.sugarLimit > 25) compliance -= 3;
+    compliance = clamp(Math.round(compliance), 82, 99);
+
+    return { rows, totals, pPct, fPct, cPct, compliance, pulsesG, meatEggFishG, paneerSoyG, milkMl, vegGlvG, fruitsG, nutsG, oilsG };
+  }
+
+  // AI Auto-Selector: Picks & portion-scales the best 3 Swiggy meals (Breakfast, Lunch, Dinner)
+  // strictly obeying Veg/Non-Veg mode and matching the 6 ICMR slider targets
+  function selectBestIcmrMeals(plateInfo) {
+    const pool = ICMR_SWIGGY_CATALOG.filter((m) => m.diet === state.dietMode);
+    const wantHighProtein = state.proteinTarget >= (state.dietMode === 'veg' ? 95 : 100);
+    const wantLowCereal = state.cerealsTarget <= 200 || state.vegFruitTarget >= 600;
+
+    // Score each dish against active sliders
+    const scored = pool.map((m) => {
+      let score = 50;
+      if (wantHighProtein && m.baseP >= 40) score += 28;
+      if (!wantHighProtein && m.baseP <= 42) score += 18;
+      if (wantLowCereal && m.cerealIntensity === 'low') score += 22;
+      if (!wantLowCereal && m.cerealIntensity === 'medium') score += 15;
+      if (state.vegFruitTarget >= 550 && m.glvGrams >= 180) score += 16;
+      return { meal: m, score };
+    });
+
+    // Pick top Breakfast, top Lunch, top Dinner so daily plan covers all 3 meals cleanly
+    const pickSlot = (slotName, excludeIds) => {
+      const candidates = scored
+        .filter((s) => s.meal.slot === slotName && !excludeIds.includes(s.meal.id))
+        .sort((a, b) => b.score - a.score);
+      if (candidates.length) return candidates[0].meal;
+      return scored.filter((s) => !excludeIds.includes(s.meal.id)).sort((a, b) => b.score - a.score)[0].meal;
+    };
+
+    const breakfast = pickSlot('breakfast', []);
+    const lunch = pickSlot('lunch', [breakfast.id]);
+    const dinner = pickSlot('dinner', [breakfast.id, lunch.id]);
+    const chosen = [lunch, breakfast, dinner];
+
+    const sumBaseP = chosen.reduce((acc, m) => acc + m.baseP, 0) || 1;
+    const sumBaseK = chosen.reduce((acc, m) => acc + m.baseKcal, 0) || 1;
+    const pScale = clamp(state.proteinTarget / sumBaseP, 0.78, 1.55);
+    const kScale = clamp(state.energyTarget / sumBaseK, 0.80, 1.38);
+
+    return chosen.map((m) => {
+      const scaledP = Math.round(m.baseP * pScale);
+      const scaledKcal = Math.round(m.baseKcal * (0.55 * kScale + 0.45 * pScale));
+      const scaledFat = Math.round(clamp(m.baseFat * (state.fatTarget / 66), 8, 32));
+      const scaledFiber = Math.round((m.baseFiber * (state.vegFruitTarget / 500)) * 10) / 10;
+      const scaledPrice = Math.round(m.basePrice * (0.64 + 0.22 * pScale + 0.14 * kScale));
+
+      return {
+        id: `${m.id}-${state.proteinTarget}-${state.energyTarget}`,
+        diet: m.diet,
+        slotLabel: m.slot.charAt(0).toUpperCase() + m.slot.slice(1),
+        name: m.name,
+        restaurant: m.restaurant,
+        price: scaledPrice,
+        protein: scaledP,
+        kcal: scaledKcal,
+        fats: scaledFat,
+        fiber: scaledFiber,
+        icmrHighlight: m.icmrHighlight,
+        image: m.image,
+        why: `${m.whyBase} (Portion auto-calibrated to ${scaledP}g P & ${scaledFat}g fat for your ${state.proteinTarget}g/${state.energyTarget} Kcal ICMR setting.)`
+      };
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // 3. HELPERS
@@ -453,20 +687,23 @@
   }
 
   function calculateMonthlySavingsNumbers() {
-    const tier = PROTEIN_TIERS[state.proteinTarget];
-    const regularMonthly = tier.dailySingleCost * 30;
+    const dailySingleCost = state.currentRecommendedMeals.length
+      ? Math.round(state.currentRecommendedMeals.reduce((s, m) => s + m.price, 0) * 0.68)
+      : 265;
+    const regularMonthly = dailySingleCost * 30;
     const subDiscount = state.useMonthlySub ? Math.round(regularMonthly * 0.20) : 0;
     const bulkDiscount = state.useBulkOrder ? Math.round(regularMonthly * 0.11) : 0;
     const totalSaved = subDiscount + bulkDiscount;
     const netMonthly = regularMonthly - totalSaved;
-    return { regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly };
+    return { dailySingleCost, regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly };
   }
 
   function syncTopKPIs() {
-    const tier = PROTEIN_TIERS[state.proteinTarget];
     const { totalSaved } = calculateMonthlySavingsNumbers();
+    const modeLabel = state.dietMode === 'veg' ? 'ICMR 1.2a Pure Veg' : 'ICMR 1.2b Non-Veg';
 
-    document.getElementById('current-diet-mode-badge').textContent = tier.heroBadge;
+    document.getElementById('current-diet-mode-badge').textContent =
+      `${modeLabel}: ${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal • ≤${state.fatTarget}g Fat`;
     document.getElementById('kpi-protein-val').textContent = `${state.proteinTarget} g / day`;
     document.getElementById('kpi-savings-val').textContent = `₹${totalSaved.toLocaleString('en-IN')}`;
 
@@ -495,33 +732,143 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. PANEL 1: PROTEIN SLIDER, MONTHLY PLAN, RESTAURANTS & BULK SAVINGS
+  // 4. PANEL 1: VEG/NON-VEG SELECTOR, 6 ICMR SLIDERS, MY PLATE TABLE & AI MEALS
   // ---------------------------------------------------------------------------
   function renderPlanView() {
-    const tier = PROTEIN_TIERS[state.proteinTarget];
+    const isVeg = state.dietMode === 'veg';
+    const base = ICMR_BASELINES[state.dietMode];
+
+    // 1. Sync Veg / Non-Veg toggle buttons & ICMR Table badge
+    const vegBtn = document.getElementById('diet-btn-veg');
+    const nvBtn = document.getElementById('diet-btn-nonveg');
+    vegBtn.className = `diet-toggle-btn ${isVeg ? 'active-veg' : ''}`;
+    nvBtn.className = `diet-toggle-btn ${!isVeg ? 'active-nonveg' : ''}`;
+    document.getElementById('icmr-table-ref-badge').textContent = base.shortRef;
+
+    // 2. Sync all 6 slider DOM positions & live percentage labels
+    document.getElementById('slider-icmr-kcal').value = state.energyTarget;
+    document.getElementById('protein-goal-slider').value = state.proteinTarget;
+    document.getElementById('slider-icmr-cereals').value = state.cerealsTarget;
+    document.getElementById('slider-icmr-fat').value = state.fatTarget;
+    document.getElementById('slider-icmr-vegfruit').value = state.vegFruitTarget;
+    document.getElementById('slider-icmr-sugar').value = state.sugarLimit;
+
+    const pEnergyPct = (((state.proteinTarget * 4) / state.energyTarget) * 100).toFixed(1);
+    const fEnergyPct = (((state.fatTarget * 9) / state.energyTarget) * 100).toFixed(1);
+    const cEnergyPct = Math.round(((state.cerealsTarget * 3.38) / state.energyTarget) * 100);
+
+    document.getElementById('val-icmr-kcal').textContent = `${state.energyTarget.toLocaleString('en-IN')} Kcal`;
+    document.getElementById('val-icmr-protein').textContent = `${state.proteinTarget} g (${pEnergyPct}% E)`;
+    document.getElementById('val-icmr-cereals').textContent = `${state.cerealsTarget} g (${cEnergyPct}% E)`;
+    document.getElementById('val-icmr-fat').textContent = `${state.fatTarget} g (${fEnergyPct}% E)`;
+    document.getElementById('ref-icmr-protein').textContent = `ICMR Ref: ${base.protein}g (${isVeg ? '15%' : '16%'} E)`;
+    document.getElementById('ref-icmr-cereals').textContent = `ICMR: ${base.cereals}g (${isVeg ? '42%' : '45%'} E)`;
+    document.getElementById('ref-icmr-fat').textContent = `ICMR: ${base.fat}g (30% E)`;
+    document.getElementById('val-icmr-sugar').textContent =
+      state.sugarLimit === 0 ? '0 g (Zero Sugar)' : `≤ ${state.sugarLimit} g / day`;
+
+    // 3. Compute ICMR My Plate Food-Group Breakdown & IFCT Micronutrients
+    const plate = computeIcmrPlateAndNutrients();
+    document.getElementById('val-icmr-vegfruit').textContent =
+      `${state.vegFruitTarget} g (~${Math.round(plate.totals.fibre)}g Fibre)`;
+
     document.getElementById('slider-protein-readout').textContent =
-      `${state.proteinTarget} g / day (${tier.modeName})`;
-    document.getElementById('slider-tier-pill').textContent = tier.pill;
-    document.getElementById('inline-protein-label').textContent = `${state.proteinTarget}g`;
+      `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Vegetarian 1.2a' : 'Non-Veg 1.2b'})`;
+    document.getElementById('slider-tier-pill').textContent = `${plate.compliance}% ICMR Guideline Match`;
+    document.getElementById('icmr-energy-split-pill').textContent =
+      `${plate.pPct}% Protein • ${plate.fPct}% Fat • ${plate.cPct}% Carbs`;
+    document.getElementById('icmr-protein-source-span').textContent = isVeg
+      ? 'Paneer/Soy (Table 1.3 Milk Products)'
+      : 'Chicken/Fish/Eggs (Table 1.2b & 1.3)';
+
+    document.getElementById('icmr-food-groups-tbody').innerHTML =
+      plate.rows
+        .map(
+          (r) => `
+          <tr>
+            <td><strong>${r.label}</strong></td>
+            <td>${r.amount}</td>
+            <td>~${r.kcal} Kcal</td>
+            <td style="color: var(--swiggy-green-dark); font-weight: 700;">~${r.p}g</td>
+            <td>${r.f}g F / ${r.c}g C</td>
+          </tr>
+        `
+        )
+        .join('') +
+      `
+        <tr>
+          <td>ICMR Daily Total</td>
+          <td>${isVeg ? 'Table 1.2a Veg' : 'Table 1.2b Non-Veg'}</td>
+          <td>~${Math.round(plate.totals.kcal)} Kcal</td>
+          <td style="color: var(--swiggy-green-dark);">~${Math.round(plate.totals.p)}g (${plate.pPct}% E)</td>
+          <td>~${Math.round(plate.totals.f)}g F (${plate.fPct}% E)</td>
+        </tr>
+      `;
+
+    document.getElementById('icmr-micronutrients-grid').innerHTML = `
+      <div class="micro-pill">
+        <span>Dietary Fibre (Table 1.3)</span>
+        <strong>${Math.round(plate.totals.fibre)} g / day</strong>
+      </div>
+      <div class="micro-pill">
+        <span>Calcium &amp; Iron (Table 1.5)</span>
+        <strong>${Math.round(plate.totals.ca)} mg Ca • ${plate.totals.fe.toFixed(1)} mg Fe</strong>
+      </div>
+      <div class="micro-pill">
+        <span>Zinc &amp; Magnesium (Table 1.5)</span>
+        <strong>${plate.totals.zn.toFixed(1)} mg Zn • ${Math.round(plate.totals.mg)} mg Mg</strong>
+      </div>
+      <div class="micro-pill">
+        <span>Vit C, Folate B9 &amp; Vit D3 (1.4)</span>
+        <strong>${Math.round(plate.totals.vitC)}mg C • ${Math.round(plate.totals.folate)}µg B9${!isVeg ? ` • ${plate.totals.vitD3.toFixed(1)}µg D3` : ''}</strong>
+      </div>
+    `;
+
+    document.getElementById('icmr-ai-adjustment-banner').innerHTML = `
+      <strong>🤖 NutriAI ICMR Auto-Adjustment:</strong> ${state.lastAdjustmentReason}
+    `;
+
+    // 4. AI Auto-Select & Scale Top 3 Swiggy Meals for Active Veg/Non-Veg + ICMR Sliders
+    const recommended = selectBestIcmrMeals(plate);
+    state.currentRecommendedMeals = recommended;
+
+    document.getElementById('recommended-section-heading').textContent = isVeg
+      ? 'AI Auto-Selected Best Vegetarian Swiggy Meals (ICMR Table 1.2a Match)'
+      : 'AI Auto-Selected Best Non-Vegetarian Swiggy Meals (ICMR Table 1.2b Match)';
+    document.getElementById('inline-diet-mode-label').textContent = isVeg ? 'Pure Vegetarian' : 'Non-Vegetarian';
+    document.getElementById('inline-protein-label').textContent =
+      `${state.proteinTarget}g P • ${state.energyTarget.toLocaleString('en-IN')} Kcal • ≤${state.fatTarget}g Fat`;
+    document.getElementById('recommended-icmr-badge').textContent =
+      `✓ ${plate.vegGlvG}g GLV/Veg (No Potato) • ${plate.fruitsG}g Whole Fruit • ≤${state.sugarLimit}g Sugar`;
     document.getElementById('monthly-total-protein-pill').textContent =
       `${(state.proteinTarget * 30).toLocaleString('en-IN')} g protein / month`;
 
-    document.getElementById('recommended-meals-grid').innerHTML = tier.meals
+    document.getElementById('recommended-meals-grid').innerHTML = recommended
       .map(
         (m) => `
         <article class="meal-card">
           <div>
-            <img src="${m.image}" alt="${m.name}" class="meal-img" />
+            <div style="position: relative;">
+              <img src="${m.image}" alt="${m.name}" class="meal-img" />
+              <span style="position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,0.95); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">
+                <span class="fssai-mark ${m.diet === 'veg' ? 'veg' : 'nonveg'}" style="width: 14px; height: 14px;"></span>
+                <span>${m.diet === 'veg' ? 'PURE VEG' : 'NON-VEG'} • ${m.slotLabel}</span>
+              </span>
+            </div>
             <div style="font-size: 11px; font-weight: 800; color: var(--swiggy-orange-hover); margin-top: 10px;">
               ${m.restaurant}
             </div>
-            <h4 style="font-size: 15px; font-weight: 800; margin: 3px 0 8px; line-height: 1.3;">
+            <h4 style="font-size: 14.5px; font-weight: 800; margin: 3px 0 7px; line-height: 1.3;">
               ${m.name}
             </h4>
-            <div class="macro-row" style="margin-bottom: 9px;">
+            <div class="macro-row" style="margin-bottom: 7px;">
               <span class="macro-tag protein">${m.protein} g protein</span>
               <span class="macro-tag">${m.kcal} kcal</span>
               <span class="macro-tag">${m.fats} g fat</span>
+              <span class="macro-tag">${m.fiber} g fibre</span>
+            </div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--swiggy-green-dark); background: var(--swiggy-green-soft); padding: 4px 8px; border-radius: 7px; margin-bottom: 7px;">
+              ICMR Match: ${m.icmrHighlight}
             </div>
             <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45;">
               ${m.why}
@@ -530,7 +877,7 @@
           <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
             <strong style="font-size: 16px; font-weight: 800;">₹${m.price}</strong>
             <button type="button" class="btn-outline" data-add-rec="${m.id}">
-              + Add Meal
+              + Add ICMR Meal
             </button>
           </div>
         </article>
@@ -538,7 +885,30 @@
       )
       .join('');
 
-    document.getElementById('monthly-schedule-container').innerHTML = tier.schedule
+    // 5. Dynamic 30-Day Monthly Schedule aligned with active Veg/Non-Veg ICMR Meals
+    const bMeal = recommended.find((x) => x.slotLabel === 'Breakfast') || recommended[1];
+    const lMeal = recommended.find((x) => x.slotLabel === 'Lunch') || recommended[0];
+    const dMeal = recommended.find((x) => x.slotLabel === 'Dinner') || recommended[2];
+
+    const dynamicSchedule = [
+      {
+        slot: 'Breakfast (30d)',
+        plan: bMeal.name,
+        macro: `${bMeal.protein}g P • ${bMeal.kcal} kcal`
+      },
+      {
+        slot: 'Lunch (30d)',
+        plan: lMeal.name,
+        macro: `${lMeal.protein}g P • ${lMeal.kcal} kcal`
+      },
+      {
+        slot: 'Dinner (30d)',
+        plan: dMeal.name,
+        macro: `${dMeal.protein}g P • ${dMeal.kcal} kcal`
+      }
+    ];
+
+    document.getElementById('monthly-schedule-container').innerHTML = dynamicSchedule
       .map(
         (row) => `
         <div class="week-schedule-row">
@@ -561,12 +931,13 @@
               <span class="pill-green" style="font-size: 10.5px;">${r.badge}</span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin: 2px 0;">${r.meta}</div>
-            <div style="font-size: 12.5px; color: var(--text-secondary);">${r.role}</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary);">${isVeg ? r.roleVeg : r.roleNonVeg}</div>
           </div>
         </div>
       `
     ).join('');
 
+    // 6. Monthly Subscription + Bulk Savings
     const { regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly } =
       calculateMonthlySavingsNumbers();
 
@@ -574,10 +945,10 @@
       <div class="toggle-option-card ${state.useMonthlySub ? 'selected' : ''}" id="toggle-sub-card">
         <div>
           <div style="font-weight: 800; font-size: 14px;">
-            30-Day Multi-Restaurant Monthly Subscription (20% Off)
+            30-Day ICMR Multi-Restaurant Monthly Subscription (20% Off)
           </div>
           <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-            Locks daily pricing across BowlCo, FitTiffin &amp; Tandoor &amp; Greens with zero surge fees.
+            Locks daily ${isVeg ? 'Pure Vegetarian (Table 1.2a)' : 'Non-Vegetarian (Table 1.2b)'} pricing across BowlCo, FitTiffin &amp; Tandoor &amp; Greens.
           </p>
         </div>
         <div style="text-align: right; flex-shrink: 0;">
@@ -593,10 +964,10 @@
       <div class="toggle-option-card ${state.useBulkOrder ? 'selected' : ''}" id="toggle-bulk-card">
         <div>
           <div style="font-weight: 800; font-size: 14px;">
-            Order in Bulk: Weekly Instamart Crates &amp; 5-Meal Tiffin Blocks (Extra 11% Off)
+            Order in Bulk: Weekly ICMR Milk, Nuts, Fruit ${isVeg ? '&amp; Sprouts' : '&amp; 30-Egg'} Crates (Extra 11% Off)
           </div>
           <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-            Delivers 30-egg trays, toned milk cartons, curd &amp; sprouts packs in weekly bulk drops.
+            Delivers ${plate.milkMl}ml/day milk &amp; curd, ${plate.nutsG}g/day almonds/seeds &amp; ${plate.fruitsG}g/day fresh whole fruits in weekly drops.
           </p>
         </div>
         <div style="text-align: right; flex-shrink: 0;">
@@ -612,7 +983,7 @@
 
     document.getElementById('monthly-savings-summary').innerHTML = `
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 6px;">
-        <span>30-Day Individual Ordering Cost (${state.proteinTarget}g/day)</span>
+        <span>30-Day Individual Cost (${isVeg ? 'Veg' : 'Non-Veg'} • ${state.proteinTarget}g P / ${state.energyTarget} Kcal)</span>
         <span style="text-decoration: line-through;">₹${regularMonthly.toLocaleString('en-IN')}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 4px;">
@@ -620,7 +991,7 @@
         <span>− ₹${subDiscount.toLocaleString('en-IN')}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 12px;">
-        <span>Bulk Crate &amp; Multi-Meal Pack Savings</span>
+        <span>Bulk ICMR Crate &amp; Multi-Meal Pack Savings</span>
         <span>− ₹${bulkDiscount.toLocaleString('en-IN')}</span>
       </div>
       <div style="border-top: 1px solid rgba(255,255,255,0.18); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -633,7 +1004,7 @@
           </div>
         </div>
         <button type="button" class="btn-orange" id="subscribe-monthly-btn">
-          Activate ${state.proteinTarget}g Monthly Plan
+          Activate ${isVeg ? 'Veg' : 'Non-Veg'} ${state.proteinTarget}g ICMR Plan
         </button>
       </div>
     `;
@@ -648,8 +1019,8 @@
     };
     document.getElementById('subscribe-monthly-btn').onclick = () => {
       addToBag({
-        id: `sub-${state.proteinTarget}-${state.useMonthlySub}-${state.useBulkOrder}`,
-        name: `30-Day ${state.proteinTarget}g/day AI Monthly Plan ${state.useBulkOrder ? '(Sub + Bulk Crates)' : ''}`,
+        id: `sub-${state.dietMode}-${state.proteinTarget}-${state.energyTarget}-${state.useMonthlySub}-${state.useBulkOrder}`,
+        name: `30-Day ICMR ${isVeg ? 'Veg' : 'Non-Veg'} (${state.proteinTarget}g P / ${state.energyTarget} Kcal) Plan`,
         price: netMonthly,
         tag: `Saves ₹${totalSaved}`
       });
@@ -1582,19 +1953,58 @@
       switchTab('rewards');
     });
 
-    // Panel 1: Protein Slider & Meal Add
-    document.getElementById('protein-goal-slider').addEventListener('input', (e) => {
-      state.proteinTarget = Number(e.target.value);
+    // Panel 1: Veg / Non-Veg ICMR Mode Toggle (Step 1, Before Sliders)
+    document.querySelectorAll('[data-diet-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyIcmrModeBaseline(btn.dataset.dietMode);
+        renderPlanView();
+        renderShareView();
+        if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
+        showToast(
+          state.dietMode === 'veg'
+            ? 'Switched to Pure Vegetarian (ICMR Table 1.2a: 72g P • 2,000 Kcal)'
+            : 'Switched to Non-Vegetarian (ICMR Table 1.2b: 79g P • 2,000 Kcal)'
+        );
+      });
+    });
+
+    document.getElementById('reset-icmr-baseline-btn').addEventListener('click', () => {
+      applyIcmrModeBaseline(state.dietMode);
       renderPlanView();
       if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
+      showToast(`Reset sliders to official ICMR ${state.dietMode === 'veg' ? '1.2a Veg' : '1.2b Non-Veg'} 2,000 Kcal plate`);
+    });
+
+    // Panel 1: 6 Coupled ICMR-NIN Sliders
+    const sliderBindings = [
+      { id: 'slider-icmr-kcal', key: 'kcal' },
+      { id: 'protein-goal-slider', key: 'protein' },
+      { id: 'slider-icmr-cereals', key: 'cereals' },
+      { id: 'slider-icmr-fat', key: 'fat' },
+      { id: 'slider-icmr-vegfruit', key: 'vegfruit' },
+      { id: 'slider-icmr-sugar', key: 'sugar' }
+    ];
+    sliderBindings.forEach(({ id, key }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        handleIcmrSliderChange(key, Number(e.target.value));
+        renderPlanView();
+        if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
+      });
     });
 
     document.getElementById('recommended-meals-grid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-add-rec]');
       if (!btn) return;
-      const meal = PROTEIN_TIERS[state.proteinTarget].meals.find((m) => m.id === btn.dataset.addRec);
+      const meal = state.currentRecommendedMeals.find((m) => m.id === btn.dataset.addRec);
       if (meal) {
-        addToBag({ id: meal.id, name: meal.name, price: meal.price, tag: `${meal.protein}g Protein` });
+        addToBag({
+          id: meal.id,
+          name: meal.name,
+          price: meal.price,
+          tag: `ICMR ${meal.diet === 'veg' ? 'Veg' : 'Non-Veg'} • ${meal.protein}g P`
+        });
       }
     });
 
