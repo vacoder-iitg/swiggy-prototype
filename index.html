@@ -22,57 +22,147 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Swiggy Personalised Consumer Top Bar (Dedicated to Aarav Sharma) -->
+  <!-- Authentic Swiggy Top Navigation Bar with Student NutriAI & Light/Dark Toggle -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-cluster">
-        <div class="swiggy-glyph" aria-hidden="true">S</div>
-        <div>
-          <div class="brand-name">
-            <span>Swiggy</span>
-            <span class="pill-orange">NutriAI Personal</span>
-          </div>
-          <div style="font-size: 12px; color: var(--text-secondary);">
-            Delivering to <strong>Aarav’s Room • Brahmaputra Hostel B-214</strong>
-          </div>
-        </div>
+    <div class="topbar-inner swiggy-nav-inner">
+      <div class="swiggy-nav-left">
+        <button type="button" class="swiggy-logo-btn" id="swiggy-logo-home-btn" title="Back to Swiggy Home">
+          <div class="swiggy-glyph" aria-hidden="true">S</div>
+        </button>
+        <button type="button" class="swiggy-location-btn" title="Delivery Location">
+          <span class="swiggy-loc-other">Other</span>
+          <span class="swiggy-loc-addr">Brahmaputra Hostel, IIT Guwahati</span>
+          <span class="swiggy-loc-caret">⌄</span>
+        </button>
       </div>
 
-      <div class="user-chip-bar">
+      <nav class="swiggy-nav-links" aria-label="Swiggy Main Navigation">
+        <button type="button" class="swiggy-nav-item swiggy-nutriai-trigger" id="nav-student-nutriai-btn">
+          <span class="nav-icon" aria-hidden="true">🥗</span>
+          <span>Student NutriAI</span>
+          <sup class="swiggy-new-sup">NEW</sup>
+        </button>
+
+        <button type="button" class="swiggy-nav-item hide-md" onclick="document.getElementById('swiggy-logo-home-btn').click()">
+          <span class="nav-icon" aria-hidden="true">💼</span>
+          <span>Swiggy Corporate</span>
+        </button>
+
+        <button type="button" class="swiggy-nav-item hide-sm" onclick="document.getElementById('swiggy-logo-home-btn').click()">
+          <span class="nav-icon" aria-hidden="true">🔍</span>
+          <span>Search</span>
+        </button>
+
+        <button type="button" class="swiggy-nav-item hide-sm" onclick="document.getElementById('nav-student-nutriai-btn').click(); document.getElementById('tab-btn-rewards').click();">
+          <span class="nav-icon" aria-hidden="true">🏷️</span>
+          <span>Offers</span>
+          <sup class="swiggy-new-sup">NEW</sup>
+        </button>
+
+        <button type="button" class="swiggy-nav-item hide-lg">
+          <span class="nav-icon" aria-hidden="true">🛟</span>
+          <span>Help</span>
+        </button>
+
+        <div class="swiggy-nav-item swiggy-user-nav hide-sm" title="Signed in as Aarav Sharma">
+          <span class="nav-icon" aria-hidden="true">👤</span>
+          <span>Aarav</span>
+        </div>
+
         <button
           type="button"
           class="streak-header-pill"
           id="header-streak-pill"
+          style="display: none;"
           title="Open Separate 30-Day Continuous Streak & Huge Offers Panel"
         >
-          <span>🔥 29/30 Continuous Days</span>
+          <span>🔥 29/30 Days</span>
           <span>•</span>
-          <span>1,450 NutriPoints</span>
+          <span>1,450 Pts</span>
         </button>
 
-        <div class="user-profile-pill">
-          <div class="user-avatar">AS</div>
-          <div style="font-size: 12px; line-height: 1.25;">
-            <strong style="display: block;">Aarav Sharma</strong>
-            <span style="color: var(--text-muted);">42 Past Orders Analyzed</span>
-          </div>
-        </div>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Dark Mode">
+          🌙 <span>Dark</span>
+        </button>
 
         <button type="button" class="cart-btn" id="open-cart-btn">
-          <span>My Order Bag</span>
+          <span>Cart</span>
           <span class="cart-badge" id="cart-count-badge">0</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main class="app-shell">
-    <!-- Personalised History Hero -->
-    <section class="personal-hero" aria-labelledby="hero-heading">
-      <div style="max-width: 680px;">
-        <span class="pill-green" id="current-diet-mode-badge">
-          Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)
-        </span>
+  <!-- =================================================================== -->
+  <!-- DEFAULT VIEW: AUTHENTIC SWIGGY HOMEPAGE                             -->
+  <!-- =================================================================== -->
+  <section id="swiggy-home-view" class="swiggy-home-shell" aria-label="Swiggy Home">
+    <!-- What's on your mind? -->
+    <div class="swiggy-home-section">
+      <div class="swiggy-section-head">
+        <h2>What's on your mind?</h2>
+        <div class="swiggy-carousel-arrows">
+          <button type="button" class="carousel-arrow-btn" id="mind-prev-btn" aria-label="Scroll left">←</button>
+          <button type="button" class="carousel-arrow-btn" id="mind-next-btn" aria-label="Scroll right">→</button>
+        </div>
+      </div>
+      <div class="mind-carousel" id="swiggy-mind-carousel"></div>
+    </div>
+
+    <hr class="swiggy-divider" />
+
+    <!-- Top restaurant chains -->
+    <div class="swiggy-home-section">
+      <div class="swiggy-section-head">
+        <h2>Top restaurant chains near you</h2>
+        <div class="swiggy-carousel-arrows">
+          <button type="button" class="carousel-arrow-btn" id="chains-prev-btn" aria-label="Scroll left">←</button>
+          <button type="button" class="carousel-arrow-btn" id="chains-next-btn" aria-label="Scroll right">→</button>
+        </div>
+      </div>
+      <div class="swiggy-chains-row" id="swiggy-top-chains-row"></div>
+      <div class="swiggy-scroll-indicator" aria-hidden="true">
+        <span class="swiggy-scroll-thumb"></span>
+      </div>
+    </div>
+
+    <hr class="swiggy-divider" />
+
+    <!-- Restaurants with online food delivery -->
+    <div class="swiggy-home-section">
+      <div class="swiggy-section-head" style="margin-bottom: 14px;">
+        <h2>Restaurants with online food delivery near you</h2>
+      </div>
+      <div class="swiggy-filter-row" role="group" aria-label="Filter restaurants">
+        <button type="button" class="swiggy-filter-chip active" data-home-filter="all">Sort By ⌄</button>
+        <button type="button" class="swiggy-filter-chip" data-home-filter="fast">Fast Delivery</button>
+        <button type="button" class="swiggy-filter-chip" data-home-filter="rating">Ratings 4.2+</button>
+        <button type="button" class="swiggy-filter-chip" data-home-filter="veg">Pure Veg</button>
+        <button type="button" class="swiggy-filter-chip" data-home-filter="offers">Offers</button>
+        <button type="button" class="swiggy-filter-chip" data-home-filter="under300">Less than Rs. 300</button>
+      </div>
+      <div class="swiggy-delivery-grid" id="swiggy-delivery-grid"></div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- STUDENT NUTRIAI LIVE APP (SHOWN ONLY AFTER CLICKING STUDENT NUTRIAI)-->
+  <!-- =================================================================== -->
+  <div id="nutriai-app-view" style="display: none;">
+    <main class="app-shell">
+      <div class="nutriai-breadcrumb-bar">
+        <button type="button" class="back-to-swiggy-btn" id="back-to-swiggy-home-btn">
+          ← Back to Swiggy Home
+        </button>
+        <span class="pill-orange">Swiggy Student NutriAI • Live Personalised Feature</span>
+      </div>
+
+      <!-- Personalised History Hero -->
+      <section class="personal-hero" aria-labelledby="hero-heading">
+        <div style="max-width: 680px;">
+          <span class="pill-green" id="current-diet-mode-badge">
+            Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)
+          </span>
         <h1 id="hero-heading" style="margin-top: 8px;">
           Welcome back, Aarav — Personalised Meals, FudAI Protein Scanner &amp; 30-Day Huge Offers
         </h1>
@@ -582,13 +672,13 @@
         </div>
       </div>
 
-      <!-- Huge Personalised Offers Grid (Unlocked at 30 Continuous Days) -->
+      <!-- Huge Personalised Offers Grid (Auto-Matched in Background to Best Nearby Restaurants) -->
       <div class="card" style="margin-bottom: 18px;">
         <div class="section-head">
           <div>
-            <h3>Huge Month-End Personalised Offers (Matched to Your 30-Day Daily Meals)</h3>
-            <p class="section-desc" style="margin-bottom: 0;">
-              Exclusive <strong>60%–65% OFF &amp; ₹1,600 Pass Discounts</strong> unlocked after 30 continuous days of FudAI meal uploads — tailored strictly to your Paneer, Dal, Boiled Egg &amp; Sprouts habits:
+            <h3>Auto-Matched Nearby Restaurant Offers (Based on Your Daily Meals)</h3>
+            <p class="section-desc" id="mega-offers-subtitle" style="margin-bottom: 0;">
+              Auto-matched from your daily meals to the best nearby restaurants — <strong>65% OFF</strong> on your first 30 days of uploading, then automatically adjusting to <strong>40% → 38% → 36%…</strong> in subsequent cycles:
             </p>
           </div>
           <span class="pill-orange" id="mega-tier-status-pill">🔒 Locked (29/30 Days)</span>
@@ -601,18 +691,19 @@
       <div class="card">
         <div class="section-head">
           <div>
-            <h3>Other Selected Healthy Catalogue Offers (Smaller 15% Discount)</h3>
-            <p class="section-desc" style="margin-bottom: 0;">
-              General healthy dishes outside your daily 30-day eating pattern receive a much smaller standard discount compared to your 60%–65% personalised rewards above:
+            <h3>Other Selected Healthy Catalogue Offers (Smaller Discount)</h3>
+            <p class="section-desc" id="secondary-offers-subtitle" style="margin-bottom: 0;">
+              General healthy dishes outside your daily eating pattern receive a smaller standard discount compared to your personalised daily-meal offers above:
             </p>
           </div>
-          <span class="pill-green">Secondary Tier • 15% OFF</span>
+          <span class="pill-green">Secondary Tier</span>
         </div>
 
         <div class="grid-equal" id="secondary-healthy-offers-grid" style="margin-top: 12px;"></div>
       </div>
     </section>
-  </main>
+    </main>
+  </div>
 
   <!-- Slide-Over Order Bag -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>

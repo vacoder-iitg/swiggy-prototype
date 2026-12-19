@@ -284,71 +284,457 @@
     { id: 'sm-3', name: 'ICMR Herb-Grilled Chicken, Egg & Millet Bowl (42g P)', price: 179, protein: 42 }
   ];
 
-  // Huge 30-Day Continuous Streak Personalised Offers (Visible in Separate Panel 4!)
-  const MEGA_PERSONALISED_OFFERS = [
-    {
-      id: 'mega-1',
-      ribbon: 'FLAT 65% OFF • Daily Habit Match #1',
-      name: 'Tandoori Paneer & Homestyle Toor Dal Power Thali (39g P)',
-      why: '24 of your 30 continuous FudAI uploads featured Grilled Paneer, Toor Dal & Whole-Wheat Rotis.',
-      origPrice: 240,
-      offerPrice: 84,
-      savingsLabel: 'Save ₹156 per order (Valid on 5 orders)'
-    },
-    {
-      id: 'mega-2',
-      ribbon: 'FLAT ₹1,600 OFF • 30-Day Finisher Pass',
-      name: 'Next Month Personalised High-Protein Subscription Pass',
-      why: 'Extra streak-finisher grant stacked on top of your BowlCo + FitTiffin monthly protein plan.',
-      origPrice: 4864,
-      offerPrice: 3264,
-      savingsLabel: 'Instant ₹1,600 Month-End Loyalty Grant'
-    },
-    {
-      id: 'mega-3',
-      ribbon: 'FLAT 60% OFF • Morning Protein Habit',
-      name: '6-Egg Pepper Masala, Multigrain Toast & Toned Milk Pack (43g P)',
-      why: '19 of your 30 FudAI uploads logged Boiled Farm Eggs & Milk for morning recovery.',
-      origPrice: 180,
-      offerPrice: 72,
-      savingsLabel: 'Save ₹108 per breakfast box'
-    },
-    {
-      id: 'mega-4',
-      ribbon: 'FLAT 60% OFF • Evening Recovery Match',
-      name: 'Char-Grilled Paneer, Kala Chana & Moong Sprouts Bowl (38g P)',
-      why: '17 of your 30 FudAI analyses included Kala Chana & Steamed Moong Sprouts.',
-      origPrice: 195,
-      offerPrice: 78,
-      savingsLabel: 'Save ₹117 per bowl'
-    }
+  // Swiggy Homepage Data (Authentic Swiggy Landing UI before clicking "Student NutriAI")
+  const SWIGGY_MIND_ITEMS = [
+    { id: 'north-indian', label: 'North Indian', img: './assets/hostel-mess-thali.jpg', cuisine: 'North Indian' },
+    { id: 'paneer-bowls', label: 'Paneer Bowls', img: './assets/paneer-power-bowl.jpg', cuisine: 'Healthy' },
+    { id: 'biryani', label: 'Chicken Bowls', img: './assets/chicken-millet-bowl.jpg', cuisine: 'Tandoor' },
+    { id: 'breakfast', label: 'Breakfast', img: './assets/egg-milk-breakfast.jpg', cuisine: 'Breakfast' },
+    { id: 'chaat', label: 'Sprouts & Chaat', img: './assets/sprouts-chaat-bowl.jpg', cuisine: 'Healthy' },
+    { id: 'thali', label: 'Homestyle Thali', img: './assets/hostel-mess-thali.jpg', cuisine: 'North Indian' },
+    { id: 'snacks', label: 'Snacks & Rolls', img: './assets/canteen-menu.jpg', cuisine: 'Snacks' },
+    { id: 'protein', label: 'High Protein', img: './assets/paneer-power-bowl.jpg', cuisine: 'Healthy' }
   ];
 
-  const SECONDARY_HEALTHY_OFFERS = [
+  const SWIGGY_HOME_RESTAURANTS = [
     {
-      id: 'sec-1',
-      name: 'Mediterranean Quinoa, Olive & Feta Salad (19g P)',
-      note: 'General Swiggy Healthy Catalogue (outside your 30-day daily habit profile)',
-      origPrice: 240,
-      offerPrice: 204,
-      pct: 15
+      id: 'hr-1',
+      name: 'Mahaveer Restaurant',
+      rating: 4.2,
+      eta: '15-20 mins',
+      etaMin: 15,
+      cuisine: 'North Indian, South Indian, Thali',
+      area: 'Sadar Thana • 0.8 km',
+      offerOverlay: 'ITEMS AT ₹129',
+      pureVeg: true,
+      priceForTwo: 260,
+      hasOffer: true,
+      img: './assets/paneer-power-bowl.jpg',
+      signatureDish: 'Shahi Paneer & Dal Tadka Combo',
+      signaturePrice: 169
     },
     {
-      id: 'sec-2',
-      name: 'Avocado, Edamame & Sesame Tofu Poke Bowl (22g P)',
-      note: 'Selected Healthy Partner Dish (smaller discount than your 60–65% habit matches)',
-      origPrice: 280,
-      offerPrice: 238,
-      pct: 15
+      id: 'hr-2',
+      name: 'Madhuris Rasoi',
+      rating: 4.3,
+      eta: '25-30 mins',
+      etaMin: 25,
+      cuisine: 'Indian, Tandoor, Homestyle Dal',
+      area: 'Civil Lines • 1.2 km',
+      offerOverlay: '50% OFF UPTO ₹100',
+      pureVeg: true,
+      priceForTwo: 320,
+      hasOffer: true,
+      img: './assets/hostel-mess-thali.jpg',
+      signatureDish: 'Homestyle Toor Dal & 3 Phulka Thali',
+      signaturePrice: 145
+    },
+    {
+      id: 'hr-3',
+      name: 'Ujala Restaurant',
+      rating: 4.1,
+      eta: '25-30 mins',
+      etaMin: 25,
+      cuisine: 'North Indian, Mughlai, Chicken',
+      area: 'Civil Lines • 1.4 km',
+      offerOverlay: '₹125 OFF ABOVE ₹249',
+      pureVeg: false,
+      priceForTwo: 380,
+      hasOffer: true,
+      img: './assets/chicken-millet-bowl.jpg',
+      signatureDish: 'Herb-Grilled Chicken & Jeera Rice Bowl',
+      signaturePrice: 199
+    },
+    {
+      id: 'hr-4',
+      name: 'Hotel Green Palace',
+      rating: 4.1,
+      eta: '20-25 mins',
+      etaMin: 20,
+      cuisine: 'North Indian, Biryani, Egg Curry',
+      area: 'Civil Lines • 1.1 km',
+      offerOverlay: '40% OFF UPTO ₹80',
+      pureVeg: false,
+      priceForTwo: 340,
+      hasOffer: true,
+      img: './assets/egg-milk-breakfast.jpg',
+      signatureDish: 'Boiled Egg Pepper Masala & Toast',
+      signaturePrice: 149
+    },
+    {
+      id: 'hr-5',
+      name: 'BowlCo Protein Kitchen',
+      rating: 4.6,
+      eta: '15-20 mins',
+      etaMin: 15,
+      cuisine: 'Healthy, High-Protein Bowls, Salads',
+      area: 'IIT Campus Gate • 0.6 km',
+      offerOverlay: 'FREE DELIVERY',
+      pureVeg: false,
+      priceForTwo: 290,
+      hasOffer: true,
+      img: './assets/sprouts-chaat-bowl.jpg',
+      signatureDish: 'Kala Chana, Paneer & Moong Sprouts Bowl',
+      signaturePrice: 159
+    },
+    {
+      id: 'hr-6',
+      name: 'FitTiffin Campus Kitchen',
+      rating: 4.5,
+      eta: '18-22 mins',
+      etaMin: 18,
+      cuisine: 'Homestyle, Dal, Rotis, Balanced Meals',
+      area: 'Hostel Road • 0.9 km',
+      offerOverlay: 'ITEMS AT ₹119',
+      pureVeg: true,
+      priceForTwo: 240,
+      hasOffer: false,
+      img: './assets/canteen-menu.jpg',
+      signatureDish: 'Balanced Hostel Tiffin & Curd Box',
+      signaturePrice: 139
     }
   ];
 
   // ---------------------------------------------------------------------------
-  // 2. STRICT APPLICATION STATE (Starts at ICMR Table 1.2a Veg 2000 Kcal Baseline)
-  //    Notice: NO image is pre-uploaded or pre-analyzed! Points start at 0 today
-  //    (29/30 continuous days) and ONLY increment after upload + FudAI analysis!
+  // BACKGROUND NEARBY RESTAURANT CATALOGUE FOR AUTOMATIC DAILY-MEAL MATCHING
+  // (Used silently in background — never shown as raw calculation tables!)
+  // ---------------------------------------------------------------------------
+  const NEARBY_RESTAURANT_MENUS = [
+    {
+      restaurant: 'BowlCo High-Protein Kitchen',
+      distanceKm: 0.6,
+      rating: 4.6,
+      etaMins: 18,
+      items: [
+        {
+          id: 'nr-bc-paneer',
+          dishName: 'Tandoori Paneer & Kala Chana Power Bowl (39g P)',
+          dishIds: ['paneer_power_bowl', 'mess_thali', 'rajma_chawal'],
+          category: 'paneer_dal',
+          diet: 'veg',
+          protein: 39,
+          basePrice: 240
+        },
+        {
+          id: 'nr-bc-sprouts',
+          dishName: 'Char-Grilled Paneer, Kala Chana & Moong Sprouts Bowl (36g P)',
+          dishIds: ['sprouts_chaat', 'green_garden_salad', 'fresh_fruit_bowl'],
+          category: 'sprouts_salad',
+          diet: 'veg',
+          protein: 36,
+          basePrice: 195
+        },
+        {
+          id: 'nr-bc-chicken',
+          dishName: 'Herb-Grilled Chicken, Egg & Millet Power Bowl (44g P)',
+          dishIds: ['grilled_chicken_salad', 'chicken_biryani', 'butter_chicken_curry'],
+          category: 'chicken_protein',
+          diet: 'nonveg',
+          protein: 44,
+          basePrice: 255
+        }
+      ]
+    },
+    {
+      restaurant: 'Mahaveer Restaurant',
+      distanceKm: 0.8,
+      rating: 4.3,
+      etaMins: 17,
+      items: [
+        {
+          id: 'nr-mh-thali',
+          dishName: 'Homestyle Toor Dal, Paneer Bhurji & 3 Phulka Thali (34g P)',
+          dishIds: ['mess_thali', 'rajma_chawal', 'paratha_curd', 'idli_dosa_sambar'],
+          category: 'thali_dal',
+          diet: 'veg',
+          protein: 34,
+          basePrice: 210
+        },
+        {
+          id: 'nr-mh-curd',
+          dishName: 'High-Protein Curd, Oats & Roasted Chana Morning Bowl (28g P)',
+          dishIds: ['curd_oats_bowl', 'fresh_fruit_bowl', 'protein_shake_coffee'],
+          category: 'dairy_breakfast',
+          diet: 'veg',
+          protein: 28,
+          basePrice: 165
+        }
+      ]
+    },
+    {
+      restaurant: 'FitTiffin Campus Kitchen',
+      distanceKm: 0.9,
+      rating: 4.5,
+      etaMins: 20,
+      items: [
+        {
+          id: 'nr-ft-paneer',
+          dishName: 'Malai-Free Grilled Paneer & Moong Dal Tiffin (37g P)',
+          dishIds: ['paneer_power_bowl', 'mess_thali'],
+          category: 'paneer_dal',
+          diet: 'veg',
+          protein: 37,
+          basePrice: 225
+        },
+        {
+          id: 'nr-ft-eggs',
+          dishName: '6-Egg Pepper Masala, Multigrain Toast & Toned Milk Pack (43g P)',
+          dishIds: ['eggs_milk_breakfast', 'protein_shake_coffee'],
+          category: 'eggs_breakfast',
+          diet: 'nonveg',
+          protein: 43,
+          basePrice: 180
+        },
+        {
+          id: 'nr-ft-sprouts',
+          dishName: 'Steamed Moong Sprouts, Soya & Lemon Chaat Box (31g P)',
+          dishIds: ['sprouts_chaat', 'canteen_menu_snack', 'green_garden_salad'],
+          category: 'sprouts_salad',
+          diet: 'veg',
+          protein: 31,
+          basePrice: 160
+        }
+      ]
+    },
+    {
+      restaurant: 'Ujala Restaurant',
+      distanceKm: 1.4,
+      rating: 4.2,
+      etaMins: 26,
+      items: [
+        {
+          id: 'nr-uj-chicken',
+          dishName: 'Tandoori Chicken Tikka & Homestyle Dal Tadka Box (46g P)',
+          dishIds: ['butter_chicken_curry', 'chicken_biryani', 'grilled_chicken_salad'],
+          category: 'chicken_protein',
+          diet: 'nonveg',
+          protein: 46,
+          basePrice: 270
+        },
+        {
+          id: 'nr-uj-biryani',
+          dishName: 'High-Protein Chicken Dum Biryani & Cucumber Raita (38g P)',
+          dishIds: ['chicken_biryani', 'butter_chicken_curry'],
+          category: 'chicken_protein',
+          diet: 'nonveg',
+          protein: 38,
+          basePrice: 245
+        }
+      ]
+    },
+    {
+      restaurant: 'Madhuris Rasoi',
+      distanceKm: 1.2,
+      rating: 4.4,
+      etaMins: 24,
+      items: [
+        {
+          id: 'nr-mr-rajma',
+          dishName: 'Punjabi Rajma, Jeera Brown Rice & Dahi Thali (29g P)',
+          dishIds: ['rajma_chawal', 'mess_thali', 'paratha_curd'],
+          category: 'thali_dal',
+          diet: 'veg',
+          protein: 29,
+          basePrice: 190
+        },
+        {
+          id: 'nr-mr-snacks',
+          dishName: 'Whole-Wheat Paneer Tikka Wrap & Mint Curd Dip (30g P)',
+          dishIds: ['canteen_menu_snack', 'maggi_noodles', 'pizza_slice', 'burger_fries'],
+          category: 'paneer_dal',
+          diet: 'veg',
+          protein: 30,
+          basePrice: 185
+        }
+      ]
+    }
+  ];
+
+  // Seeded 29-day daily meal log (taken silently in background to personalise offers)
+  function buildSeedDailyMealHistory() {
+    const pattern = [
+      { dishId: 'paneer_power_bowl', name: 'Grilled Paneer & Dal Bowl', category: 'paneer_dal', protein: 38, diet: 'veg' },
+      { dishId: 'mess_thali', name: 'Homestyle Toor Dal & Roti Thali', category: 'thali_dal', protein: 25, diet: 'veg' },
+      { dishId: 'eggs_milk_breakfast', name: 'Boiled Farm Eggs & Toned Milk', category: 'eggs_breakfast', protein: 28, diet: 'nonveg' },
+      { dishId: 'sprouts_chaat', name: 'Steamed Moong Sprouts & Kala Chana', category: 'sprouts_salad', protein: 21, diet: 'veg' },
+      { dishId: 'paneer_power_bowl', name: 'Tandoori Paneer Power Bowl', category: 'paneer_dal', protein: 36, diet: 'veg' },
+      { dishId: 'grilled_chicken_salad', name: 'Herb-Grilled Chicken Millet Bowl', category: 'chicken_protein', protein: 42, diet: 'nonveg' },
+      { dishId: 'curd_oats_bowl', name: 'Curd, Oats & Roasted Chana Bowl', category: 'dairy_breakfast', protein: 24, diet: 'veg' }
+    ];
+    const log = [];
+    for (let d = 1; d <= 29; d++) {
+      const p = pattern[(d - 1) % pattern.length];
+      log.push({ day: d, ...p });
+    }
+    return log;
+  }
+
+  // Automatic Progressive Discount Schedule:
+  // First 30 days of uploading -> 65% OFF
+  // After 30 days are over -> 40% OFF, then 38% OFF, then 36% OFF, etc. (floor 20%)
+  function getStreakDiscountSchedule(uploadDays) {
+    const effectiveDays = Math.max(1, uploadDays);
+    const cycleIndex = Math.floor((effectiveDays - 1) / 30); // 0 = Days 1..30, 1 = Days 31..60, 2 = Days 61..90...
+    let activePct;
+    if (cycleIndex === 0) {
+      activePct = 65;
+    } else {
+      activePct = Math.max(20, 40 - (cycleIndex - 1) * 2);
+    }
+    const nextPct = cycleIndex === 0 ? 40 : Math.max(20, activePct - 2);
+    const cycleLabel =
+      cycleIndex === 0
+        ? 'First 30-Day Cycle (65% OFF)'
+        : cycleIndex === 1
+          ? 'Post-30 Days • Cycle 2 (40% OFF)'
+          : `Cycle ${cycleIndex + 1} (${activePct}% OFF)`;
+
+    return {
+      cycleIndex,
+      cycleNumber: cycleIndex + 1,
+      activePct,
+      nextPct,
+      cycleLabel
+    };
+  }
+
+  function mapDishIdToCategory(dishId) {
+    if (['paneer_power_bowl'].includes(dishId)) return 'paneer_dal';
+    if (['mess_thali', 'rajma_chawal', 'paratha_curd', 'idli_dosa_sambar'].includes(dishId)) return 'thali_dal';
+    if (['eggs_milk_breakfast'].includes(dishId)) return 'eggs_breakfast';
+    if (['sprouts_chaat', 'green_garden_salad', 'fresh_fruit_bowl'].includes(dishId)) return 'sprouts_salad';
+    if (['grilled_chicken_salad', 'chicken_biryani', 'butter_chicken_curry'].includes(dishId)) return 'chicken_protein';
+    if (['curd_oats_bowl', 'protein_shake_coffee'].includes(dishId)) return 'dairy_breakfast';
+    return 'paneer_dal';
+  }
+
+  // Background engine: takes user's daily meal data -> finds best nearby restaurant -> applies 65/40/38% discount
+  function computeBackgroundDailyMealOffers() {
+    const schedule = getStreakDiscountSchedule(state.totalUploadDays);
+    const pct = schedule.activePct;
+    const isVeg = state.dietMode === 'veg';
+
+    // 1. Tally daily meal habits silently from state.dailyMealHistory
+    const habitCounts = {};
+    state.dailyMealHistory.forEach((m) => {
+      if (isVeg && m.diet === 'nonveg') return;
+      const cat = m.category || mapDishIdToCategory(m.dishId);
+      if (!habitCounts[cat]) {
+        habitCounts[cat] = { category: cat, count: 0, dishIds: {}, sampleName: m.name };
+      }
+      habitCounts[cat].count += 1;
+      habitCounts[cat].dishIds[m.dishId] = (habitCounts[cat].dishIds[m.dishId] || 0) + 1;
+      habitCounts[cat].sampleName = m.name;
+    });
+
+    // Boost today's latest FudAI analysed dish so the user immediately sees their uploaded meal reflected!
+    if (state.lastFudaiResult && state.lastFudaiResult.entry) {
+      const e = state.lastFudaiResult.entry;
+      const cat = mapDishIdToCategory(e.dishId);
+      if (!isVeg || !['chicken_protein', 'eggs_breakfast'].includes(cat)) {
+        if (!habitCounts[cat]) {
+          habitCounts[cat] = { category: cat, count: 0, dishIds: {}, sampleName: e.name };
+        }
+        habitCounts[cat].count += 12; // prioritizes today's fresh daily meal upload
+        habitCounts[cat].dishIds[e.dishId] = (habitCounts[cat].dishIds[e.dishId] || 0) + 12;
+        habitCounts[cat].sampleName = e.name;
+      }
+    }
+
+    const sortedHabits = Object.values(habitCounts).sort((a, b) => b.count - a.count);
+    const usedItemIds = new Set();
+    const matchedOffers = [];
+
+    // 2. For top 3 daily meal habits, score all nearby restaurants silently and pick best match
+    sortedHabits.slice(0, 3).forEach((habit, idx) => {
+      const topDishId = Object.entries(habit.dishIds).sort((a, b) => b[1] - a[1])[0]?.[0];
+      let bestMatch = null;
+      let bestScore = -1;
+
+      NEARBY_RESTAURANT_MENUS.forEach((rest) => {
+        rest.items.forEach((item) => {
+          if (usedItemIds.has(item.id)) return;
+          if (isVeg && item.diet === 'nonveg') return;
+          let score = 0;
+          if (topDishId && item.dishIds.includes(topDishId)) score += 60;
+          if (item.category === habit.category) score += 35;
+          score += Math.max(0, 20 - rest.distanceKm * 8); // closer restaurant wins
+          score += rest.rating * 4;
+          score += Math.max(0, (300 - item.basePrice) * 0.04);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMatch = { rest, item };
+          }
+        });
+      });
+
+      if (bestMatch) {
+        usedItemIds.add(bestMatch.item.id);
+        const origPrice = bestMatch.item.basePrice;
+        const offerPrice = Math.max(39, Math.round(origPrice * (1 - pct / 100)));
+        const saved = origPrice - offerPrice;
+        matchedOffers.push({
+          id: `auto-offer-${bestMatch.item.id}-c${schedule.cycleNumber}`,
+          ribbon: `FLAT ${pct}% OFF • ${idx === 0 ? '#1 Daily Meal Match' : 'Daily Habit Match'}`,
+          name: bestMatch.item.dishName,
+          restaurant: bestMatch.rest.restaurant,
+          distanceLabel: `${bestMatch.rest.distanceKm} km away • ${bestMatch.rest.etaMins} mins • ★ ${bestMatch.rest.rating}`,
+          why: `Auto-matched from your daily "${habit.sampleName}" intake to the best nearby restaurant serving this meal.`,
+          origPrice,
+          offerPrice,
+          savingsLabel: `Save ₹${saved} (${pct}% OFF • Auto-applied)`
+        });
+      }
+    });
+
+    // 3. Add scaled Monthly Subscription Pass grant card
+    const passOrig = 4864;
+    const passGrant = schedule.cycleIndex === 0 ? 1600 : Math.max(500, Math.round((pct / 65) * 1600 / 50) * 50);
+    matchedOffers.splice(1, 0, {
+      id: `auto-offer-pass-c${schedule.cycleNumber}`,
+      ribbon: `FLAT ₹${passGrant.toLocaleString('en-IN')} OFF • ${schedule.cycleLabel}`,
+      name: `Next Month Personalised ${isVeg ? 'Veg' : 'Non-Veg'} High-Protein Pass`,
+      restaurant: 'BowlCo + FitTiffin Campus Network',
+      distanceLabel: '0.6–0.9 km • Daily Auto-Delivery',
+      why: `Background loyalty grant automatically scaled to your Cycle ${schedule.cycleNumber} (${pct}% tier) streak.`,
+      origPrice: passOrig,
+      offerPrice: passOrig - passGrant,
+      savingsLabel: `Instant ₹${passGrant.toLocaleString('en-IN')} Streak Grant`
+    });
+
+    // 4. Secondary healthy offers (always strictly smaller discount than daily-habit tier)
+    const secPct = Math.min(15, Math.max(10, pct - 25));
+    const secondaryOffers = [
+      {
+        id: `sec-1-c${schedule.cycleNumber}`,
+        name: isVeg
+          ? 'Mediterranean Quinoa, Olive & Feta Salad (19g P)'
+          : 'Lemon Herb Fish & Quinoa Detox Bowl (24g P)',
+        note: `General Swiggy Healthy Catalogue (lower ${secPct}% discount vs your ${pct}% daily-meal matches)`,
+        origPrice: 240,
+        offerPrice: Math.round(240 * (1 - secPct / 100)),
+        pct: secPct
+      },
+      {
+        id: `sec-2-c${schedule.cycleNumber}`,
+        name: 'Avocado, Edamame & Sesame Tofu Poke Bowl (22g P)',
+        note: `Selected Healthy Partner Dish (${secPct}% OFF — outside your daily eating pattern)`,
+        origPrice: 280,
+        offerPrice: Math.round(280 * (1 - secPct / 100)),
+        pct: secPct
+      }
+    ];
+
+    return { schedule, megaOffers: matchedOffers, secondaryOffers };
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. STRICT APPLICATION STATE (Starts on Swiggy Homepage; Student NutriAI opens on click)
   // ---------------------------------------------------------------------------
   const state = {
+    activeAppView: 'home', // 'home' (Swiggy Main UI) | 'nutriai' (Student NutriAI Live App)
+    theme: 'light', // 'light' | 'dark'
+    homeFilter: 'all', // 'all' | 'fast' | 'rating' | 'veg' | 'offers' | 'under300'
     activeTab: 'plan',
 
     // Step 1: Veg vs Non-Veg ICMR Dietary Mode (before sliders)
@@ -379,7 +765,9 @@
     lastFudaiResult: null,
     pointsCreditedToday: false,
     continuousStreakDays: 29, // Turns 30 ONLY after image upload/click + FudAI analysis completes!
+    totalUploadDays: 29, // Tracks total continuous upload days across cycles (30 -> 65%, 31..60 -> 40%, 61..90 -> 38%...)
     totalPoints: 1450,
+    dailyMealHistory: buildSeedDailyMealHistory(),
 
     cameraStream: null,
     simCameraAnimId: null,
@@ -1312,6 +1700,27 @@
     renderFudaiPanel();
   }
 
+  function recordDailyMealFromFudai(entry) {
+    if (!entry) return;
+    const cat = mapDishIdToCategory(entry.dishId);
+    const diet = ['chicken_protein', 'eggs_breakfast'].includes(cat) ? 'nonveg' : 'veg';
+    const dayNum = Math.max(30, state.totalUploadDays);
+    const existingIdx = state.dailyMealHistory.findIndex((m) => m.day === dayNum);
+    const rec = {
+      day: dayNum,
+      dishId: entry.dishId,
+      name: entry.name,
+      category: cat,
+      protein: entry.protein,
+      diet
+    };
+    if (existingIdx >= 0) {
+      state.dailyMealHistory[existingIdx] = rec;
+    } else {
+      state.dailyMealHistory.push(rec);
+    }
+  }
+
   function applyDishCorrectionOrPortion(dishId, customGrams) {
     if (!state.lastFudaiResult || !window.FudAIEngine.buildEntryFromDb) return;
     const updated = window.FudAIEngine.buildEntryFromDb(dishId, customGrams);
@@ -1323,6 +1732,7 @@
       confidence: 100,
       provider: 'FudAI User-Confirmed Dish & Gram Calibration (IFCT / OpenFoodFacts)'
     };
+    recordDailyMealFromFudai(updated.entry);
     renderFudaiPanel();
     renderRewardsPanel();
     showToast(`Updated to "${updated.entry.name}" (${updated.entry.servingGrams}g → ${updated.entry.protein}g protein)`);
@@ -1360,8 +1770,10 @@
         state.pointsCreditedToday = true;
         state.totalPoints += 50;
         state.continuousStreakDays = 30;
+        if (state.totalUploadDays < 30) state.totalUploadDays = 30;
         newlyCredited = true;
       }
+      recordDailyMealFromFudai(result.entry);
 
       renderFudaiPanel();
       renderRewardsPanel();
@@ -1667,9 +2079,11 @@
 
   // ---------------------------------------------------------------------------
   // 7. PANEL 4: SEPARATE 30-DAY CONTINUOUS STREAK & HUGE PERSONALISED OFFERS
+  //    (Background daily-meal -> best nearby restaurant -> 65% / 40% / 38%...)
   // ---------------------------------------------------------------------------
   function renderRewardsPanel() {
     const unlocked = state.continuousStreakDays >= 30;
+    const { schedule, megaOffers, secondaryOffers } = computeBackgroundDailyMealOffers();
     const vaultHero = document.getElementById('rewards-vault-hero');
 
     if (!unlocked) {
@@ -1678,10 +2092,10 @@
           <div style="max-width: 700px;">
             <span class="pill-orange">🔒 29 / 30 Continuous Days Uploaded</span>
             <h2 style="font-size: 21px; font-weight: 800; margin: 6px 0 4px;">
-              1 More FudAI Photo Analysis Away from Huge 65% OFF Personalised Offers!
+              1 More FudAI Photo Analysis Away from Automatic 65% OFF Nearby Restaurant Offers!
             </h2>
             <p style="font-size: 13.5px;">
-              You have uploaded and analyzed your meals for <strong>29 continuous days (1,450 NutriPoints)</strong>. Click or upload today’s meal photo in <strong>Panel 3 (FudAI)</strong> so AI verifies your protein intake, awards +50 points, and unlocks your huge month-end offers below!
+              You have uploaded and analyzed your meals for <strong>29 continuous days (1,450 NutriPoints)</strong>. Upload today’s meal photo in <strong>Panel 3 (FudAI)</strong> to unlock <strong>65% OFF</strong> on the best nearby restaurants matching your daily meals (auto-adjusting to 40%, 38%, 36% in subsequent 30-day cycles).
             </p>
           </div>
           <button type="button" class="btn-orange" id="go-upload-from-vault-btn">
@@ -1691,20 +2105,36 @@
       `;
       document.getElementById('go-upload-from-vault-btn').onclick = () => switchTab('fudai');
     } else {
+      const cycleButtons = [
+        { days: 30, label: 'First 30 Days (65%)' },
+        { days: 45, label: 'Post-30 Days (40%)' },
+        { days: 75, label: 'Cycle 3 (38%)' },
+        { days: 105, label: 'Cycle 4 (36%)' }
+      ]
+        .map((c) => {
+          const isCur = getStreakDiscountSchedule(c.days).cycleNumber === schedule.cycleNumber;
+          return `<button type="button" class="cycle-step-pill ${isCur ? 'active' : ''}" data-preview-upload-days="${c.days}">${c.label}</button>`;
+        })
+        .join('');
+
       vaultHero.innerHTML = `
         <div class="huge-offer-hero unlocked">
           <div style="max-width: 720px;">
-            <span class="mega-discount-ribbon">🎉 30 / 30 CONTINUOUS DAYS COMPLETE • 1,500 NUTRIPOINTS</span>
+            <span class="mega-discount-ribbon">🎉 ${state.totalUploadDays} DAYS LOGGED • ${schedule.cycleLabel.toUpperCase()}</span>
             <h2 style="font-size: 22px; font-weight: 800; margin: 8px 0 4px;">
-              Huge Month-End Personalised Offers Unlocked for Aarav!
+              Auto-Matched Nearby Restaurant Offers (${schedule.activePct}% OFF Active)
             </h2>
-            <p style="font-size: 13.5px; color: rgba(255,255,255,0.82);">
-              Based on 30 continuous days of FudAI protein logs, AI unlocked <strong>FLAT 60%–65% OFF &amp; ₹1,600 Subscription Grants</strong> exclusively on the Paneer, Toor Dal, Boiled Egg &amp; Sprouts meals you eat daily!
+            <p style="font-size: 13.5px; color: rgba(255,255,255,0.85);">
+              In the background, NutriAI read your daily meals, found the best nearby restaurants serving those exact or similar dishes, and applied <strong>FLAT ${schedule.activePct}% OFF</strong> automatically. Next 30-day cycle adjusts to <strong>${schedule.nextPct}% OFF</strong>.
             </p>
+            <div class="cycle-step-bar" aria-label="Streak Cycle Discount Preview">
+              ${cycleButtons}
+            </div>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 11px; text-transform: uppercase; color: #fde68a; font-weight: 800;">Max Personalised Savings</div>
-            <div style="font-size: 26px; font-weight: 800; color: #6ee7b7;">Up to 65% OFF</div>
+            <div style="font-size: 11px; text-transform: uppercase; color: #fde68a; font-weight: 800;">Active Auto-Discount</div>
+            <div style="font-size: 28px; font-weight: 800; color: #6ee7b7;">${schedule.activePct}% OFF</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px;">Next cycle: ${schedule.nextPct}% OFF</div>
           </div>
         </div>
       `;
@@ -1730,21 +2160,29 @@
     document.getElementById('streak-calendar-grid').innerHTML = daysHtml;
 
     const latestProteinNote = state.lastFudaiResult
-      ? `Today’s Day 30 FudAI Log: <strong>${state.lastFudaiResult.entry.name} (${state.lastFudaiResult.entry.protein}g protein)</strong>.`
+      ? `Today’s FudAI Log: <strong>${state.lastFudaiResult.entry.name} (${state.lastFudaiResult.entry.protein}g protein)</strong> — automatically matched to nearby restaurants below.`
       : 'Day 30 Status: <strong>Awaiting today’s photo upload &amp; FudAI protein analysis</strong>.';
 
     document.getElementById('thirty-day-fingerprint-box').innerHTML = `
-      <div><strong>Continuity Rule:</strong> 0 missed days across ${state.continuousStreakDays} straight days (+50 pts/day after FudAI verification).</div>
+      <div><strong>Auto-Tier Rule:</strong> First 30 days → <strong>65% OFF</strong> • After 30 days → <strong>40% → 38% → 36%…</strong> automatically in the background.</div>
       <div style="margin-top: 4px; color: var(--text-secondary);">${latestProteinNote}</div>
     `;
 
     // Personalisation Taste & Protein Fingerprint Bars
-    const habits = [
-      { label: 'Grilled Paneer & Homestyle Toor/Moong Dal', days: unlocked ? '25 / 30 days' : '24 / 29 days', pct: 83 },
-      { label: 'Boiled Farm Eggs & Chilled Toned Milk', days: unlocked ? '20 / 30 days' : '19 / 29 days', pct: 66 },
-      { label: 'Steamed Moong Sprouts & Kala Chana', days: unlocked ? '18 / 30 days' : '17 / 29 days', pct: 60 },
-      { label: '30-Day FudAI Average Protein Intake', days: '76.8 g / day avg', pct: 88 }
-    ];
+    const isVeg = state.dietMode === 'veg';
+    const habits = isVeg
+      ? [
+          { label: 'Grilled Paneer & Homestyle Toor/Moong Dal', days: unlocked ? '25 / 30 days' : '24 / 29 days', pct: 83 },
+          { label: 'Homestyle Toor Dal & Whole-Wheat Rotis', days: unlocked ? '21 / 30 days' : '20 / 29 days', pct: 70 },
+          { label: 'Steamed Moong Sprouts & Kala Chana', days: unlocked ? '18 / 30 days' : '17 / 29 days', pct: 60 },
+          { label: '30-Day FudAI Average Protein Intake', days: '76.8 g / day avg', pct: 88 }
+        ]
+      : [
+          { label: 'Herb-Grilled Chicken & Millet Bowls', days: unlocked ? '23 / 30 days' : '22 / 29 days', pct: 78 },
+          { label: 'Boiled Farm Eggs & Chilled Toned Milk', days: unlocked ? '20 / 30 days' : '19 / 29 days', pct: 66 },
+          { label: 'Tandoori Paneer & Homestyle Dal', days: unlocked ? '17 / 30 days' : '16 / 29 days', pct: 58 },
+          { label: '30-Day FudAI Average Protein Intake', days: '84.2 g / day avg', pct: 91 }
+        ];
 
     document.getElementById('habit-breakdown-bars').innerHTML = habits
       .map(
@@ -1762,24 +2200,32 @@
       )
       .join('');
 
+    const megaSubEl = document.getElementById('mega-offers-subtitle');
+    if (megaSubEl) {
+      megaSubEl.innerHTML = `Auto-matched from your daily meals to the best nearby restaurants — currently applying <strong>FLAT ${schedule.activePct}% OFF</strong> (${schedule.cycleLabel}; next cycle: ${schedule.nextPct}% OFF):`;
+    }
+
     document.getElementById('mega-tier-status-pill').textContent = unlocked
-      ? '🎉 UNLOCKED • 60%–65% OFF Active'
+      ? `🎉 UNLOCKED • FLAT ${schedule.activePct}% OFF Active`
       : '🔒 Complete Day 30 in Tab 3 to Unlock';
 
-    // Huge Personalised Offers Grid
-    document.getElementById('mega-personalised-offers-grid').innerHTML = MEGA_PERSONALISED_OFFERS.map(
+    // Huge Personalised Offers Grid (Dynamically matched to best nearby restaurants)
+    document.getElementById('mega-personalised-offers-grid').innerHTML = megaOffers.map(
       (off) => `
         <article class="mega-coupon-card ${unlocked ? '' : 'locked-card'}">
           <div>
             <span class="mega-discount-ribbon">${off.ribbon}</span>
-            <h4 style="font-size: 16px; font-weight: 800; margin: 10px 0 6px; line-height: 1.3;">
+            <h4 style="font-size: 16px; font-weight: 800; margin: 10px 0 4px; line-height: 1.3;">
               ${off.name}
             </h4>
+            <div style="font-size: 12px; font-weight: 700; color: var(--swiggy-orange-hover); margin-bottom: 6px;">
+              📍 ${off.restaurant} <span style="color: var(--text-muted); font-weight: 600;">• ${off.distanceLabel}</span>
+            </div>
             <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
-              <strong>AI Personalisation Match:</strong> ${off.why}
+              ${off.why}
             </p>
           </div>
-          <div style="border-top: 1px dashed #fdba74; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <div style="border-top: 1px dashed var(--border-strong); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
             <div>
               <div style="font-size: 11.5px; font-weight: 700; color: var(--swiggy-green-dark);">${off.savingsLabel}</div>
               <div style="font-size: 19px; font-weight: 800;">
@@ -1791,20 +2237,25 @@
               type="button"
               class="btn-orange claim-mega-btn"
               data-offer-id="${off.id}"
-              data-offer-name="${off.name} (30-Day Mega Offer)"
+              data-offer-name="${off.name} — ${off.restaurant}"
               data-offer-price="${off.offerPrice}"
               ${unlocked ? '' : 'disabled'}
             >
-              ${unlocked ? 'Claim Huge Offer' : '🔒 Upload Day 30 First'}
+              ${unlocked ? 'Claim Auto Offer' : '🔒 Upload Day 30 First'}
             </button>
           </div>
         </article>
       `
     ).join('');
 
-    // Secondary Smaller Offers Grid (15% OFF)
+    // Secondary Smaller Offers Grid
+    const secSubEl = document.getElementById('secondary-offers-subtitle');
+    if (secSubEl && secondaryOffers.length) {
+      secSubEl.innerHTML = `General healthy dishes outside your daily eating pattern receive a smaller <strong>${secondaryOffers[0].pct}% OFF</strong> compared to your <strong>${schedule.activePct}% OFF</strong> daily-meal matches above:`;
+    }
+
     document.getElementById('secondary-healthy-offers-grid').innerHTML =
-      SECONDARY_HEALTHY_OFFERS.map(
+      secondaryOffers.map(
         (sec) => `
         <div class="restaurant-partner-row" style="margin-bottom: 0; ${unlocked ? '' : 'opacity: 0.6;'}">
           <div>
@@ -1820,12 +2271,12 @@
               type="button"
               class="btn-outline claim-mega-btn"
               data-offer-id="${sec.id}"
-              data-offer-name="${sec.name} (15% Healthy Offer)"
+              data-offer-name="${sec.name} (${sec.pct}% Healthy Offer)"
               data-offer-price="${sec.offerPrice}"
               style="padding: 5px 10px; font-size: 11px; margin-top: 4px;"
               ${unlocked ? '' : 'disabled'}
             >
-              ${unlocked ? 'Claim 15% Off' : 'Locked'}
+              ${unlocked ? `Claim ${sec.pct}% Off` : 'Locked'}
             </button>
           </div>
         </div>
@@ -1890,15 +2341,205 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 8B. LIGHT / DARK THEME & SWIGGY HOME <-> STUDENT NUTRIAI VIEW SWITCHER
+  // ---------------------------------------------------------------------------
+  function setTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    try {
+      localStorage.setItem('swiggy_nutriai_theme', state.theme);
+    } catch (_) {
+      /* ignore storage errors */
+    }
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) {
+      btn.innerHTML = state.theme === 'dark' ? '☀️ <span>Light</span>' : '🌙 <span>Dark</span>';
+      btn.setAttribute('aria-label', state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+    }
+  }
+
+  function setAppView(view) {
+    state.activeAppView = view === 'nutriai' ? 'nutriai' : 'home';
+    const homeEl = document.getElementById('swiggy-home-view');
+    const nutriEl = document.getElementById('nutriai-app-view');
+    const navBtn = document.getElementById('nav-student-nutriai-btn');
+    const streakPill = document.getElementById('header-streak-pill');
+
+    if (homeEl) homeEl.style.display = state.activeAppView === 'home' ? 'block' : 'none';
+    if (nutriEl) nutriEl.style.display = state.activeAppView === 'nutriai' ? 'block' : 'none';
+    if (navBtn) navBtn.classList.toggle('active-nutriai', state.activeAppView === 'nutriai');
+    if (streakPill) streakPill.style.display = state.activeAppView === 'nutriai' ? 'inline-flex' : 'none';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderSwiggyHome() {
+    const mindGrid = document.getElementById('swiggy-mind-carousel');
+    if (mindGrid) {
+      mindGrid.innerHTML = SWIGGY_MIND_ITEMS.map(
+        (item) => `
+          <button type="button" class="mind-item-btn" data-mind-cuisine="${item.cuisine}">
+            <div class="mind-plate-wrap">
+              <img src="${item.img}" alt="${item.label}" class="mind-plate-img" />
+            </div>
+            <span class="mind-item-label">${item.label}</span>
+          </button>
+        `
+      ).join('');
+    }
+
+    const chainsGrid = document.getElementById('swiggy-top-chains-row');
+    if (chainsGrid) {
+      chainsGrid.innerHTML = SWIGGY_HOME_RESTAURANTS.map(
+        (r) => `
+          <article class="swiggy-rest-card" data-home-rest-id="${r.id}">
+            <div class="swiggy-rest-img-wrap">
+              <img src="${r.img}" alt="${r.name}" class="swiggy-rest-img" />
+              <div class="swiggy-rest-gradient"></div>
+              <div class="swiggy-rest-offer">${r.offerOverlay}</div>
+            </div>
+            <div class="swiggy-rest-body">
+              <h3 class="swiggy-rest-name">${r.name}</h3>
+              <div class="swiggy-rest-meta">
+                <span class="swiggy-star-badge">★</span>
+                <strong>${r.rating} • ${r.eta}</strong>
+              </div>
+              <div class="swiggy-rest-sub">${r.cuisine}</div>
+              <div class="swiggy-rest-sub">${r.area}</div>
+            </div>
+          </article>
+        `
+      ).join('');
+    }
+
+    const filtered = SWIGGY_HOME_RESTAURANTS.filter((r) => {
+      if (state.homeFilter === 'fast') return r.etaMin <= 20;
+      if (state.homeFilter === 'rating') return r.rating >= 4.2;
+      if (state.homeFilter === 'veg') return r.pureVeg;
+      if (state.homeFilter === 'offers') return r.hasOffer;
+      if (state.homeFilter === 'under300') return r.priceForTwo <= 300;
+      return true;
+    });
+
+    const delGrid = document.getElementById('swiggy-delivery-grid');
+    if (delGrid) {
+      delGrid.innerHTML = filtered
+        .map(
+          (r) => `
+          <article class="swiggy-rest-card" data-home-rest-id="${r.id}">
+            <div class="swiggy-rest-img-wrap">
+              <img src="${r.img}" alt="${r.name}" class="swiggy-rest-img" />
+              <div class="swiggy-rest-gradient"></div>
+              <div class="swiggy-rest-offer">${r.offerOverlay}</div>
+            </div>
+            <div class="swiggy-rest-body">
+              <h3 class="swiggy-rest-name">${r.name}</h3>
+              <div class="swiggy-rest-meta">
+                <span class="swiggy-star-badge">★</span>
+                <strong>${r.rating} • ${r.eta}</strong>
+              </div>
+              <div class="swiggy-rest-sub">${r.cuisine}</div>
+              <div class="swiggy-rest-sub">${r.area}</div>
+              <button type="button" class="swiggy-quick-add-btn" data-home-add="${r.id}">
+                + Add ${r.signatureDish.split(' ').slice(0, 3).join(' ')} (₹${r.signaturePrice})
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    document.querySelectorAll('[data-home-filter]').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.homeFilter === state.homeFilter);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // 9. EVENT BINDINGS & INIT
   // ---------------------------------------------------------------------------
   function init() {
-    // 4-Panel Navigation
+    // Load saved theme (defaults to crisp Swiggy Light mode)
+    try {
+      const saved = localStorage.getItem('swiggy_nutriai_theme');
+      if (saved === 'dark' || saved === 'light') state.theme = saved;
+    } catch (_) {
+      /* ignore */
+    }
+    setTheme(state.theme);
+
+    // Theme toggle button
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+    }
+
+    // Top Swiggy Navbar: Click "Student NutriAI" to open NutriAI Live App; Click Swiggy Logo / Back to return Home
+    const navNutriBtn = document.getElementById('nav-student-nutriai-btn');
+    if (navNutriBtn) {
+      navNutriBtn.addEventListener('click', () => setAppView('nutriai'));
+    }
+    const logoHomeBtn = document.getElementById('swiggy-logo-home-btn');
+    if (logoHomeBtn) {
+      logoHomeBtn.addEventListener('click', () => setAppView('home'));
+    }
+    const backToHomeBtn = document.getElementById('back-to-swiggy-home-btn');
+    if (backToHomeBtn) {
+      backToHomeBtn.addEventListener('click', () => setAppView('home'));
+    }
+
+    // Swiggy Homepage interactions (filters, carousels, quick add)
+    document.querySelectorAll('[data-home-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.homeFilter = state.homeFilter === chip.dataset.homeFilter ? 'all' : chip.dataset.homeFilter;
+        renderSwiggyHome();
+      });
+    });
+
+    const mindScrollLeft = document.getElementById('mind-prev-btn');
+    const mindScrollRight = document.getElementById('mind-next-btn');
+    const mindEl = document.getElementById('swiggy-mind-carousel');
+    if (mindScrollLeft && mindEl) mindScrollLeft.addEventListener('click', () => mindEl.scrollBy({ left: -320, behavior: 'smooth' }));
+    if (mindScrollRight && mindEl) mindScrollRight.addEventListener('click', () => mindEl.scrollBy({ left: 320, behavior: 'smooth' }));
+
+    const chainPrev = document.getElementById('chains-prev-btn');
+    const chainNext = document.getElementById('chains-next-btn');
+    const chainEl = document.getElementById('swiggy-top-chains-row');
+    if (chainPrev && chainEl) chainPrev.addEventListener('click', () => chainEl.scrollBy({ left: -340, behavior: 'smooth' }));
+    if (chainNext && chainEl) chainNext.addEventListener('click', () => chainEl.scrollBy({ left: 340, behavior: 'smooth' }));
+
+    const homeView = document.getElementById('swiggy-home-view');
+    if (homeView) {
+      homeView.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-home-add]');
+        if (addBtn) {
+          const rest = SWIGGY_HOME_RESTAURANTS.find((r) => r.id === addBtn.dataset.homeAdd);
+          if (rest) {
+            addToBag({
+              id: `home-${rest.id}`,
+              name: `${rest.signatureDish} (${rest.name})`,
+              price: rest.signaturePrice,
+              tag: 'Swiggy Food'
+            });
+          }
+          return;
+        }
+        const mindBtn = e.target.closest('[data-mind-cuisine]');
+        if (mindBtn) {
+          showToast(`Showing "${mindBtn.dataset.mindCuisine}" picks — click Student NutriAI in the top bar for AI meal planning!`);
+        }
+      });
+    }
+
+    // 4-Panel Navigation inside Student NutriAI
     document.querySelectorAll('.nav-tab').forEach((tab) => {
       tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
 
     document.getElementById('header-streak-pill').addEventListener('click', () => {
+      setAppView('nutriai');
       switchTab('rewards');
     });
 
@@ -1908,6 +2549,7 @@
         applyIcmrModeBaseline(btn.dataset.dietMode);
         renderPlanView();
         renderShareView();
+        renderRewardsPanel();
         if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
         showToast(
           state.dietMode === 'veg'
@@ -1920,6 +2562,7 @@
     document.getElementById('reset-icmr-baseline-btn').addEventListener('click', () => {
       applyIcmrModeBaseline(state.dietMode);
       renderPlanView();
+      renderRewardsPanel();
       if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
       showToast(`Reset sliders to official ICMR ${state.dietMode === 'veg' ? '1.2a Veg' : '1.2b Non-Veg'} 2,000 Kcal plate`);
     });
@@ -2048,15 +2691,23 @@
       renderFudaiPanel();
     });
 
-    // Panel 4: Claim Huge 30-Day Personalised Offers
+    // Panel 4: Claim Auto-Matched Offers & Switch Streak Cycle Preview
     document.getElementById('panel-rewards').addEventListener('click', (e) => {
+      const cycleBtn = e.target.closest('[data-preview-upload-days]');
+      if (cycleBtn) {
+        state.totalUploadDays = Number(cycleBtn.dataset.previewUploadDays);
+        renderRewardsPanel();
+        const sch = getStreakDiscountSchedule(state.totalUploadDays);
+        showToast(`Auto-discount updated to ${sch.activePct}% OFF (${sch.cycleLabel})`);
+        return;
+      }
       const btn = e.target.closest('.claim-mega-btn');
       if (!btn || btn.disabled) return;
       addToBag({
         id: btn.dataset.offerId,
         name: btn.dataset.offerName,
         price: Number(btn.dataset.offerPrice),
-        tag: '30-Day Streak Personalised Offer'
+        tag: 'Daily-Meal Auto Offer'
       });
     });
 
@@ -2090,11 +2741,13 @@
       }
     });
 
+    renderSwiggyHome();
     renderPlanView();
     renderShareView();
     renderFudaiPanel();
     renderRewardsPanel();
     renderBag();
+    setAppView('home'); // Start on authentic Swiggy UI; Student NutriAI opens when selected in top bar
   }
 
   init();
