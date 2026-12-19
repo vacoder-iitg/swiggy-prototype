@@ -249,8 +249,21 @@
                 Nutrition Sliders: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">72g Protein • 2,000 Kcal</span>
               </h2>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="pill-orange" id="slider-tier-pill">98% Balanced</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative;">
+              <div class="balance-pill-wrap">
+                <span class="pill-orange" id="slider-tier-pill">99% Balanced</span>
+                <button
+                  type="button"
+                  class="balance-info-btn"
+                  id="balance-info-btn"
+                  aria-label="How is the Balanced Diet score calculated?"
+                  aria-expanded="false"
+                  title="See how this Balanced Diet score is calculated"
+                >
+                  i
+                </button>
+              </div>
+              <div class="balance-info-popover" id="balance-info-popover" role="dialog" aria-label="Balanced Diet Score Breakdown"></div>
               <button type="button" class="friend-chip" id="reset-icmr-baseline-btn" style="padding: 6px 12px; font-size: 11.5px;">
                 ↺ Reset
               </button>

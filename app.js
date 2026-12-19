@@ -1252,6 +1252,71 @@
       `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Veg' : 'Non-Veg'})`;
     document.getElementById('slider-tier-pill').textContent = `${plate.compliance}% Balanced`;
 
+    const infoPop = document.getElementById('balance-info-popover');
+    if (infoPop) {
+      const pNum = Number(pEnergyPct);
+      const fNum = Number(fEnergyPct);
+      const checks = [
+        {
+          label: 'Protein Energy Share',
+          detail: `${state.proteinTarget}g (${pEnergyPct}% of Kcal • target 14–22%)`,
+          ok: pNum >= 13.5 && pNum <= 26
+        },
+        {
+          label: 'Total Fat Cap',
+          detail: `${state.fatTarget}g (${fEnergyPct}% of Kcal • limit ≤30%)`,
+          ok: fNum <= 30.5
+        },
+        {
+          label: 'Cereals & Millets',
+          detail: `${state.cerealsTarget}g (${cEnergyPct}% of Kcal • balanced carbs)`,
+          ok: cEnergyPct >= 30 && cEnergyPct <= 50
+        },
+        {
+          label: 'Vegetables, GLV & Whole Fruits',
+          detail: `${state.vegFruitTarget}g/day (~${Math.round(plate.totals.fibre)}g fibre • target ≥450g)`,
+          ok: state.vegFruitTarget >= 450
+        },
+        {
+          label: 'Added Sugar Limit',
+          detail: state.sugarLimit === 0 ? '0g/day (Zero sugar)' : `≤${state.sugarLimit}g/day (ICMR limit ≤25g)`,
+          ok: state.sugarLimit <= 25
+        }
+      ];
+      infoPop.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <strong style="font-size: 13.5px;">How is this ${plate.compliance}% Balanced?</strong>
+          <button type="button" id="close-balance-info-btn" style="font-size: 14px; font-weight: 800; color: var(--text-muted); padding: 2px 6px;">✕</button>
+        </div>
+        ${checks
+          .map(
+            (c) => `
+          <div class="balance-check-row">
+            <div>
+              <strong style="display: block; font-size: 12px;">${c.label}</strong>
+              <span style="color: var(--text-secondary); font-size: 11.5px;">${c.detail}</span>
+            </div>
+            <span style="font-weight: 800; color: ${c.ok ? 'var(--swiggy-green-dark)' : 'var(--amber-warn)'}; flex-shrink: 0;">
+              ${c.ok ? '✓ Ideal' : '⚠ Adjust'}
+            </span>
+          </div>
+        `
+          )
+          .join('')}
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-strong); font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+          Calculated automatically in the background from ICMR-NIN 'My Plate for the Day' &amp; IFCT nutrition guidelines as you move any slider.
+        </div>
+      `;
+      const closeBtn = document.getElementById('close-balance-info-btn');
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          infoPop.classList.remove('open');
+          const ib = document.getElementById('balance-info-btn');
+          if (ib) ib.setAttribute('aria-expanded', 'false');
+        };
+      }
+    }
+
     // 4. AI Auto-Select & Scale Top 3 Swiggy Meals
     const recommended = selectBestIcmrMeals(plate);
     state.currentRecommendedMeals = recommended;
@@ -2969,6 +3034,23 @@
         showToast('Order confirmed for Aarav Sharma (Brahmaputra Hostel B-214)!');
       }
     });
+
+    // Balanced Diet (i) info popover toggle
+    const balanceInfoBtn = document.getElementById('balance-info-btn');
+    const balanceInfoPop = document.getElementById('balance-info-popover');
+    if (balanceInfoBtn && balanceInfoPop) {
+      balanceInfoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = balanceInfoPop.classList.toggle('open');
+        balanceInfoBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (!balanceInfoPop.contains(e.target) && e.target !== balanceInfoBtn) {
+          balanceInfoPop.classList.remove('open');
+          balanceInfoBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
 
     renderSwiggyHome();
     renderPlanView();

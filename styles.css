@@ -1806,3 +1806,66 @@ img {
   border-color: var(--swiggy-green);
   color: #ffffff;
 }
+
+/* Balanced Diet Score (i) Button & Breakdown Popover */
+.balance-pill-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.balance-info-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--swiggy-orange);
+  background: var(--swiggy-orange-soft);
+  color: var(--swiggy-orange-hover);
+  font-size: 12px;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Georgia, serif;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.balance-info-btn:hover,
+.balance-info-btn[aria-expanded='true'] {
+  background: var(--swiggy-orange);
+  color: #ffffff;
+}
+
+.balance-info-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(350px, 88vw);
+  z-index: 60;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-float);
+}
+
+.balance-info-popover.open {
+  display: block;
+}
+
+.balance-check-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.balance-check-row:last-of-type {
+  border-bottom: none;
+}
