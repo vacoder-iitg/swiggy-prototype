@@ -767,66 +767,15 @@
     document.getElementById('val-icmr-sugar').textContent =
       state.sugarLimit === 0 ? '0 g (Zero Sugar)' : `≤ ${state.sugarLimit} g / day`;
 
-    // 3. Compute ICMR My Plate Food-Group Breakdown & IFCT Micronutrients
+    // 3. Compute ICMR My Plate Food-Group Breakdown & IFCT Micronutrients Silently in Background
     const plate = computeIcmrPlateAndNutrients();
+    state.lastBackgroundIcmrPlate = plate;
     document.getElementById('val-icmr-vegfruit').textContent =
       `${state.vegFruitTarget} g (~${Math.round(plate.totals.fibre)}g Fibre)`;
 
     document.getElementById('slider-protein-readout').textContent =
-      `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Vegetarian 1.2a' : 'Non-Veg 1.2b'})`;
+      `${state.proteinTarget}g Protein • ${state.energyTarget.toLocaleString('en-IN')} Kcal (${isVeg ? 'Vegetarian' : 'Non-Veg'})`;
     document.getElementById('slider-tier-pill').textContent = `${plate.compliance}% ICMR Guideline Match`;
-    document.getElementById('icmr-energy-split-pill').textContent =
-      `${plate.pPct}% Protein • ${plate.fPct}% Fat • ${plate.cPct}% Carbs`;
-    document.getElementById('icmr-protein-source-span').textContent = isVeg
-      ? 'Paneer/Soy (Table 1.3 Milk Products)'
-      : 'Chicken/Fish/Eggs (Table 1.2b & 1.3)';
-
-    document.getElementById('icmr-food-groups-tbody').innerHTML =
-      plate.rows
-        .map(
-          (r) => `
-          <tr>
-            <td><strong>${r.label}</strong></td>
-            <td>${r.amount}</td>
-            <td>~${r.kcal} Kcal</td>
-            <td style="color: var(--swiggy-green-dark); font-weight: 700;">~${r.p}g</td>
-            <td>${r.f}g F / ${r.c}g C</td>
-          </tr>
-        `
-        )
-        .join('') +
-      `
-        <tr>
-          <td>ICMR Daily Total</td>
-          <td>${isVeg ? 'Table 1.2a Veg' : 'Table 1.2b Non-Veg'}</td>
-          <td>~${Math.round(plate.totals.kcal)} Kcal</td>
-          <td style="color: var(--swiggy-green-dark);">~${Math.round(plate.totals.p)}g (${plate.pPct}% E)</td>
-          <td>~${Math.round(plate.totals.f)}g F (${plate.fPct}% E)</td>
-        </tr>
-      `;
-
-    document.getElementById('icmr-micronutrients-grid').innerHTML = `
-      <div class="micro-pill">
-        <span>Dietary Fibre (Table 1.3)</span>
-        <strong>${Math.round(plate.totals.fibre)} g / day</strong>
-      </div>
-      <div class="micro-pill">
-        <span>Calcium &amp; Iron (Table 1.5)</span>
-        <strong>${Math.round(plate.totals.ca)} mg Ca • ${plate.totals.fe.toFixed(1)} mg Fe</strong>
-      </div>
-      <div class="micro-pill">
-        <span>Zinc &amp; Magnesium (Table 1.5)</span>
-        <strong>${plate.totals.zn.toFixed(1)} mg Zn • ${Math.round(plate.totals.mg)} mg Mg</strong>
-      </div>
-      <div class="micro-pill">
-        <span>Vit C, Folate B9 &amp; Vit D3 (1.4)</span>
-        <strong>${Math.round(plate.totals.vitC)}mg C • ${Math.round(plate.totals.folate)}µg B9${!isVeg ? ` • ${plate.totals.vitD3.toFixed(1)}µg D3` : ''}</strong>
-      </div>
-    `;
-
-    document.getElementById('icmr-ai-adjustment-banner').innerHTML = `
-      <strong>🤖 NutriAI ICMR Auto-Adjustment:</strong> ${state.lastAdjustmentReason}
-    `;
 
     // 4. AI Auto-Select & Scale Top 3 Swiggy Meals for Active Veg/Non-Veg + ICMR Sliders
     const recommended = selectBestIcmrMeals(plate);
