@@ -1,35 +1,32 @@
-# Swiggy NutriAI — AI Healthy Meal Personalisation Prototype
+# Swiggy NutriAI — Single-User Personalised Healthy Meal & Streak Prototype
 
-Working interactive prototype for **Swiggy Food + Swiggy Instamart** introducing AI-powered healthy meal personalisation tailored to Indian college students, hostelers, and fitness-conscious users.
+Working interactive prototype built for a single specific user (**Aarav Sharma • Brahmaputra Hostel, Room B-214**) trained on his past 42 Swiggy orders.
 
-## 5 Core AI Capabilities Implemented
+## Core Features Implemented
 
-1. **AI Creates the Nutrition Data That Doesn't Exist**
-   - Converts unlabeled restaurant dishes (e.g., *"Power Bowl"* with zero macro numbers) into transparent protein, calorie, fiber, and `1–10` Health Score badges by decomposing ingredient weights, cooking methods, and hidden oil/butter.
-   - Includes a **Standard Swiggy Menu vs. NutriAI Enriched Menu** live toggle, per-dish decomposition inspector, and an interactive **Live Custom Dish Estimator**.
+1. **Previous-Data Balanced Diet Baseline → Interactive Protein Slider (`65g` to `140g/day`)**
+   - Starts by recommending **Balanced Diet** options tailored from Aarav's order history (*homestyle toor/moong dal, grilled paneer bowls, whole-wheat rotis, farm eggs, and sprouts*).
+   - Sliding the **Daily Protein Target** higher dynamically updates today's recommended meals, generates a **30-Day Monthly Meal Plan**, and maps the **Verified Local Partner Restaurants** (*BowlCo Campus Kitchen*, *FitTiffin Homestyle Mess*, *Tandoor & Greens*, and *Swiggy Instamart Hostel Hub*) available to supply them.
 
-2. **AI Understands Messy Requests & Plans the Full Day**
-   - Parses unstructured natural-language prompts like:
-     > *"Leg day tomorrow, exam week, ₹300 for the whole day, no onion-garlic, hostel has a mini fridge."*
-   - Builds a coordinated Morning + Lunch + Evening schedule across **Swiggy Instamart** (10-min hostel cold storage basics like eggs/milk/sprouts/bars) and **Swiggy Food** (no-onion-garlic grilled paneer power bowl), hitting **90g protein for ₹290** with explicit reasoning for every item.
+2. **AI Monthly Subscription & Bulk-Order Savings Calculator**
+   - Calculates exact monthly savings versus ordering single daily meals when combining a **30-Day Multi-Restaurant Subscription (20% off)** and **Weekly Bulk Crates & 5-Meal Tiffin Blocks (extra 11% off)**.
 
-3. **AI Learns Habits & Predicts Group Orders**
-   - Demonstrates how two vegetarian gym-goers (**Rohan** vs. **Aman**) receive completely different plans due to learned ordering hours (`> 9:15 PM`), disliked ingredients (`skips curd`), exam schedules, and month-end wallet sensitivity.
-   - **Proactive Hostel Group-of-3 Prediction**: Identifies 3 nearby hostelmates ordering high-protein dinner around `9:15 PM` to unlock ₹0 delivery and bundle discounts before anyone asks.
-   - **Weekly Order History Digest**: Flags missed protein days (*"You missed protein on 3 days. Want eggs added Thursday?"*) with 1-tap auto-scheduling.
+3. **Share Order with Friends — Clean 60% OFF on Delivery Charge**
+   - Lets Aarav add 1 or more hostel friends to share an order.
+   - Displays a clean customer-facing bill showing **Original Meals Price + 60% OFF on Delivery Charge** (`~~₹40~~ ₹16` per person / `−60%` off combined delivery fee) without exposing internal fleet cost math.
 
-4. **Photo-to-Plan (Hostel Mess Thali & Canteen Menu Scanner)**
-   - Scores a hostel mess stainless-steel thali (*"22 g protein, low fiber"*) or printed night-canteen menu — or any user-uploaded meal photo — and recommends a single **₹25–₹30 Swiggy Instamart add-on** (like curd cup or roasted chana/buttermilk when curd is skipped) to close the nutrition gap.
-
-5. **Budget-Saver Mode**
-   - Tracks remaining monthly allowance (e.g., *"₹1,800 left for the month"* across 12 days), triggers early pace warnings (*"You're ₹200 over pace"*), plots a live burn-down trajectory, and recommends protein-preserving swaps before the user runs out.
+4. **Open-Source FoodAI Daily Meal Photo Scanner & 30-Day Streak Dual-Tier Rewards**
+   - Uses an open-source **Food-101 + OpenFoodFacts NutriVision** client-side pipeline (including live HTML5 `<canvas>` analysis on user-uploaded photos) to calculate **Protein, Calories, Fats, Carbs, and Fiber**.
+   - Awards **+50 NutriPoints** each day a meal photo is uploaded.
+   - Completing a **30-Day Upload Streak** unlocks two distinct month-end AI reward tiers:
+     - **35% OFF (Maximum Personalised Tier)**: Recommended by AI **only** on meals matching the exact food types Aarav eats daily across his 30 uploaded photos (*Paneer & Dal Thali, 4-Egg Multigrain Box, Grilled Paneer & Sprouts Bowl*).
+     - **15% OFF (Secondary Healthy Tier)**: A smaller discount on other selected healthy meals outside his daily eating habit (*Mediterranean Quinoa Salad, Avocado Tofu Poke Bowl*).
 
 ## Running Locally
 
-Serve the static files using any HTTP server:
-
 ```bash
-python3 -m http.server 8080
+npm run dev
+# or: python3 -m http.server 8080
 ```
 
-Then open `http://localhost:8080` in your browser.
+Open `http://localhost:8080` in your browser.

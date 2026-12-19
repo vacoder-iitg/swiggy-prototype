@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swiggy NutriAI — AI Healthy Meal Personalisation Prototype</title>
+  <title>Swiggy NutriAI — Personalised Healthy Meal Plan &amp; FoodAI Streak</title>
   <meta
     name="description"
-    content="Interactive Swiggy Food & Instamart prototype featuring AI menu nutrition inference, messy-request full-day meal planning, behavioral learning & hostel group prediction, Photo-to-Plan thali scanner, and monthly Budget-Saver mode."
+    content="Personalised Swiggy NutriAI meal recommender for Aarav Sharma featuring previous-order balanced diet baseline, live protein slider with monthly restaurant subscription & bulk savings, 60% off delivery friend-sharing, and FoodAI daily meal photo 30-day streak rewards."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,531 +22,380 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Swiggy Consumer Top Navigation -->
+  <!-- Swiggy Personalised Consumer Top Bar (Single User: Aarav Sharma) -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-cluster">
-        <a href="#top" class="brand-logo" id="brand-home-link">
-          <div class="swiggy-glyph" aria-hidden="true">S</div>
-          <div class="brand-title">
-            <span class="brand-name">
-              Swiggy
-              <span class="feature-tag">NutriAI</span>
-            </span>
-            <span class="delivery-loc" id="active-location-label">
-              <strong>Brahmaputra Hostel, Block B</strong> • 9 mins Instamart / 24 mins Food
-            </span>
+        <div class="swiggy-glyph" aria-hidden="true">S</div>
+        <div>
+          <div class="brand-name">
+            <span>Swiggy</span>
+            <span class="pill-orange">NutriAI Personal</span>
           </div>
-        </a>
+          <div style="font-size: 12px; color: var(--text-secondary);">
+            Delivering to <strong>Aarav’s Room • Brahmaputra Hostel B-214</strong>
+          </div>
+        </div>
       </div>
 
-      <div class="topbar-controls">
-        <div class="persona-switcher" role="group" aria-label="Student Persona Switcher">
-          <span class="persona-label">Profile</span>
-          <button type="button" class="persona-btn active" id="persona-btn-aarav" data-persona="aarav">
-            Aarav (Eggetarian)
-          </button>
-          <button type="button" class="persona-btn" id="persona-btn-rohan" data-persona="rohan">
-            Rohan (Veg Gym)
-          </button>
-          <button type="button" class="persona-btn" id="persona-btn-aman" data-persona="aman">
-            Aman (Veg Exam)
-          </button>
+      <div class="user-chip-bar">
+        <div class="streak-header-pill" id="header-streak-pill">
+          <span>🔥 29/30 Day Photo Streak</span>
+          <span>•</span>
+          <span id="header-points-text">1,450 NutriPoints</span>
         </div>
 
-        <button type="button" class="cart-trigger-btn" id="open-cart-btn">
-          <span>Food + Instamart Tray</span>
-          <span class="cart-count-badge" id="cart-count-badge">0</span>
+        <div class="user-profile-pill">
+          <div class="user-avatar">AS</div>
+          <div style="font-size: 12px; line-height: 1.25;">
+            <strong style="display: block;">Aarav Sharma</strong>
+            <span style="color: var(--text-muted);">42 Past Orders Analyzed</span>
+          </div>
+        </div>
+
+        <button type="button" class="cart-btn" id="open-cart-btn">
+          <span>My Order Bag</span>
+          <span class="cart-badge" id="cart-count-badge">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="app-shell" id="top">
-    <!-- Hero Live Personalisation Summary -->
-    <section class="hero-strip" aria-labelledby="main-heading">
-      <div class="hero-copy">
-        <h1 id="main-heading">AI Healthy Meal Personalisation across Food &amp; Instamart</h1>
-        <p id="persona-summary-line">
-          Inferring missing macro data across local menus, turning messy hostel constraints into full-day plans, and keeping monthly budgets on pace.
+  <main class="app-shell">
+    <!-- Single-User Personalised History Baseline Hero -->
+    <section class="personal-hero" aria-labelledby="hero-heading">
+      <div style="max-width: 680px;">
+        <span class="pill-green" id="current-diet-mode-badge">
+          Baseline from 42 Past Orders: Healthy Balanced Diet
+        </span>
+        <h1 id="hero-heading" style="margin-top: 8px;">
+          Welcome back, Aarav — Your AI Healthy Meal &amp; Monthly Protein Engine
+        </h1>
+        <p style="font-size: 13.5px; color: var(--text-secondary);">
+          Trained on your past 90 days of orders: you regularly eat <strong>grilled paneer bowls, homestyle toor/moong dal, whole-wheat rotis, farm eggs, and sprouts</strong>, and skip heavy cream gravies on weekdays.
         </p>
+        <div class="history-tags">
+          <span class="history-tag">✓ Top Habit: Paneer &amp; Dal Bowls (18 orders)</span>
+          <span class="history-tag">✓ Morning Staple: Boiled Eggs &amp; Curd (14 orders)</span>
+          <span class="history-tag">✓ Avg Meal Window: 1:15 PM &amp; 8:45 PM</span>
+        </div>
       </div>
-      <div class="live-macro-hud">
-        <div class="hud-stat">
-          <span class="hud-stat-label">Daily Protein Goal</span>
-          <span class="hud-stat-value accent-green" id="hud-protein-target">90 g</span>
+
+      <div class="hero-kpis">
+        <div class="kpi-box">
+          <span class="kpi-label">Active Protein Target</span>
+          <span class="kpi-val" style="color: var(--swiggy-green);" id="kpi-protein-val">65 g / day</span>
         </div>
-        <div class="hud-stat">
-          <span class="hud-stat-label">Target Daily Cap</span>
-          <span class="hud-stat-value accent-orange" id="hud-daily-budget">₹300</span>
+        <div class="kpi-box">
+          <span class="kpi-label">Monthly AI Savings</span>
+          <span class="kpi-val" style="color: var(--swiggy-orange-hover);" id="kpi-savings-val">₹1,980</span>
         </div>
-        <div class="hud-stat">
-          <span class="hud-stat-label">Tray Protein / ₹</span>
-          <span class="hud-stat-value" id="hud-tray-summary">0 g • ₹0</span>
+        <div class="kpi-box">
+          <span class="kpi-label">Photo Reward Status</span>
+          <span class="kpi-val" id="kpi-streak-val">1 Day to 35% Off</span>
         </div>
       </div>
     </section>
 
-    <!-- 5 Core AI Feature Navigation Tabs -->
-    <nav class="pillar-nav" aria-label="NutriAI Feature Modules">
-      <button type="button" class="pillar-tab active" id="tab-btn-nutrition" data-tab="nutrition">
-        <span class="pillar-num">1</span>
-        <span class="pillar-tab-text">
-          <span class="pillar-tab-title">Missing Nutrition AI</span>
-          <span class="pillar-tab-sub">Infers protein, kcal &amp; score</span>
+    <!-- Focused Feature Navigation -->
+    <nav class="nav-tabs" aria-label="Aarav Personalised Features">
+      <button type="button" class="nav-tab active" data-tab="plan" id="tab-btn-plan">
+        <span class="tab-step">1</span>
+        <span>
+          <span class="tab-title">Balanced Diet &amp; Protein Slider</span>
+          <span class="tab-sub">Monthly AI plan, partner kitchens &amp; bulk savings</span>
         </span>
       </button>
 
-      <button type="button" class="pillar-tab" id="tab-btn-planner" data-tab="planner">
-        <span class="pillar-num">2</span>
-        <span class="pillar-tab-text">
-          <span class="pillar-tab-title">Messy Prompt Day Plan</span>
-          <span class="pillar-tab-sub">Food + Instamart ₹300 plan</span>
+      <button type="button" class="nav-tab" data-tab="share" id="tab-btn-share">
+        <span class="tab-step">2</span>
+        <span>
+          <span class="tab-title">Share Order with Friends</span>
+          <span class="tab-sub">Instant 60% OFF on Delivery Charge</span>
         </span>
       </button>
 
-      <button type="button" class="pillar-tab" id="tab-btn-predict" data-tab="predict">
-        <span class="pillar-num">3</span>
-        <span class="pillar-tab-text">
-          <span class="pillar-tab-title">Learns &amp; Predicts</span>
-          <span class="pillar-tab-sub">Rohan vs Aman + Group of 3</span>
-        </span>
-      </button>
-
-      <button type="button" class="pillar-tab" id="tab-btn-photo" data-tab="photo">
-        <span class="pillar-num">4</span>
-        <span class="pillar-tab-text">
-          <span class="pillar-tab-title">Photo-to-Plan</span>
-          <span class="pillar-tab-sub">Mess thali &amp; menu gap-fixer</span>
-        </span>
-      </button>
-
-      <button type="button" class="pillar-tab" id="tab-btn-budget" data-tab="budget">
-        <span class="pillar-num">5</span>
-        <span class="pillar-tab-text">
-          <span class="pillar-tab-title">Budget-Saver Mode</span>
-          <span class="pillar-tab-sub">₹1,800 pace alert &amp; swaps</span>
+      <button type="button" class="nav-tab" data-tab="photo" id="tab-btn-photo">
+        <span class="tab-step">3</span>
+        <span>
+          <span class="tab-title">FoodAI Daily Meal Snap &amp; 30-Day Streak</span>
+          <span class="tab-sub">Auto macros + points + habit-matched month-end offers</span>
         </span>
       </button>
     </nav>
 
     <!-- =================================================================== -->
-    <!-- PILLAR 1: AI CREATES THE NUTRITION DATA THAT DOESN'T EXIST          -->
+    <!-- VIEW 1: BALANCED BASELINE -> PROTEIN SLIDER -> MONTHLY PLAN & BULK  -->
     <!-- =================================================================== -->
-    <section class="pillar-panel active" id="panel-nutrition" aria-labelledby="p1-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="p1-heading">AI Creates the Menu Nutrition Data That Doesn’t Exist</h2>
-          <p>
-            Swiggy menus rarely list macros — a dish called “Power Bowl” shows zero numbers. NutriAI parses dish names, descriptions, cooking fats, and standard Indian restaurant container weights (350g–500g) to estimate protein, calories, and a Healthy Score.
-          </p>
-        </div>
-
-        <div class="mode-switch-bar" role="group" aria-label="Toggle Raw vs AI Menu">
-          <button type="button" class="mode-switch-btn" id="toggle-raw-menu">
-            Standard Swiggy Menu (Today)
-          </button>
-          <button type="button" class="mode-switch-btn active" id="toggle-ai-menu">
-            NutriAI Enriched Menu
-          </button>
-        </div>
-      </div>
-
-      <div class="two-col-layout">
-        <!-- Left: Restaurant Menu List -->
-        <div class="surface-card">
-          <div class="card-section-title">
-            <span>BowlCo &amp; Campus Kitchens • 4.4 ★ (24 mins)</span>
-            <span class="channel-badge channel-food">Swiggy Food</span>
-          </div>
-          <p class="card-section-sub">
-            Switch between “Standard Swiggy Menu” and “NutriAI Enriched” above, or click <strong>Why these numbers?</strong> on any dish to inspect the AI portion decomposition.
-          </p>
-
-          <div class="menu-list" id="menu-items-container"></div>
-        </div>
-
-        <!-- Right: AI Decomposition Inspector + Custom Dish Estimator -->
-        <div style="display: flex; flex-direction: column; gap: 18px;">
-          <div class="surface-card" id="dish-inspector-card">
-            <div class="card-section-title">
-              <span>AI Portion &amp; Ingredient Breakdown</span>
-              <span class="feature-tag" id="inspector-confidence-tag">92% Confidence</span>
-            </div>
-            <p class="card-section-sub" id="inspector-dish-title">
-              Inspecting: Tandoori Paneer Power Bowl
+    <section class="view-panel active" id="panel-plan">
+      <!-- Interactive Protein Slider -->
+      <div class="protein-slider-card">
+        <div class="section-head">
+          <div>
+            <h2 id="slider-heading">
+              Adjust Your Daily Protein Goal: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">65 g / day (Balanced Diet Baseline)</span>
+            </h2>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+              Starts at your healthy Balanced Diet baseline from past data. Slide right if you want more protein — NutriAI instantly rebuilds today’s picks, your <strong>30-day monthly restaurant plan</strong>, and <strong>subscription + bulk savings</strong>.
             </p>
-            <div id="inspector-breakdown-body"></div>
           </div>
-
-          <div class="surface-card">
-            <div class="card-section-title">
-              <span>Test Any Unlabeled Swiggy Dish Live</span>
-            </div>
-            <p class="card-section-sub">
-              Paste any restaurant dish name &amp; menu description with zero nutrition numbers to run NutriAI estimation.
-            </p>
-
-            <div class="preset-chips">
-              <button type="button" class="preset-chip" data-dish-preset="butter-chicken">
-                Butter Chicken Kulcha Bowl
-              </button>
-              <button type="button" class="preset-chip" data-dish-preset="rajma-chawal">
-                Homestyle Rajma Chawal
-              </button>
-              <button type="button" class="preset-chip" data-dish-preset="soya-shawarma">
-                Tandoori Soya Chaap Wheat Roll
-              </button>
-            </div>
-
-            <form id="custom-dish-form">
-              <div class="form-field">
-                <label for="custom-dish-name">Dish Name</label>
-                <input
-                  type="text"
-                  id="custom-dish-name"
-                  class="text-input"
-                  value="Smoky Paneer Tikka &amp; Chickpea Power Bowl"
-                  required
-                />
-              </div>
-              <div class="form-field">
-                <label for="custom-dish-desc">Menu Description &amp; Typical Portion</label>
-                <textarea
-                  id="custom-dish-desc"
-                  class="textarea-input"
-                  rows="2"
-                >Char-grilled paneer cubes tossed with spiced kala chana, brown jeera rice, roasted peanuts and mint yogurt chutney (450g bowl)</textarea>
-              </div>
-              <button type="submit" class="primary-orange-btn" id="estimate-dish-btn" style="width: 100%;">
-                Estimate Protein, Calories &amp; Health Score
-              </button>
-            </form>
-
-            <div id="custom-dish-output" style="margin-top: 14px;"></div>
-          </div>
+          <span class="pill-orange" id="slider-tier-pill">Balanced Everyday Mode</span>
         </div>
-      </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- PILLAR 2: AI UNDERSTANDS MESSY REQUESTS AND PLANS THE DAY           -->
-    <!-- =================================================================== -->
-    <section class="pillar-panel" id="panel-planner" aria-labelledby="p2-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="p2-heading">AI Understands Messy Student Requests &amp; Plans the Full Day</h2>
-          <p>
-            No checkbox filter can combine workout splits, exam stress, daily rupee caps, Jain / no-onion-garlic rules, and hostel appliances across both <strong>Swiggy Food</strong> and <strong>Swiggy Instamart</strong>.
-          </p>
+        <input
+          type="range"
+          id="protein-goal-slider"
+          class="protein-range-input"
+          min="65"
+          max="140"
+          step="15"
+          value="65"
+          aria-label="Daily Protein Target Slider"
+        />
+        <div class="slider-stops">
+          <span>65g (Balanced Diet)</span>
+          <span>80g (Active Fit)</span>
+          <span>95g (Lean Muscle)</span>
+          <span>110g (Strength Split)</span>
+          <span>125g (High Hypertrophy)</span>
+          <span>140g (Max Athlete)</span>
         </div>
       </div>
 
-      <div class="prompt-composer">
-        <div class="card-section-title" style="margin-bottom: 8px;">
-          <span>Ask NutriAI in plain Hinglish or English</span>
-          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-            Cross-platform Food + Instamart solver
+      <!-- Recommended Today's Healthy Options for Aarav -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="section-head">
+          <h3>Recommended Healthy Options for You Today</h3>
+          <span style="font-size: 12px; font-weight: 700; color: var(--swiggy-green-dark);" id="rec-match-caption">
+            96% match with your past Paneer, Egg &amp; Homestyle Dal orders
           </span>
         </div>
+        <p class="section-desc">
+          Curated specifically from Aarav’s repeat preferences — dynamically scaled to your <strong id="inline-protein-label">65g</strong> daily protein setting.
+        </p>
 
-        <div class="preset-chips">
-          <button type="button" class="preset-chip" id="preset-legday-btn" data-prompt-preset="legday">
-            Leg day + Exam week + ₹300 + No onion-garlic + Mini fridge
-          </button>
-          <button type="button" class="preset-chip" id="preset-allnighter-btn" data-prompt-preset="allnighter">
-            All-nighter study till 3am, ₹240 max, pure veg, electric kettle only
-          </button>
-          <button type="button" class="preset-chip" id="preset-recovery-btn" data-prompt-preset="recovery">
-            Pull day hypertrophy, ₹390 budget, lactose-free, classes 9am–5pm
-          </button>
-        </div>
-
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <textarea
-            id="messy-prompt-input"
-            class="textarea-input"
-            rows="2"
-            style="flex: 1; min-width: 260px; font-size: 14px; font-weight: 500;"
-          >Leg day tomorrow, exam week, ₹300 for the whole day, no onion-garlic, hostel has a mini fridge.</textarea>
-          <button type="button" class="primary-orange-btn" id="generate-day-plan-btn">
-            Build Full-Day Plan
-          </button>
-        </div>
-
-        <div class="parsed-signals-bar" id="parsed-constraints-bar"></div>
+        <div class="grid-3" id="recommended-meals-grid"></div>
       </div>
 
-      <div class="plan-summary-banner" id="day-plan-summary-banner"></div>
+      <!-- Monthly AI Plan + Partner Restaurants + Subscription/Bulk Savings -->
+      <div class="grid-2">
+        <!-- Left: Monthly 30-Day Plan & Partner Restaurants Available -->
+        <div class="card">
+          <div class="section-head">
+            <h3>AI 30-Day Monthly Plan &amp; Fulfilling Restaurants</h3>
+            <span class="pill-green" id="monthly-total-protein-pill">1,950 g protein / month</span>
+          </div>
+          <p class="section-desc">
+            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your monthly rotation without menu fatigue:
+          </p>
 
-      <div class="day-timeline" id="day-plan-cards-container"></div>
+          <div id="monthly-schedule-container" style="margin-bottom: 18px;"></div>
+
+          <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
+            Verified Restaurants Providing Your Monthly Plan
+          </h4>
+          <div id="partner-restaurants-container"></div>
+        </div>
+
+        <!-- Right: Monthly Subscription & Bulk Order Savings Estimator -->
+        <div class="card">
+          <div class="section-head">
+            <h3>AI Subscription &amp; Bulk-Order Savings</h3>
+            <span class="pill-orange">Smart Wallet</span>
+          </div>
+          <p class="section-desc">
+            See exactly how much you save versus ordering single meals every day when you lock a monthly restaurant subscription and add bulk weekly packs:
+          </p>
+
+          <div id="subscription-options-container"></div>
+
+          <div class="savings-highlight-box" id="monthly-savings-summary"></div>
+        </div>
+      </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- PILLAR 3: AI LEARNS AND PREDICTS                                    -->
+    <!-- VIEW 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE      -->
     <!-- =================================================================== -->
-    <section class="pillar-panel" id="panel-predict" aria-labelledby="p3-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="p3-heading">AI Learns Individual Habits &amp; Predicts Hostel Group Orders</h2>
-          <p>
-            Rohan and Aman are both vegetarian gym-goers in the same hostel — yet they receive completely different meal plans because of learned late-night ordering times, curd dislikes, exam schedules, and month-end budgets.
-          </p>
-        </div>
-      </div>
-
-      <!-- Rohan vs Aman Side-by-Side Comparison -->
-      <div class="persona-compare-grid" id="rohan-aman-comparison"></div>
-
-      <div class="equal-col-layout">
-        <!-- Proactive Group of 3 Prediction -->
-        <div class="group-predict-card">
-          <div class="card-section-title">
-            <span>Proactive Hostel Group-of-3 Prediction</span>
-            <span class="channel-badge channel-food">9:15 PM Window</span>
+    <section class="view-panel" id="panel-share">
+      <div class="grid-2">
+        <!-- Left: Invite Hostel Friends & Select Shared Meals -->
+        <div class="card">
+          <div class="section-head">
+            <h2>Share Order with Your Friends</h2>
+            <span class="pill-green">60% OFF Delivery Charge</span>
           </div>
-          <p class="card-section-sub">
-            NutriAI noticed 3 gym-goers within 180m (Brahmaputra Block B) consistently order high-protein dinners between 9:10 PM and 9:30 PM — forming a group cart before anyone has to text on WhatsApp.
+          <p class="section-desc">
+            Add 1 or more hostel friends to your order. Whenever 2 or more people order together, you immediately get <strong>60% OFF on the Delivery Charge</strong> directly on your bill.
           </p>
 
-          <div class="hostel-radar" id="group-peers-container"></div>
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 8px; color: var(--text-secondary);">
+              1. Pick Your Meal for Tonight’s Order
+            </div>
+            <div id="share-meal-selector" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+
+          <div>
+            <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 8px; color: var(--text-secondary);">
+              2. Tap Friends Nearby to Share Order With
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="friends-selector-bar"></div>
+          </div>
 
           <div
-            style="
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 12px;
-              background: var(--swiggy-orange-soft);
-              padding: 12px 14px;
-              border-radius: 12px;
-              margin-top: 12px;
-              flex-wrap: wrap;
-            "
-          >
-            <div>
-              <strong style="font-size: 13.5px; color: var(--text-primary); display: block;">
-                Save ₹83 total (₹0 delivery + 15% Trio Protein Bundle)
-              </strong>
-              <span style="font-size: 12px; color: var(--text-secondary);" id="group-status-text">
-                2 of 3 hostelmates active • Auto-dispatches at 9:15 PM
-              </span>
-            </div>
-            <button type="button" class="primary-orange-btn" id="join-group-order-btn">
-              Lock My 9:15 PM Slot
-            </button>
-          </div>
+            id="shared-participants-list"
+            style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;"
+          ></div>
         </div>
 
-        <!-- Weekly AI Order History Note + Behavioral Simulator -->
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="weekly-note-card">
-            <div class="card-section-title">
-              <span>Weekly Note from Order History</span>
-              <span class="feature-tag">Sunday Digest</span>
-            </div>
-            <p
-              id="weekly-ai-note-copy"
-              style="font-size: 14.5px; font-weight: 700; margin: 10px 0 8px; line-height: 1.45;"
-            ></p>
-            <p id="weekly-ai-note-sub" style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px;"></p>
-
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="secondary-teal-btn" id="accept-weekly-fix-btn">
-                Yes, Auto-Add Thursdays
-              </button>
-              <button type="button" class="preset-chip" id="simulate-habit-btn" style="padding: 9px 14px;">
-                Simulate New 10:10 PM Order Signal
-              </button>
-            </div>
+        <!-- Right: Clean Customer-Facing Bill Showing "60% OFF on Delivery Charge" -->
+        <div class="card">
+          <div class="section-head">
+            <h3>Order Bill Summary</h3>
+            <span id="share-active-pill" class="pill-orange">Shared Order Active</span>
           </div>
+          <p class="section-desc">
+            Transparent checkout breakdown — original meal price with <strong>60% off on delivery charge</strong> applied when ordering with friends.
+          </p>
 
-          <div class="surface-card">
-            <div class="card-section-title">
-              <span>Learned Taste &amp; Timing Signals (Live Memory)</span>
-            </div>
-            <ul class="habit-list" id="active-learned-signals-list"></ul>
-          </div>
+          <div id="shared-bill-receipt-box"></div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- PILLAR 4: PHOTO-TO-PLAN (HOSTEL MESS THALI OR MENU)                 -->
+    <!-- VIEW 3: FOODAI DAILY MEAL PHOTO LOGGER & 30-DAY STREAK OFFERS       -->
     <!-- =================================================================== -->
-    <section class="pillar-panel" id="panel-photo" aria-labelledby="p4-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="p4-heading">Photo-to-Plan: Snap Your Hostel Mess Thali or Canteen Menu</h2>
-          <p>
-            Students already paid for their hostel mess. Instead of pushing a ₹250 replacement meal, NutriAI scores their plate in seconds (<strong>“22 g protein, low fiber”</strong>) and suggests one ₹25–₹35 <strong>Swiggy Instamart</strong> add-on to close the macro gap.
+    <section class="view-panel" id="panel-photo">
+      <div class="grid-2">
+        <!-- Left: Daily Meal Photo Snap (Open-Source FoodAI Pipeline) -->
+        <div class="card">
+          <div class="section-head">
+            <h2>Daily Meal Photo Macro Scanner</h2>
+            <span class="pill-green">Open-Source FoodAI Vision</span>
+          </div>
+          <p class="section-desc">
+            Snap or upload your daily meal photo. Our open-source <strong>Food-101 + OpenFoodFacts NutriVision</strong> pipeline automatically calculates <strong>Protein, Calories, Fats, Carbs &amp; Fiber</strong> and awards <strong>+50 NutriPoints</strong> per daily upload.
           </p>
-        </div>
 
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <div class="mode-switch-bar">
-            <button type="button" class="mode-switch-btn active" id="scan-sample-thali-btn">
-              Hostel Mess Thali
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="friend-chip invited" data-sample-photo="paneer-thali">
+              Sample 1: Paneer &amp; Dal Bowl
             </button>
-            <button type="button" class="mode-switch-btn" id="scan-sample-menu-btn">
-              Night Canteen Menu
+            <button type="button" class="friend-chip" data-sample-photo="mess-thali">
+              Sample 2: Hostel Mess Thali
             </button>
+            <button type="button" class="friend-chip" data-sample-photo="egg-breakfast">
+              Sample 3: Boiled Eggs &amp; Milk
+            </button>
+
+            <label
+              for="daily-meal-file-input"
+              class="btn-orange"
+              style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;"
+            >
+              📷 Snap / Upload Meal Photo
+            </label>
+            <input
+              type="file"
+              id="daily-meal-file-input"
+              accept="image/*"
+              capture="environment"
+              style="display: none;"
+            />
           </div>
 
-          <label
-            for="photo-upload-input"
-            class="preset-chip"
-            style="cursor: pointer; font-weight: 700; padding: 8px 14px; background: var(--bg-surface);"
-          >
-            Upload Photo
-          </label>
-          <input type="file" id="photo-upload-input" accept="image/*" style="display: none;" />
-        </div>
-      </div>
-
-      <div class="two-col-layout">
-        <!-- Left: Visual Plate / Menu Stage with AI Bounding Pins -->
-        <div class="surface-card">
-          <div class="card-section-title" style="margin-bottom: 10px;">
-            <span id="scanner-stage-title">Detected: Tuesday Hostel Lunch Thali</span>
-            <span class="feature-tag" id="scanner-score-pill">22 g Protein • Low Fiber</span>
-          </div>
-
-          <div class="scanner-stage" id="scanner-stage-box">
+          <div class="photo-preview-frame">
             <img
-              src="./assets/hostel-mess-thali.jpg"
-              alt="Hostel mess stainless steel thali being analyzed by Swiggy NutriAI"
-              class="scanner-img"
-              id="scanner-thali-img"
+              src="./assets/paneer-power-bowl.jpg"
+              alt="Aarav's daily meal photo analyzed by FoodAI"
+              id="foodai-Img-paneer"
             />
             <img
-              src="./assets/canteen-menu.jpg"
-              alt="Printed hostel night canteen menu card analyzed by Swiggy NutriAI"
-              class="scanner-img"
-              id="scanner-menu-img"
+              src="./assets/hostel-mess-thali.jpg"
+              alt="Hostel mess thali analyzed by FoodAI"
+              id="foodai-Img-thali"
+              style="display: none;"
+            />
+            <img
+              src="./assets/egg-milk-breakfast.jpg"
+              alt="Boiled eggs and milk breakfast analyzed by FoodAI"
+              id="foodai-Img-egg"
               style="display: none;"
             />
             <img
               src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-              alt="Custom uploaded meal photo analyzed by Swiggy NutriAI"
-              class="scanner-img"
-              id="scanner-custom-img"
+              alt="Uploaded daily meal photo analyzed by FoodAI"
+              id="foodai-Img-custom"
               style="display: none;"
             />
-            <div id="scanner-hotspots-layer"></div>
-          </div>
-        </div>
-
-        <!-- Right: AI Diagnosis + 1-Tap Instamart Add-on Fix -->
-        <div class="surface-card" id="photo-analysis-panel"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- PILLAR 5: BUDGET-SAVER MODE                                         -->
-    <!-- =================================================================== -->
-    <section class="pillar-panel" id="panel-budget" aria-labelledby="p5-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="p5-heading">Budget-Saver Mode: Monthly Pace Guard &amp; Early Smart Swaps</h2>
-          <p>
-            Tell NutriAI <strong>“₹1,800 left for the month”</strong>. It tracks daily spend velocity, warns early when you’re ₹200 over pace, and swaps high-markup items for high-protein Instamart &amp; homestyle combos before your wallet hits zero.
-          </p>
-        </div>
-      </div>
-
-      <div id="budget-pace-alert-container"></div>
-
-      <div class="two-col-layout">
-        <!-- Left: Monthly Controls + Burn-down SVG Curve -->
-        <div class="surface-card">
-          <div class="card-section-title">
-            <span>Monthly Wallet &amp; Burn-Down Forecast</span>
-            <span id="budget-daily-allowance-badge" class="channel-badge channel-instamart">
-              ₹150 / day safe pace
-            </span>
-          </div>
-          <p class="card-section-sub">
-            Adjust your remaining monthly allowance or days left to test how NutriAI recalculates pace and swaps meals.
-          </p>
-
-          <div class="equal-col-layout" style="margin-bottom: 16px;">
-            <div class="form-field" style="margin-bottom: 0;">
-              <label for="monthly-budget-input">Remaining Monthly Budget (₹)</label>
-              <input
-                type="number"
-                id="monthly-budget-input"
-                class="text-input"
-                min="600"
-                max="8000"
-                step="50"
-                value="1800"
-              />
-            </div>
-
-            <div class="form-field" style="margin-bottom: 0;">
-              <label for="days-left-input">
-                Days Left in Month: <strong id="days-left-readout">12 days</strong>
-              </label>
-              <input
-                type="range"
-                id="days-left-input"
-                min="5"
-                max="25"
-                value="12"
-                style="margin-top: 8px; accent-color: var(--swiggy-orange);"
-              />
+            <div class="foodai-overlay-badge" id="foodai-model-badge">
+              FoodAI-v2 (Food-101 + Indian Dish Weights) • 94% Confidence
             </div>
           </div>
 
-          <div class="chart-wrap" id="budget-svg-chart-container"></div>
+          <div id="foodai-macro-results"></div>
+
+          <button type="button" class="btn-green" id="log-daily-photo-btn" style="width: 100%; margin-top: 8px;">
+            Upload Today’s Meal Log (+50 Points &amp; Complete Day 30 Streak!)
+          </button>
         </div>
 
-        <!-- Right: Early Smart Swaps -->
-        <div class="surface-card">
-          <div class="card-section-title">
-            <span>Proactive Protein-Preserving Swaps</span>
-            <button type="button" class="secondary-teal-btn" id="apply-all-swaps-btn" style="padding: 7px 12px; font-size: 12px;">
-              Apply All Swaps
-            </button>
+        <!-- Right: 30-Day Upload Streak & Habit-Matched vs General Healthy Offers -->
+        <div class="card">
+          <div class="section-head">
+            <h3>30-Day Photo Streak &amp; Month-End AI Rewards</h3>
+            <div style="display: flex; gap: 6px;">
+              <button
+                type="button"
+                id="reset-day29-btn"
+                style="font-size: 11px; font-weight: 700; text-decoration: underline; color: var(--text-muted);"
+              >
+                Preview Day 29
+              </button>
+              <span style="color: var(--border-strong);">|</span>
+              <button
+                type="button"
+                id="jump-day30-btn"
+                style="font-size: 11px; font-weight: 700; text-decoration: underline; color: var(--swiggy-orange-hover);"
+              >
+                Preview Day 30 Unlocked
+              </button>
+            </div>
           </div>
-          <p class="card-section-sub">
-            Each swap lowers cost while keeping or increasing total daily protein so you never sacrifice gym recovery at month-end.
+          <p class="section-desc" id="streak-status-subtitle">
+            You’ve uploaded daily meal photos for <strong>29 consecutive days (1,450 pts)</strong>. Log 1 more meal photo today to unlock your personalised 30-day month-end AI offer!
           </p>
 
-          <div id="budget-swaps-list"></div>
+          <div class="streak-calendar" id="streak-calendar-grid"></div>
+
+          <!-- Two-Tier End-of-Month AI Reward Structure -->
+          <div id="streak-rewards-container" style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Unified Swiggy Food + Instamart Cart Drawer -->
-  <div class="cart-backdrop" id="cart-backdrop"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Unified Swiggy Food and Instamart Tray">
-    <div class="cart-header">
+  <!-- Slide-Over Order Bag -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Aarav Order Bag">
+    <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
       <div>
-        <h3 style="font-size: 17px; font-weight: 800;">Unified NutriAI Tray</h3>
-        <span style="font-size: 12px; color: var(--text-secondary);">
-          Splits 10-min Instamart &amp; scheduled Swiggy Food automatically
-        </span>
+        <h3 style="font-size: 17px; font-weight: 800;">Aarav’s Swiggy Bag</h3>
+        <span style="font-size: 12px; color: var(--text-secondary);">Personalised macros, subscriptions &amp; shared orders</span>
       </div>
-      <button
-        type="button"
-        id="close-cart-btn"
-        style="font-size: 20px; font-weight: 700; color: var(--text-secondary); padding: 4px 8px;"
-        aria-label="Close Tray"
-      >
-        ✕
-      </button>
+      <button type="button" id="close-cart-btn" style="font-size: 19px; font-weight: 800; color: var(--text-secondary); padding: 4px 8px;">✕</button>
     </div>
-
-    <div class="cart-body" id="cart-items-body"></div>
-
-    <div class="cart-footer" id="cart-footer-summary"></div>
+    <div id="cart-body" style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;"></div>
+    <div id="cart-footer" style="padding: 16px 20px; border-top: 1px solid var(--border-subtle);"></div>
   </aside>
 
-  <!-- Interactive Toast Feedback -->
-  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div style="display: none;" aria-hidden="true">
+    <img src="./assets/sprouts-chaat-bowl.jpg" alt="" />
+  </div>
 
   <script src="./app.js"></script>
 </body>

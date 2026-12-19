@@ -1,1658 +1,1280 @@
-/* Swiggy NutriAI — Interactive Prototype Engine */
+/* Swiggy NutriAI — Single-User Personalised Meal, Subscription, Friend-Share & FoodAI Streak Engine */
 (function () {
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // 1. PERSONAS & LEARNED MEMORY STATE
+  // 1. AARAV SHARMA'S HISTORICAL DATA & PROTEIN SLIDER TIERS (65g -> 140g)
   // ---------------------------------------------------------------------------
-  const PERSONAS = {
-    aarav: {
-      id: 'aarav',
-      name: 'Aarav',
-      tag: 'Eggetarian Gym-Goer',
-      diet: 'egg',
-      proteinGoal: 90,
-      dailyBudget: 300,
-      skipsCurd: false,
-      summary:
-        'Aarav (Hostel Block B • Eggetarian): Training legs & back 4x/week, mini-fridge in room, targets 90g protein under ₹300/day.',
-      weeklyNote:
-        '“You missed your 90g protein target on 3 days this week (Mon, Tue, Wed averaged 51g). Want a 6-pack of farm eggs + 500ml toned milk auto-added via Instamart every Thursday morning for ₹68?”',
-      weeklySub:
-        'Derived from 14 orders: late dinner orders spike carbs when afternoon classes run past 5 PM.',
-      weeklyFixItem: {
-        id: 'thu-egg-pack',
-        name: 'Thursday Auto-Pack: 6 Farm Eggs + Amul Taaza 500ml',
-        price: 68,
-        protein: 43,
-        kcal: 570,
-        channel: 'Instamart'
-      },
-      learnedSignals: [
-        { signal: 'Orders dinner after 9:15 PM on Tue/Thu gym nights', confidence: '94% pattern' },
-        { signal: 'Has hostel mini-fridge (unlocks multi-serve milk & boiled egg packs)', confidence: 'Verified' },
-        { signal: 'Average spend tightens 28% in final 10 days of month', confidence: '3-month trend' }
+  const PROTEIN_TIERS = {
+    65: {
+      modeName: 'Balanced Diet Baseline',
+      pill: 'Balanced Everyday Mode',
+      heroBadge: 'Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)',
+      dailySingleCost: 235,
+      meals: [
+        {
+          id: 'm-65-1',
+          name: 'Homestyle Toor Dal, Light Paneer & 2 Phulka Thali',
+          restaurant: 'FitTiffin Homestyle Kitchen',
+          price: 135,
+          protein: 24,
+          kcal: 510,
+          fats: 14,
+          image: './assets/hostel-mess-thali.jpg',
+          why: 'Matches 18 of your past balanced lunch orders — steady carbs, low oil, 24g complete protein.'
+        },
+        {
+          id: 'm-65-2',
+          name: '2 Boiled Farm Eggs + Spiced Moong Sprouts & Curd Cup',
+          restaurant: 'Swiggy Instamart + BowlCo',
+          price: 89,
+          protein: 22,
+          kcal: 340,
+          fats: 11,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'Your regular 8:30 AM hostel breakfast staple with gut-friendly curd and slow fiber.'
+        },
+        {
+          id: 'm-65-3',
+          name: 'Light Tandoori Paneer & Cucumber Millet Salad Bowl',
+          restaurant: 'BowlCo Campus Kitchen',
+          price: 149,
+          protein: 23,
+          kcal: 430,
+          fats: 13,
+          image: './assets/paneer-power-bowl.jpg',
+          why: 'Balanced dinner under 450 kcal matching your weekday low-gravy preference.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: '2 Boiled Eggs + Toned Milk / Sprouts Rotation', macro: '20g P • 310 kcal' },
+        { slot: 'Lunch (30d)', plan: 'Homestyle Toor/Moong Dal + Paneer Subzi + 2 Wheat Rotis', macro: '23g P • 510 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Light Grilled Paneer / Rajma Brown Rice Bowl', macro: '22g P • 440 kcal' }
       ]
     },
-    rohan: {
-      id: 'rohan',
-      name: 'Rohan',
-      tag: 'Vegetarian Gym-Goer (High-Intensity)',
-      diet: 'veg',
-      proteinGoal: 95,
-      dailyBudget: 360,
-      skipsCurd: true,
-      summary:
-        'Rohan (Veg Gym-Goer): Heavy strength block, orders post-workout after 9:30 PM, strictly skips curd, steady ₹360/day mid-month budget.',
-      weeklyNote:
-        '“You missed protein on 3 days after skipping mess dinner. Since you skip curd, want 200g Fresh Malai Paneer + Roasted Peri-Peri Makhana added Thursday 9:15 PM for ₹98?”',
-      weeklySub:
-        'AI suppressed all raita/yogurt suggestions after 4 consecutive cart removals.',
-      weeklyFixItem: {
-        id: 'thu-rohan-paneer',
-        name: 'Thursday Fix: ID Fresh Paneer 200g + Roasted Makhana',
-        price: 98,
-        protein: 39,
-        kcal: 640,
-        channel: 'Instamart'
-      },
-      learnedSignals: [
-        { signal: 'Orders late post-gym (9:25 PM – 10:05 PM)', confidence: '96% pattern' },
-        { signal: 'Consistently skips curd & raita — auto-swapped to soya/paneer/chaas', confidence: 'Learned preference' },
-        { signal: 'Prefers smoky tandoori & peri-peri spice profiles', confidence: '11 reorders' }
+    80: {
+      modeName: 'Active Fitness Boost',
+      pill: '+15g Protein Boost',
+      heroBadge: 'AI Adjusted Plan: Active Fitness Boost (80g Protein/day)',
+      dailySingleCost: 265,
+      meals: [
+        {
+          id: 'm-80-1',
+          name: 'Tandoori Paneer & Kala Chana Balanced Power Bowl',
+          restaurant: 'BowlCo Campus Kitchen',
+          price: 159,
+          protein: 31,
+          kcal: 525,
+          fats: 15,
+          image: './assets/paneer-power-bowl.jpg',
+          why: 'Upgraded paneer portion (+40g) over your usual balanced bowl to support active recovery.'
+        },
+        {
+          id: 'm-80-2',
+          name: '3 Boiled Farm Eggs + Chilled Toned Milk (500ml)',
+          restaurant: 'Swiggy Instamart Morning Drop',
+          price: 78,
+          protein: 26,
+          kcal: 390,
+          fats: 14,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'Adds +1 egg and 500ml milk to your morning habit for effortless +6g extra protein.'
+        },
+        {
+          id: 'm-80-3',
+          name: 'Bombay Steamed Moong Sprouts & Roasted Peanut Chaat',
+          restaurant: 'FitTiffin Homestyle Kitchen',
+          price: 95,
+          protein: 23,
+          kcal: 320,
+          fats: 9,
+          image: './assets/sprouts-chaat-bowl.jpg',
+          why: 'High-fiber evening bridge meal keeping daily fats clean at 38g total.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: '3 Boiled Eggs + 500ml Toned Milk Pack', macro: '26g P • 390 kcal' },
+        { slot: 'Lunch (30d)', plan: 'Tandoori Paneer & Kala Chana Brown Rice Bowl', macro: '31g P • 525 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Moong Dal Khichdi + Sprouts Peanut Salad', macro: '23g P • 410 kcal' }
       ]
     },
-    aman: {
-      id: 'aman',
-      name: 'Aman',
-      tag: 'Vegetarian Gym-Goer (Exam Week & Month-End)',
-      diet: 'veg-jain',
-      proteinGoal: 82,
-      dailyBudget: 220,
-      skipsCurd: false,
-      summary:
-        'Aman (Veg Gym-Goer • Exam Week): Same hostel & gym as Rohan, but prefers light Jain/no-onion-garlic meals, loves Greek yogurt/curd, and buys cheaper before month-end (₹220/day).',
-      weeklyNote:
-        '“Exam week + month-end detected: you missed protein on 3 study nights. Want roasted kala chana + Mother Dairy Probiotic Curd Cup scheduled Thursday 7:45 PM for ₹55?”',
-      weeklySub:
-        'Keeps glycemic load low to avoid midnight study drowsiness while saving ₹110 vs restaurant bowls.',
-      weeklyFixItem: {
-        id: 'thu-aman-chana-curd',
-        name: 'Thursday Study Pack: Roasted Chana 150g + Probiotic Curd',
-        price: 55,
-        protein: 29,
-        kcal: 430,
-        channel: 'Instamart'
-      },
-      learnedSignals: [
-        { signal: 'Orders early at 7:50 PM during exam weeks; avoids heavy gravies', confidence: '91% pattern' },
-        { signal: 'Buys 36% cheaper in last 8 days of month (switches to Instamart staples)', confidence: '4-month trend' },
-        { signal: 'Frequently opts for Jain / no-onion-garlic prep & extra curd', confidence: '9 reorders' }
+    95: {
+      modeName: 'Lean Muscle Plan',
+      pill: '+30g Lean Muscle Tier',
+      heroBadge: 'AI Adjusted Plan: Lean Muscle Building (95g Protein/day)',
+      dailySingleCost: 295,
+      meals: [
+        {
+          id: 'm-95-1',
+          name: 'Char-Grilled Paneer Tikka (160g) & Chickpea Power Bowl',
+          restaurant: 'BowlCo Campus Kitchen',
+          price: 169,
+          protein: 38,
+          kcal: 545,
+          fats: 16,
+          image: './assets/paneer-power-bowl.jpg',
+          why: '160g grilled paneer + black chickpeas hits 38g lunch protein without heavy butter gravy.'
+        },
+        {
+          id: 'm-95-2',
+          name: '4 Boiled Eggs + Probiotic Curd & Multigrain Toast',
+          restaurant: 'FitTiffin Homestyle Kitchen',
+          price: 109,
+          protein: 31,
+          kcal: 430,
+          fats: 16,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'High-leucine morning anchor tailored from your egg & curd history.'
+        },
+        {
+          id: 'm-95-3',
+          name: 'High-Protein Sprouts Chaat + Roasted Masala Chana Box',
+          restaurant: 'Tandoor & Greens',
+          price: 105,
+          protein: 26,
+          kcal: 360,
+          fats: 8,
+          image: './assets/sprouts-chaat-bowl.jpg',
+          why: 'Closes your 95g target cleanly with 11g gut-friendly fiber.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: '4 Boiled Eggs + Multigrain Toast & Curd', macro: '31g P • 430 kcal' },
+        { slot: 'Lunch (30d)', plan: '160g Grilled Paneer & Kala Chana Bowl', macro: '38g P • 545 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Soya-Dal Homestyle Thali + Sprouts Box', macro: '26g P • 435 kcal' }
+      ]
+    },
+    110: {
+      modeName: 'Strength Training Split',
+      pill: '+45g Strength Tier',
+      heroBadge: 'AI Adjusted Plan: Strength Split (110g Protein/day)',
+      dailySingleCost: 330,
+      meals: [
+        {
+          id: 'm-110-1',
+          name: 'Double Paneer & Soya Tikka High-Protein Thali',
+          restaurant: 'Tandoor & Greens',
+          price: 185,
+          protein: 44,
+          kcal: 590,
+          fats: 18,
+          image: './assets/paneer-power-bowl.jpg',
+          why: 'Combines grilled paneer + soya chaap strips with thick toor dal for 44g protein.'
+        },
+        {
+          id: 'm-110-2',
+          name: '5 Farm Eggs (3 Whole + 2 Whites) & 500ml Toned Milk',
+          restaurant: 'Swiggy Instamart Morning Drop',
+          price: 96,
+          protein: 37,
+          kcal: 445,
+          fats: 15,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'Keeps dietary fat controlled by shifting extra eggs to lean whites + chilled milk.'
+        },
+        {
+          id: 'm-110-3',
+          name: 'Moong Sprouts Bowl + 15g Dark Cocoa Protein Bar',
+          restaurant: 'BowlCo + Instamart',
+          price: 115,
+          protein: 29,
+          kcal: 385,
+          fats: 10,
+          image: './assets/sprouts-chaat-bowl.jpg',
+          why: 'Post-workout evening recovery pairing matching your snacking clock.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: '5 Eggs (Lean Mix) + 500ml Chilled Milk', macro: '37g P • 445 kcal' },
+        { slot: 'Lunch (30d)', plan: 'Double Paneer & Soya Tikka Homestyle Thali', macro: '44g P • 590 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Sprouts Chaat + Cocoa Protein Bar / Dal Bowl', macro: '29g P • 385 kcal' }
+      ]
+    },
+    125: {
+      modeName: 'High Hypertrophy Plan',
+      pill: '+60g Hypertrophy Tier',
+      heroBadge: 'AI Adjusted Plan: High Hypertrophy (125g Protein/day)',
+      dailySingleCost: 365,
+      meals: [
+        {
+          id: 'm-125-1',
+          name: 'Athlete 200g Tandoori Paneer & Rajma Quinoa Power Bowl',
+          restaurant: 'BowlCo Campus Kitchen',
+          price: 199,
+          protein: 49,
+          kcal: 640,
+          fats: 20,
+          image: './assets/paneer-power-bowl.jpg',
+          why: 'Full 200g paneer block char-grilled over high-protein rajma & brown rice.'
+        },
+        {
+          id: 'm-125-2',
+          name: '6 Farm Eggs Pepper Box + High-Protein Epigamia Shake',
+          restaurant: 'FitTiffin + Instamart',
+          price: 135,
+          protein: 44,
+          kcal: 510,
+          fats: 18,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'Delivers 44g fast + slow digesting morning protein in one coordinated slot.'
+        },
+        {
+          id: 'm-125-3',
+          name: 'Loaded Sprouts, Tofu & Roasted Chana Recovery Box',
+          restaurant: 'Tandoor & Greens',
+          price: 125,
+          protein: 32,
+          kcal: 410,
+          fats: 11,
+          image: './assets/sprouts-chaat-bowl.jpg',
+          why: 'Plant-protein evening finisher keeping total daily protein at 125g.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: '6 Boiled Eggs + High-Protein Milk Shake', macro: '44g P • 510 kcal' },
+        { slot: 'Lunch (30d)', plan: '200g Tandoori Paneer & Rajma Power Bowl', macro: '49g P • 640 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Tofu, Sprouts & Roasted Chana Wheat Wrap', macro: '32g P • 410 kcal' }
+      ]
+    },
+    140: {
+      modeName: 'Max Athlete Protocol',
+      pill: '+75g Max Athlete Tier',
+      heroBadge: 'AI Adjusted Plan: Max Athlete Protocol (140g Protein/day)',
+      dailySingleCost: 395,
+      meals: [
+        {
+          id: 'm-140-1',
+          name: 'Pro-Athlete 220g Paneer + Soya Tikka & Dal Tadka Box',
+          restaurant: 'Tandoor & Greens',
+          price: 215,
+          protein: 55,
+          kcal: 685,
+          fats: 21,
+          image: './assets/paneer-power-bowl.jpg',
+          why: 'Maximum vegetarian + dairy protein density from your top-rated tandoor kitchen.'
+        },
+        {
+          id: 'm-140-2',
+          name: '6 Egg-White & 3 Whole-Egg Masala Box + Whey Milk 250ml',
+          restaurant: 'FitTiffin + Instamart',
+          price: 149,
+          protein: 49,
+          kcal: 525,
+          fats: 16,
+          image: './assets/egg-milk-breakfast.jpg',
+          why: 'Precision egg-white boost keeps cholesterol moderate while hitting 49g morning protein.'
+        },
+        {
+          id: 'm-140-3',
+          name: 'Double Sprouts, Soya Granules & Probiotic Curd Combo',
+          restaurant: 'BowlCo Campus Kitchen',
+          price: 135,
+          protein: 36,
+          kcal: 430,
+          fats: 10,
+          image: './assets/sprouts-chaat-bowl.jpg',
+          why: 'Digestion-friendly probiotic dinner closing all 140g daily protein.'
+        }
+      ],
+      schedule: [
+        { slot: 'Breakfast (30d)', plan: 'Egg-White & Whole-Egg Box + 25g Whey Milk', macro: '49g P • 525 kcal' },
+        { slot: 'Lunch (30d)', plan: '220g Grilled Paneer + Soya & Dal Thali', macro: '55g P • 685 kcal' },
+        { slot: 'Dinner (30d)', plan: 'Soya-Sprouts Bowl + 200g Probiotic Curd', macro: '36g P • 430 kcal' }
       ]
     }
   };
 
-  // ---------------------------------------------------------------------------
-  // 2. PILLAR 1 DATA: MENU ITEMS WITH AI INFERRED NUTRITION
-  // ---------------------------------------------------------------------------
-  const MENU_ITEMS = [
+  const PARTNER_RESTAURANTS = [
     {
-      id: 'menu-power-bowl',
-      name: 'Tandoori Paneer Power Bowl',
-      price: 165,
-      isVeg: true,
-      rawDesc:
-        'Char-grilled cottage cheese cubes served over spiced brown rice with black chickpeas, cucumber salsa, roasted peanuts and mint chutney.',
-      image: './assets/paneer-power-bowl.jpg',
-      protein: 38,
-      kcal: 540,
-      fiber: 11,
-      score: 8.9,
-      scoreLabel: '8.9/10 Healthy Pick',
-      scoreTier: 'high',
-      confidence: '93% Confidence',
-      channel: 'Swiggy Food',
-      breakdown: [
-        { item: 'Tandoori Paneer Cubes (est. 135g)', protein: '25 g', kcal: '310 kcal', note: 'Primary dairy protein' },
-        { item: 'Spiced Kala Chana & Peanuts (85g)', protein: '9 g', kcal: '115 kcal', note: 'High fiber + slow carbs' },
-        { item: 'Brown Jeera Rice + Cucumber (180g)', protein: '4 g', kcal: '115 kcal', note: 'Controlled 1-cup base & minimal oil' }
-      ],
-      aiVerdict:
-        'Strong protein-to-calorie ratio (7g protein per 100 kcal). Tandoori grill avoids deep-fry oil common in gravy paneer dishes.'
+      id: 'rest-bowlco',
+      name: 'BowlCo Campus Kitchen',
+      meta: '4.5 ★ • 1.2 km from Brahmaputra Hostel • 20 mins',
+      role: 'Supplies 14 Lunches & 10 Dinners / month (Grilled Paneer & Chana Bowls)',
+      badge: '98% On-Time Subscription Partner'
     },
     {
-      id: 'menu-sprouts-box',
-      name: 'Bombay Moong Sprouts & Peanut Chaat Box',
-      price: 89,
-      isVeg: true,
-      rawDesc:
-        'Steamed green moong sprouts tossed with roasted groundnuts, pomegranate, tomato, lemon juice and chaat masala.',
-      image: './assets/sprouts-chaat-bowl.jpg',
-      protein: 19,
-      kcal: 285,
-      fiber: 9,
-      score: 9.4,
-      scoreLabel: '9.4/10 Super Clean',
-      scoreTier: 'high',
-      confidence: '95% Confidence',
-      channel: 'Swiggy Food',
-      breakdown: [
-        { item: 'Steamed Green Moong Sprouts (210g)', protein: '14 g', kcal: '175 kcal', note: 'Zero cooking oil, rich micronutrients' },
-        { item: 'Roasted Peanuts (22g)', protein: '5 g', kcal: '110 kcal', note: 'Healthy fats & satiety crunch' }
-      ],
-      aiVerdict:
-        'Zero refined flour or added oil. Ideal exam-week snack with steady energy release and 9g gut-friendly fiber.'
+      id: 'rest-fittiffin',
+      name: 'FitTiffin Homestyle Mess',
+      meta: '4.6 ★ • 0.9 km away • 18 mins',
+      role: 'Supplies 16 Homestyle Dal-Roti Thalis & Boiled Egg Boxes / month',
+      badge: 'Zero Heavy Oil Certified'
     },
     {
-      id: 'menu-egg-tiffin',
-      name: 'Hostel Hustler 4-Egg Pepper & Multigrain Box',
-      price: 119,
-      isVeg: false,
-      rawDesc:
-        'Four cracked black-pepper boiled eggs paired with toasted multigrain bread soldiers and light herb dip.',
-      image: './assets/egg-milk-breakfast.jpg',
-      protein: 28,
-      kcal: 410,
-      fiber: 5,
-      score: 8.7,
-      scoreLabel: '8.7/10 Lean Protein',
-      scoreTier: 'high',
-      confidence: '96% Confidence',
-      channel: 'Swiggy Food',
-      breakdown: [
-        { item: '4 Whole Boiled Eggs (200g)', protein: '24 g', kcal: '280 kcal', note: 'Complete amino acid profile' },
-        { item: '2 Slices Toasted Multigrain + Dip', protein: '4 g', kcal: '130 kcal', note: 'Moderate complex carbs' }
-      ],
-      aiVerdict:
-        'Best protein-per-rupee cooked breakfast on the menu (4.2₹ per gram of protein) with zero hidden frying oil.'
+      id: 'rest-tandoor',
+      name: 'Tandoor & Greens Protein Kitchen',
+      meta: '4.4 ★ • 1.8 km away • 25 mins',
+      role: 'Supplies High-Protein Soya Tikka, Paneer & Sprouts Boxes',
+      badge: 'Bulk Tiffin Partner'
     },
     {
-      id: 'menu-creamy-makhani',
-      name: 'Nawabi Creamy Paneer Makhani Rice Bowl',
-      price: 229,
-      isVeg: true,
-      rawDesc:
-        'Soft paneer simmered in rich buttery tomato cashew gravy served over aromatic white basmati rice.',
-      image: './assets/paneer-power-bowl.jpg',
-      protein: 18,
-      kcal: 860,
-      fiber: 3,
-      score: 4.3,
-      scoreLabel: '4.3/10 Calorie Heavy',
-      scoreTier: 'low',
-      confidence: '90% Confidence',
-      channel: 'Swiggy Food',
-      breakdown: [
-        { item: 'Paneer Cubes in Bowl (est. 80g)', protein: '14 g', kcal: '210 kcal', note: 'Smaller paneer share vs gravy' },
-        { item: 'Butter + Cream + Cashew Gravy (190g)', protein: '2 g', kcal: '390 kcal', note: '~32g saturated & cooking fats' },
-        { item: 'Polished White Basmati Rice (220g)', protein: '2 g', kcal: '260 kcal', note: 'High glycemic load (post-lunch crash)' }
-      ],
-      aiVerdict:
-        'Looks similar to "Power Bowl" by price, but AI flags 320+ extra calories from butter/cream gravy and half the protein.'
+      id: 'rest-instamart',
+      name: 'Swiggy Instamart Hostel Hub',
+      meta: '4.7 ★ • 0.6 km dark store • 9 mins',
+      role: 'Weekly bulk crates: 30-Egg Trays, Toned Milk, Curd Cups & Protein Bars',
+      badge: 'Bulk Crate Pricing'
     }
   ];
 
-  const DISH_PRESETS = {
-    'butter-chicken': {
-      name: 'Butter Chicken Kulcha Bowl',
-      desc: 'Boneless tandoori chicken simmered in rich butter & cream tomato gravy served with 2 maida butter kulchas (480g)'
+  // Friends available for "Share Order with Friends" (60% OFF on Delivery Charge)
+  const HOSTEL_FRIENDS = [
+    { id: 'f-sid', name: 'Siddharth (Room B-208)', dish: 'Tandoori Paneer Power Bowl', price: 165 },
+    { id: 'f-kabir', name: 'Kabir (Room B-119)', dish: 'Homestyle Toor Dal & Paneer Thali', price: 135 },
+    { id: 'f-rohan', name: 'Rohan (Room B-221)', dish: 'Soya Tikka & Sprouts Recovery Box', price: 155 }
+  ];
+
+  const SHAREABLE_AARAV_MEALS = [
+    { id: 'sm-1', name: 'Tandoori Paneer & Kala Chana Power Bowl (38g P)', price: 169, protein: 38 },
+    { id: 'sm-2', name: 'Homestyle Toor Dal, Paneer & 2 Phulka Thali (24g P)', price: 135, protein: 24 },
+    { id: 'sm-3', name: 'Double Paneer & Soya Tikka High-Protein Box (44g P)', price: 185, protein: 44 }
+  ];
+
+  // Open-Source FoodAI Sample & Custom Photo Detections
+  const FOODAI_SAMPLES = {
+    'paneer-thali': {
+      imgId: 'foodai-Img-paneer',
+      title: 'Tandoori Paneer, Kala Chana & Brown Rice Bowl',
+      detectedItems: ['Grilled Paneer (140g)', 'Kala Chana (85g)', 'Brown Jeera Rice (160g)', 'Cucumber & Peanuts'],
+      protein: 38,
+      kcal: 540,
+      fats: 16,
+      carbs: 58,
+      fiber: 11,
+      confidence: '95% • FoodAI-v2 (OpenFoodFacts + Food-101)'
     },
-    'rajma-chawal': {
-      name: 'Homestyle Rajma Chawal',
-      desc: 'Slow-cooked red kidney beans curry in light onion-tomato masala served with steamed jeera rice and kachumber salad (450g)'
+    'mess-thali': {
+      imgId: 'foodai-Img-thali',
+      title: 'Hostel Mess Stainless-Steel Thali (Dal, Rice, Aloo Gobhi, 2 Rotis)',
+      detectedItems: ['Yellow Toor Dal (150g)', '2 Whole-Wheat Rotis', 'Steamed Rice (180g)', 'Aloo Gobhi Sabzi'],
+      protein: 22,
+      kcal: 685,
+      fats: 15,
+      carbs: 112,
+      fiber: 6,
+      confidence: '93% • FoodAI-v2Segmented Thali Model'
     },
-    'soya-shawarma': {
-      name: 'Tandoori Soya Chaap Wheat Roll',
-      desc: 'Char-grilled high-protein soya chaap strips wrapped in whole wheat rumali roti with mint yogurt dip and pickled onions (320g)'
+    'egg-breakfast': {
+      imgId: 'foodai-Img-egg',
+      title: '4 Boiled Farm Eggs, Chilled Milk (350ml) & Cocoa Protein Bar',
+      detectedItems: ['4 Whole Boiled Eggs', 'Toned Milk Bottle (350ml)', 'Dark Cocoa Protein Bar (45g)'],
+      protein: 46,
+      kcal: 565,
+      fats: 24,
+      carbs: 38,
+      fiber: 4,
+      confidence: '96% • FoodAI-v2 Object + Barcode Weights'
     }
   };
 
-  const MESSY_PROMPT_PRESETS = {
-    legday:
-      'Leg day tomorrow, exam week, ₹300 for the whole day, no onion-garlic, hostel has a mini fridge.',
-    allnighter:
-      'All-nighter study till 3am, ₹240 max for the whole day, pure veg, only have an electric kettle in hostel.',
-    recovery:
-      'Pull day hypertrophy, ₹390 budget, lactose-free high protein, back-to-back classes 9am to 5pm.'
-  };
+  // Tier 1: AI Recommended Offers ONLY on meals matching Aarav's 30-day daily uploaded food habits (35% OFF)
+  const HABIT_MATCHED_REWARDS = [
+    {
+      id: 'rew-habit-1',
+      name: 'Tandoori Paneer & Homestyle Toor Dal Thali',
+      matchReason: 'Matches 24/30 of your uploaded photos (Paneer + Dal + Whole-Wheat Roti)',
+      origPrice: 220,
+      discountPct: 35,
+      protein: 39
+    },
+    {
+      id: 'rew-habit-2',
+      name: '4-Egg Pepper Masala & Multigrain Roti Tiffin',
+      matchReason: 'Matches 19/30 of your morning/dinner egg uploads',
+      origPrice: 160,
+      discountPct: 35,
+      protein: 32
+    },
+    {
+      id: 'rew-habit-3',
+      name: 'Char-Grilled Paneer, Kala Chana & Sprouts Bowl',
+      matchReason: 'Matches your daily high-protein paneer & sprouts pattern',
+      origPrice: 185,
+      discountPct: 35,
+      protein: 38
+    }
+  ];
+
+  // Tier 2: Other Selected Healthy Meals (Discount strictly LESS than Habit-Matched Tier -> 15% OFF)
+  const GENERAL_HEALTHY_REWARDS = [
+    {
+      id: 'rew-gen-1',
+      name: 'Mediterranean Quinoa, Olive & Feta Salad',
+      note: 'General Swiggy Healthy Catalogue (outside your daily eating pattern)',
+      origPrice: 240,
+      discountPct: 15,
+      protein: 19
+    },
+    {
+      id: 'rew-gen-2',
+      name: 'Avocado, Edamame & Sesame Tofu Poke Bowl',
+      note: 'Selected Healthy Meal Partner Offer',
+      origPrice: 280,
+      discountPct: 15,
+      protein: 22
+    }
+  ];
 
   // ---------------------------------------------------------------------------
-  // 3. APPLICATION STATE
+  // 2. APPLICATION STATE
   // ---------------------------------------------------------------------------
   const state = {
-    activeTab: 'nutrition',
-    activePersona: 'aarav',
-    showAiMenu: true,
-    inspectedDishId: 'menu-power-bowl',
-    cart: [],
-    groupLocked: false,
-    weeklyAutoAdded: false,
-    simulatedLateOrderAdded: false,
-    photoMode: 'thali', // 'thali' | 'menu' | 'custom'
-    customPhotoDataUrl: null,
-    customPhotoStats: null,
-    monthlyBudgetLeft: 1800,
-    daysLeftInMonth: 12,
-    swaps: [
-      {
-        id: 'swap-1',
-        dayLabel: 'Tonight • Dinner',
-        oldName: 'Restaurant Paneer Tikka Rice Bowl',
-        oldPrice: 235,
-        oldProtein: 28,
-        oldChannel: 'Swiggy Food',
-        newName: 'Instamart 200g Fresh Paneer + Masala Sprouts Pack',
-        newPrice: 115,
-        newProtein: 38,
-        newChannel: 'Instamart',
-        applied: false
-      },
-      {
-        id: 'swap-2',
-        dayLabel: 'Tomorrow • Post-Gym',
-        oldName: 'Café Cold Coffee Whey Shake + Wrap',
-        oldPrice: 260,
-        oldProtein: 30,
-        oldChannel: 'Swiggy Food',
-        newName: '6 Farm Eggs + Amul Protein Buttermilk 2-Pack',
-        newPrice: 96,
-        newProtein: 39,
-        newChannel: 'Instamart',
-        applied: false
-      },
-      {
-        id: 'swap-3',
-        dayLabel: 'Thu • Lunch',
-        oldName: 'Nawabi Dal Makhani & Stuffed Kulcha Thali',
-        oldPrice: 220,
-        oldProtein: 19,
-        oldChannel: 'Swiggy Food',
-        newName: 'Campus Homestyle Rajma Brown Rice + Roasted Chana',
-        newPrice: 139,
-        newProtein: 27,
-        newChannel: 'Swiggy Food',
-        applied: false
-      }
-    ]
+    activeTab: 'plan',
+    proteinTarget: 65, // Starts at Balanced Diet Baseline!
+    useMonthlySub: true,
+    useBulkOrder: true,
+    selectedAaravShareMealId: 'sm-1',
+    invitedFriendIds: ['f-sid'], // Default 1 friend invited so user immediately sees 60% OFF delivery in action (can toggle 0..3!)
+    standardDeliveryPerOrder: 40,
+    activePhotoKey: 'paneer-thali',
+    customPhotoMacros: null,
+    streakDays: 29, // 29 days completed -> 1 upload away from 30-day unlock!
+    points: 1450,
+    todayUploaded: false,
+    bag: []
   };
 
   // ---------------------------------------------------------------------------
-  // 4. UTILITY HELPERS (TOAST, CART, PERSONA HUD)
+  // 3. HELPERS (TOAST, BAG, HEADER KPI SYNC)
   // ---------------------------------------------------------------------------
   let toastTimer = null;
   function showToast(msg) {
-    const el = document.getElementById('toast-banner');
+    const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.classList.remove('visible');
-    }, 2800);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
   }
 
-  function addToCart(item) {
-    const existing = state.cart.find((c) => c.id === item.id);
-    if (existing) {
-      existing.qty += 1;
+  function addToBag(item) {
+    const found = state.bag.find((b) => b.id === item.id);
+    if (found) {
+      found.qty += 1;
     } else {
-      state.cart.push({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        protein: item.protein,
-        channel: item.channel || 'Swiggy Food',
-        qty: 1
-      });
+      state.bag.push({ ...item, qty: 1 });
     }
-    updateCartUI();
-    showToast(`Added "${item.name}" (${item.protein}g protein • ₹${item.price}) to tray`);
+    renderBag();
+    showToast(`Added "${item.name}" (₹${item.price}) to Aarav’s Bag`);
   }
 
-  function updateCartUI() {
-    const totalCount = state.cart.reduce((sum, i) => sum + i.qty, 0);
-    const totalPrice = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const totalProtein = state.cart.reduce((sum, i) => sum + i.protein * i.qty, 0);
+  function calculateMonthlySavingsNumbers() {
+    const tier = PROTEIN_TIERS[state.proteinTarget];
+    const regularMonthly = tier.dailySingleCost * 30;
+    const subDiscount = state.useMonthlySub ? Math.round(regularMonthly * 0.20) : 0;
+    const bulkDiscount = state.useBulkOrder ? Math.round(regularMonthly * 0.11) : 0;
+    const totalSaved = subDiscount + bulkDiscount;
+    const netMonthly = regularMonthly - totalSaved;
+    return { regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly };
+  }
 
-    document.getElementById('cart-count-badge').textContent = String(totalCount);
-    document.getElementById('hud-tray-summary').textContent = `${totalProtein} g • ₹${totalPrice}`;
+  function syncTopKPIs() {
+    const tier = PROTEIN_TIERS[state.proteinTarget];
+    const { totalSaved } = calculateMonthlySavingsNumbers();
 
-    const bodyEl = document.getElementById('cart-items-body');
-    const footerEl = document.getElementById('cart-footer-summary');
+    document.getElementById('current-diet-mode-badge').textContent = tier.heroBadge;
+    document.getElementById('kpi-protein-val').textContent = `${state.proteinTarget} g / day`;
+    document.getElementById('kpi-savings-val').textContent = `₹${totalSaved.toLocaleString('en-IN')}`;
 
-    if (state.cart.length === 0) {
-      bodyEl.innerHTML = `
-        <div style="text-align: center; padding: 48px 16px; color: var(--text-muted);">
-          <p style="font-weight: 700; font-size: 15px; color: var(--text-primary); margin-bottom: 6px;">
-            Your NutriAI Tray is empty
-          </p>
-          <p style="font-size: 13px;">
-            Add enriched dishes, a full ₹290 day plan, or a ₹25 Instamart mess-thali gap fixer to see unified macros.
-          </p>
-        </div>
-      `;
-      footerEl.innerHTML = '';
-      return;
-    }
+    const headerStreak = document.getElementById('header-streak-pill');
+    headerStreak.innerHTML = `
+      <span>🔥 ${state.streakDays}/30 Day Photo Streak</span>
+      <span>•</span>
+      <span>${state.points.toLocaleString('en-IN')} NutriPoints</span>
+    `;
 
-    bodyEl.innerHTML = state.cart
+    document.getElementById('kpi-streak-val').textContent =
+      state.streakDays >= 30 ? '35% Off Unlocked!' : `${30 - state.streakDays} Day to 35% Off`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. VIEW 1: PROTEIN SLIDER + TODAY'S HEALTHY PICKS + MONTHLY PLAN + SAVINGS
+  // ---------------------------------------------------------------------------
+  function renderPlanView() {
+    const tier = PROTEIN_TIERS[state.proteinTarget];
+
+    document.getElementById('slider-protein-readout').textContent =
+      `${state.proteinTarget} g / day (${tier.modeName})`;
+    document.getElementById('slider-tier-pill').textContent = tier.pill;
+    document.getElementById('inline-protein-label').textContent = `${state.proteinTarget}g`;
+    document.getElementById('monthly-total-protein-pill').textContent =
+      `${(state.proteinTarget * 30).toLocaleString('en-IN')} g protein / month`;
+
+    // Today's 3 Recommended Healthy Meals
+    document.getElementById('recommended-meals-grid').innerHTML = tier.meals
       .map(
-        (item) => `
-        <div class="cart-item-row">
+        (m) => `
+        <article class="meal-card">
           <div>
-            <span class="channel-badge ${
-              item.channel.includes('Instamart') ? 'channel-instamart' : 'channel-food'
-            }" style="margin-bottom: 4px;">
-              ${item.channel}
-            </span>
-            <div style="font-weight: 700; font-size: 13.5px;">${item.name}</div>
-            <div style="font-size: 12px; color: var(--text-secondary);">
-              ${item.protein * item.qty} g protein • ₹${item.price * item.qty}
+            <img src="${m.image}" alt="${m.name}" class="meal-img" />
+            <div style="font-size: 11px; font-weight: 800; color: var(--swiggy-orange-hover); margin-top: 10px;">
+              ${m.restaurant}
             </div>
+            <h4 style="font-size: 15px; font-weight: 800; margin: 3px 0 8px; line-height: 1.3;">
+              ${m.name}
+            </h4>
+            <div class="macro-row" style="margin-bottom: 9px;">
+              <span class="macro-tag protein">${m.protein} g protein</span>
+              <span class="macro-tag">${m.kcal} kcal</span>
+              <span class="macro-tag">${m.fats} g fat</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45;">
+              ${m.why}
+            </p>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button
-              type="button"
-              class="preset-chip cart-qty-btn"
-              data-cart-action="dec"
-              data-cart-id="${item.id}"
-              style="padding: 3px 9px; font-weight: 800;"
-            >−</button>
-            <span style="font-weight: 800; font-size: 13px;">${item.qty}</span>
-            <button
-              type="button"
-              class="preset-chip cart-qty-btn"
-              data-cart-action="inc"
-              data-cart-id="${item.id}"
-              style="padding: 3px 9px; font-weight: 800;"
-            >+</button>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+            <strong style="font-size: 16px; font-weight: 800;">₹${m.price}</strong>
+            <button type="button" class="btn-outline" data-add-rec="${m.id}">
+              + Add Meal
+            </button>
           </div>
+        </article>
+      `
+      )
+      .join('');
+
+    // 30-Day Monthly Schedule Rotation
+    document.getElementById('monthly-schedule-container').innerHTML = tier.schedule
+      .map(
+        (row) => `
+        <div class="week-schedule-row">
+          <strong style="color: var(--swiggy-orange-hover); font-size: 12px; text-transform: uppercase;">
+            ${row.slot}
+          </strong>
+          <span style="font-weight: 600; color: var(--text-primary);">${row.plan}</span>
+          <span class="macro-tag protein">${row.macro}</span>
         </div>
       `
       )
       .join('');
 
-    const persona = PERSONAS[state.activePersona];
-    const pctGoal = Math.min(100, Math.round((totalProtein / persona.proteinGoal) * 100));
-
-    footerEl.innerHTML = `
-      <div style="margin-bottom: 12px;">
-        <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px;">
-          <span>Daily Protein Goal Covered (${persona.name})</span>
-          <span style="color: var(--instamart-teal-dark);">${totalProtein}g / ${persona.proteinGoal}g (${pctGoal}%)</span>
-        </div>
-        <div style="height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden;">
-          <div style="height: 100%; width: ${pctGoal}%; background: var(--instamart-teal);"></div>
-        </div>
-      </div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <span style="font-size: 13px; color: var(--text-secondary);">Total Payable (Food + Instamart)</span>
-        <strong style="font-size: 18px; font-weight: 800;">₹${totalPrice}</strong>
-      </div>
-      <button type="button" class="primary-orange-btn" id="checkout-tray-btn" style="width: 100%;">
-        Place Coordinated Order • ₹${totalPrice}
-      </button>
-    `;
-  }
-
-  function syncPersonaHUD() {
-    const p = PERSONAS[state.activePersona];
-    document.querySelectorAll('.persona-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.persona === state.activePersona);
-    });
-    document.getElementById('persona-summary-line').textContent = p.summary;
-    document.getElementById('hud-protein-target').textContent = `${p.proteinGoal} g`;
-    document.getElementById('hud-daily-budget').textContent = `₹${p.dailyBudget}`;
-
-    renderPredictPanel();
-    renderPhotoPanel();
-    updateCartUI();
-  }
-
-  // ---------------------------------------------------------------------------
-  // 5. PILLAR 1: MISSING MENU NUTRITION AI & CUSTOM ESTIMATOR
-  // ---------------------------------------------------------------------------
-  function renderMenuPanel() {
-    const container = document.getElementById('menu-items-container');
-    document.getElementById('toggle-raw-menu').classList.toggle('active', !state.showAiMenu);
-    document.getElementById('toggle-ai-menu').classList.toggle('active', state.showAiMenu);
-
-    container.innerHTML = MENU_ITEMS.map((dish) => {
-      const scoreClass =
-        dish.scoreTier === 'high'
-          ? 'score-high'
-          : dish.scoreTier === 'mid'
-          ? 'score-mid'
-          : 'score-low';
-
-      const nutritionRow = state.showAiMenu
-        ? `
-          <div class="ai-nutrition-strip">
-            <span class="macro-pill protein-strong">${dish.protein} g protein</span>
-            <span class="macro-pill">${dish.kcal} kcal</span>
-            <span class="macro-pill">${dish.fiber} g fiber</span>
-            <span class="health-score-badge ${scoreClass}">${dish.scoreLabel}</span>
-            <button type="button" class="inspect-link-btn" data-inspect-id="${dish.id}">
-              Why these numbers?
-            </button>
-          </div>
-        `
-        : `
-          <div class="missing-nutrition-notice">
-            <span>No protein or calorie info listed by restaurant</span>
-          </div>
-        `;
-
-      return `
-        <article class="menu-item-card">
+    // Partner Restaurants Providing the Monthly Plan
+    document.getElementById('partner-restaurants-container').innerHTML = PARTNER_RESTAURANTS.map(
+      (r) => `
+        <div class="restaurant-partner-row">
           <div>
-            <div class="menu-item-header">
-              <span class="${dish.isVeg ? 'veg-dot' : 'egg-dot'}" title="${
-        dish.isVeg ? 'Vegetarian' : 'Contains Egg'
-      }"></span>
-              <h3 class="menu-item-title">${dish.name}</h3>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 14px;">${r.name}</strong>
+              <span class="pill-green" style="font-size: 10.5px;">${r.badge}</span>
             </div>
-            <div class="menu-item-price">₹${dish.price}</div>
-            <p class="menu-item-desc">${dish.rawDesc}</p>
-            ${nutritionRow}
+            <div style="font-size: 12px; color: var(--text-muted); margin: 2px 0;">${r.meta}</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary);">${r.role}</div>
           </div>
-          <div class="menu-thumb-col">
-            <img src="${dish.image}" alt="${dish.name}" class="menu-thumb" />
-            <button type="button" class="add-btn" data-add-menu-id="${dish.id}">
-              + Add
-            </button>
+        </div>
+      `
+    ).join('');
+
+    // Monthly Subscription & Bulk Order Savings
+    const { regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly } =
+      calculateMonthlySavingsNumbers();
+
+    document.getElementById('subscription-options-container').innerHTML = `
+      <div class="toggle-option-card ${state.useMonthlySub ? 'selected' : ''}" id="toggle-sub-card">
+        <div>
+          <div style="font-weight: 800; font-size: 14px;">
+            30-Day Multi-Restaurant Monthly Subscription (20% Off)
           </div>
-        </article>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+            Locks daily pricing across BowlCo, FitTiffin &amp; Tandoor &amp; Greens with zero surge or platform fees.
+          </p>
+        </div>
+        <div style="text-align: right; flex-shrink: 0;">
+          <strong style="color: var(--swiggy-green-dark); font-size: 14px; display: block;">
+            Save ₹${Math.round(regularMonthly * 0.20).toLocaleString('en-IN')}
+          </strong>
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">
+            ${state.useMonthlySub ? 'Included ✓' : 'Tap to add'}
+          </span>
+        </div>
+      </div>
+
+      <div class="toggle-option-card ${state.useBulkOrder ? 'selected' : ''}" id="toggle-bulk-card">
+        <div>
+          <div style="font-weight: 800; font-size: 14px;">
+            Order in Bulk: Weekly Instamart Crates &amp; 5-Meal Tiffin Blocks (Extra 11% Off)
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+            Delivers 30-egg trays, toned milk cartons, curd &amp; sprouts packs in weekly bulk drops + 5-lunch bundles.
+          </p>
+        </div>
+        <div style="text-align: right; flex-shrink: 0;">
+          <strong style="color: var(--swiggy-green-dark); font-size: 14px; display: block;">
+            Save ₹${Math.round(regularMonthly * 0.11).toLocaleString('en-IN')}
+          </strong>
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">
+            ${state.useBulkOrder ? 'Included ✓' : 'Tap to add'}
+          </span>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('monthly-savings-summary').innerHTML = `
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 6px;">
+        <span>30-Day Individual Ordering Cost (${state.proteinTarget}g/day)</span>
+        <span style="text-decoration: line-through;">₹${regularMonthly.toLocaleString('en-IN')}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 4px;">
+        <span>Monthly Subscription Savings</span>
+        <span>− ₹${subDiscount.toLocaleString('en-IN')}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 12px;">
+        <span>Bulk Crate &amp; Multi-Meal Pack Savings</span>
+        <span>− ₹${bulkDiscount.toLocaleString('en-IN')}</span>
+      </div>
+      <div style="border-top: 1px solid rgba(255,255,255,0.18); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #fde68a; font-weight: 800;">
+            You Save ₹${totalSaved.toLocaleString('en-IN')} / Month
+          </div>
+          <div style="font-size: 21px; font-weight: 800;">
+            ₹${netMonthly.toLocaleString('en-IN')} <span style="font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.75);">/ month (₹${Math.round(netMonthly / 30)}/day)</span>
+          </div>
+        </div>
+        <button type="button" class="btn-orange" id="subscribe-monthly-btn">
+          Activate ${state.proteinTarget}g Monthly Plan
+        </button>
+      </div>
+    `;
+
+    document.getElementById('toggle-sub-card').onclick = () => {
+      state.useMonthlySub = !state.useMonthlySub;
+      renderPlanView();
+      syncTopKPIs();
+    };
+    document.getElementById('toggle-bulk-card').onclick = () => {
+      state.useBulkOrder = !state.useBulkOrder;
+      renderPlanView();
+      syncTopKPIs();
+    };
+    document.getElementById('subscribe-monthly-btn').onclick = () => {
+      addToBag({
+        id: `sub-${state.proteinTarget}-${state.useMonthlySub}-${state.useBulkOrder}`,
+        name: `30-Day ${state.proteinTarget}g/day AI Monthly Plan ${state.useBulkOrder ? '(Sub + Bulk Crates)' : ''}`,
+        price: netMonthly,
+        tag: `Saves ₹${totalSaved}`
+      });
+    };
+
+    syncTopKPIs();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. VIEW 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE
+  // ---------------------------------------------------------------------------
+  function renderShareView() {
+    const aaravMeal =
+      SHAREABLE_AARAV_MEALS.find((m) => m.id === state.selectedAaravShareMealId) ||
+      SHAREABLE_AARAV_MEALS[0];
+
+    document.getElementById('share-meal-selector').innerHTML = SHAREABLE_AARAV_MEALS.map(
+      (m) => `
+        <div
+          class="toggle-option-card ${m.id === aaravMeal.id ? 'selected' : ''}"
+          data-share-meal="${m.id}"
+          style="margin-bottom: 0; padding: 11px 14px;"
+        >
+          <span style="font-size: 13px; font-weight: 700;">${m.name}</span>
+          <strong style="font-size: 13.5px;">₹${m.price}</strong>
+        </div>
+      `
+    ).join('');
+
+    document.getElementById('friends-selector-bar').innerHTML = HOSTEL_FRIENDS.map((f) => {
+      const invited = state.invitedFriendIds.includes(f.id);
+      return `
+        <button
+          type="button"
+          class="friend-chip ${invited ? 'invited' : ''}"
+          data-friend-toggle="${f.id}"
+        >
+          <span>${invited ? '✓' : '+'} ${f.name}</span>
+        </button>
       `;
     }).join('');
 
-    renderDishInspector();
-  }
+    const activeFriends = HOSTEL_FRIENDS.filter((f) => state.invitedFriendIds.includes(f.id));
+    const peopleCount = 1 + activeFriends.length;
+    const isShared = peopleCount >= 2;
 
-  function renderDishInspector() {
-    const dish =
-      MENU_ITEMS.find((d) => d.id === state.inspectedDishId) || MENU_ITEMS[0];
-
-    document.getElementById('inspector-confidence-tag').textContent = dish.confidence;
-    document.getElementById('inspector-dish-title').textContent = `Inspecting: ${dish.name} (₹${dish.price})`;
-
-    const rowsHtml = dish.breakdown
-      .map(
-        (b) => `
-        <tr>
-          <td>
-            <strong style="display: block; color: var(--text-primary);">${b.item}</strong>
-            <span style="color: var(--text-muted); font-size: 11px;">${b.note}</span>
-          </td>
-          <td style="font-weight: 700; color: var(--instamart-teal-dark);">${b.protein}</td>
-          <td style="font-weight: 600;">${b.kcal}</td>
-        </tr>
+    // Build participant cards
+    const participantsHtml = [
       `
-      )
-      .join('');
-
-    document.getElementById('inspector-breakdown-body').innerHTML = `
-      <div class="inference-box">
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-          <span class="macro-pill protein-strong">Est. ${dish.protein} g Protein</span>
-          <span class="macro-pill">Est. ${dish.kcal} kcal</span>
-          <span class="macro-pill">Health Score: ${dish.score}/10</span>
+      <div class="restaurant-partner-row" style="margin-bottom: 0; background: var(--bg-subtle);">
+        <div>
+          <strong style="font-size: 13px;">Aarav Sharma (You)</strong>
+          <div style="font-size: 12px; color: var(--text-secondary);">${aaravMeal.name}</div>
         </div>
-        <table class="inference-table">
-          <thead>
-            <tr>
-              <th>Inferred Component &amp; Portion</th>
-              <th>Protein</th>
-              <th>Energy</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
+        <strong style="font-size: 13.5px;">₹${aaravMeal.price}</strong>
       </div>
-      <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
-        <strong>AI Reasoning:</strong> ${dish.aiVerdict}
-      </p>
-    `;
-  }
-
-  // Natural-language Dish Macro Inference Engine for ANY user-entered dish
-  function estimateCustomDish(name, desc) {
-    const text = `${name} ${desc}`.toLowerCase();
-
-    // Parse explicit gram weight if mentioned, else default 420g bowl/plate
-    const gramMatch = text.match(/(\d{3,4})\s*g/);
-    const portionGrams = gramMatch ? Math.min(850, Math.max(200, Number(gramMatch[1]))) : 420;
-    const scale = portionGrams / 420;
-
-    let protein = 11;
-    let kcal = 360;
-    let fiber = 4;
-    const factors = [];
-
-    if (/chicken|shawarma|murgh|tikka/.test(text) && !/paneer/.test(text)) {
-      protein += 26;
-      kcal += 150;
-      factors.push('Lean poultry protein base (+26g protein)');
-    }
-    if (/paneer|cottage cheese/.test(text)) {
-      protein += 21;
-      kcal += 220;
-      factors.push('Paneer cubes ~130g (+21g protein)');
-    }
-    if (/soya|chaap|tofu/.test(text)) {
-      protein += 24;
-      kcal += 165;
-      factors.push('Textured soya/tofu protein (+24g protein, +5g fiber)');
-      fiber += 5;
-    }
-    if (/egg|omelette|bhurji/.test(text)) {
-      protein += 16;
-      kcal += 155;
-      factors.push('Whole eggs detected (+16g complete protein)');
-    }
-    if (/chana|chickpea|rajma|dal|sprouts|lentil|moong/.test(text)) {
-      protein += 11;
-      kcal += 125;
-      fiber += 6;
-      factors.push('Legumes / sprouts boost (+11g protein, +6g fiber)');
-    }
-    if (/peanut|almond|cashew/.test(text)) {
-      protein += 4;
-      kcal += 95;
-      fiber += 1;
-    }
-
-    let score = 7.6;
-    if (/butter|makhani|malai|creamy|cheese|mayo|fried|crispy|kulcha|bhature|maggi/.test(text)) {
-      kcal += 250;
-      score -= 2.8;
-      factors.push('Rich butter/cream/refined-flour cooking fat penalty (+250 kcal)');
-    }
-    if (/grilled|tandoori|steamed|roasted|brown rice|wheat|multigrain|salad/.test(text)) {
-      score += 1.4;
-      fiber += 2;
-      factors.push('Clean grill/whole-grain preparation bonus (+1.4 health score)');
-    }
-
-    protein = Math.round(protein * scale);
-    kcal = Math.round(kcal * scale);
-    fiber = Math.round(fiber * scale);
-    const proteinDensityBonus = protein / (kcal / 100) > 5.5 ? 0.6 : 0;
-    score = Math.min(9.7, Math.max(2.8, Number((score + proteinDensityBonus).toFixed(1))));
-
-    const tierClass = score >= 7.8 ? 'score-high' : score >= 5.5 ? 'score-mid' : 'score-low';
-    const verdict =
-      score >= 7.8
-        ? 'High-Protein Clean Pick'
-        : score >= 5.5
-        ? 'Balanced Everyday Meal'
-        : 'Indulgent / High Hidden Fats';
-
-    const outEl = document.getElementById('custom-dish-output');
-    outEl.innerHTML = `
-      <div class="inference-box" style="margin-bottom: 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-          <strong style="font-size: 13.5px;">${name} (~${portionGrams}g est.)</strong>
-          <span class="health-score-badge ${tierClass}">${score}/10 • ${verdict}</span>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-          <span class="macro-pill protein-strong">${protein} g protein</span>
-          <span class="macro-pill">${kcal} kcal</span>
-          <span class="macro-pill">${fiber} g fiber</span>
-        </div>
-        <div style="font-size: 12px; color: var(--text-secondary);">
-          <strong>Inferred Signals:</strong> ${
-            factors.length ? factors.join(' • ') : 'Standard homestyle grain + vegetable portion priors applied.'
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  // ---------------------------------------------------------------------------
-  // 6. PILLAR 2: MESSY PROMPT NLP PARSER & FULL-DAY PLANNER
-  // ---------------------------------------------------------------------------
-  function parseAndBuildDayPlan() {
-    const rawPrompt = document.getElementById('messy-prompt-input').value.trim();
-    const lower = rawPrompt.toLowerCase();
-
-    // Extract Rupee budget
-    const rupeeMatch = rawPrompt.match(/(?:₹|rs\.?|inr)\s*(\d{2,4})/i) || rawPrompt.match(/\b(\d{3})\b/);
-    const budgetCap = rupeeMatch ? Math.max(160, Number(rupeeMatch[1])) : 300;
-
-    const isLegOrHeavy = /leg day|pull day|hypertrophy|heavy|gym|workout/.test(lower);
-    const isExamOrNight = /exam|all-nighter|study|3am|focus|classes/.test(lower);
-    const isNoOnionGarlic = /no onion|garlic|jain/.test(lower);
-    const isPureVeg =
-      /pure veg|vegetarian|\bveg\b/.test(lower) ||
-      PERSONAS[state.activePersona].diet.startsWith('veg');
-    const isLactoseFree = /lactose/.test(lower);
-    const hasMiniFridge = /fridge/.test(lower);
-    const kettleOnly = /kettle/.test(lower) && !hasMiniFridge;
-
-    // Render extracted NLP constraint chips
-    const signals = [];
-    signals.push(
-      isLegOrHeavy
-        ? '🏋️ Workout Split: High-Recovery Target (90g Protein)'
-        : '🎯 Balanced Daily Maintenance (75g Protein)'
-    );
-    if (isExamOrNight) {
-      signals.push('📚 Exam / Study Mode: Low-Glycemic (Zero Post-Lunch Drowsiness)');
-    }
-    signals.push(`💰 Daily Wallet Cap: ₹${budgetCap}`);
-    if (isNoOnionGarlic) {
-      signals.push('🚫🧅 Jain / No Onion-Garlic Kitchen Prep');
-    }
-    if (isLactoseFree) {
-      signals.push('🥛 Lactose-Free Dairy Alternatives');
-    } else if (isPureVeg && !/egg/.test(lower)) {
-      signals.push('🌿 Vegetarian Macro Sources');
-    }
-    if (hasMiniFridge) {
-      signals.push('🧊 Hostel Mini-Fridge: Chilled Instamart Dairy & Eggs Unlocked');
-    } else if (kettleOnly) {
-      signals.push('⚡ Electric Kettle Only: Shelf-Stable & Boil-Friendly Picks');
-    }
-
-    document.getElementById('parsed-constraints-bar').innerHTML = signals
-      .map((s) => `<span class="signal-tag">${s}</span>`)
-      .join('');
-
-    // Assemble dynamic 3-slot plan across Swiggy Instamart + Swiggy Food
-    let morning, lunch, evening;
-
-    if (budgetCap <= 250 || kettleOnly) {
-      morning = {
-        id: 'plan-kettle-morn',
-        slot: 'Morning • 8:15 AM (Hostel Room)',
-        channel: 'Swiggy Instamart (9 mins)',
-        name: isPureVeg
-          ? 'Roasted Sattu Drink Pack + Peanut Butter Oats Cup'
-          : '4 Kettle-Boiled Farm Eggs + Banana Pack',
-        price: 68,
-        protein: 26,
-        kcal: 410,
-        image: './assets/egg-milk-breakfast.jpg',
-        reason: kettleOnly
-          ? 'Works with your hostel electric kettle (zero fridge needed) and sustains focus through morning study.'
-          : 'Ultra-high protein-per-rupee morning anchor keeping 72% of your tight budget free for meals.'
-      };
-      lunch = {
-        id: 'plan-kettle-lunch',
-        slot: 'Lunch • 1:15 PM (Warm Delivery)',
-        channel: 'Swiggy Food (22 mins)',
-        name: isNoOnionGarlic
-          ? 'Jain Homestyle Rajma & Grilled Paneer Millet Box'
-          : 'High-Protein Soya Chaap & Chickpea Wheat Roll',
-        price: 109,
-        protein: 31,
-        kcal: 520,
-        image: './assets/paneer-power-bowl.jpg',
-        reason:
-          'Slow-digesting complex carbs avoid afternoon sleepiness while hitting 31g protein under ₹110.'
-      };
-      evening = {
-        id: 'plan-kettle-eve',
-        slot: isExamOrNight ? 'Late Study • 11:30 PM' : 'Evening • 6:30 PM',
-        channel: 'Swiggy Instamart (9 mins)',
-        name: 'Steamed Moong Sprouts Cup + Roasted Masala Chana',
-        price: 55,
-        protein: 23,
-        kcal: 330,
-        image: './assets/sprouts-chaat-bowl.jpg',
-        reason: isExamOrNight
-          ? 'Crunchy 3 AM all-nighter brain fuel — zero sugar crash, shelf-stable on your study desk.'
-          : 'Closes daily fiber and protein gap for just ₹55.'
-      };
-    } else if (isLactoseFree || budgetCap >= 360) {
-      morning = {
-        id: 'plan-rec-morn',
-        slot: 'Morning • 8:30 AM (Before 9 AM Class)',
-        channel: 'Swiggy Instamart (9 mins)',
-        name: '6 Boiled Eggs + Almond Milk Protein Shake (Lactose-Free)',
-        price: 115,
-        protein: 35,
-        kcal: 460,
-        image: './assets/egg-milk-breakfast.jpg',
-        reason:
-          'Zero lactose gut discomfort during 9am–5pm lectures; pre-chilled in hostel fridge.'
-      };
-      lunch = {
-        id: 'plan-rec-lunch',
-        slot: 'Campus Break • 1:00 PM',
-        channel: 'Swiggy Food (24 mins)',
-        name: isNoOnionGarlic
-          ? 'No-Onion-Garlic Grilled Tofu & Kala Chana Power Bowl'
-          : 'Char-Grilled Peri-Peri Tofu & Quinoa Chickpea Bowl',
-        price: 169,
-        protein: 34,
-        kcal: 530,
-        image: './assets/paneer-power-bowl.jpg',
-        reason:
-          'Dairy-free complete plant amino profile engineered for pull-day muscle repair without food coma.'
-      };
-      evening = {
-        id: 'plan-rec-eve',
-        slot: 'Post-Workout • 7:15 PM',
-        channel: 'Swiggy Instamart (9 mins)',
-        name: 'Fresh Sprouts Chaat Box + Dark Cocoa Plant Protein Bar',
-        price: 92,
-        protein: 26,
-        kcal: 370,
-        image: './assets/sprouts-chaat-bowl.jpg',
-        reason:
-          'Instant post-gym leucine & glycogen replenishment within your ₹390 ceiling.'
-      };
-    } else {
-      // Exact flagship ₹300 Leg Day + Exam Week + No Onion-Garlic + Mini Fridge scenario -> ₹290 & 90g protein!
-      const usePureVegMorning =
-        /pure veg/.test(lower) ||
-        (PERSONAS[state.activePersona].diet.startsWith('veg') && !/egg/.test(lower) && rawPrompt !== MESSY_PROMPT_PRESETS.legday);
-
-      morning = usePureVegMorning
-        ? {
-            id: 'plan-std-morn-veg',
-            slot: 'Morning • 8:00 AM (Mini-Fridge Stock)',
-            channel: 'Swiggy Instamart (9 mins)',
-            name: 'Epigamia High-Protein Milk + Roasted Peanuts & Tone Milk 500ml',
-            price: 78,
-            protein: 28,
-            kcal: 430,
-            image: './assets/egg-milk-breakfast.jpg',
-            reason:
-              'Stored cold in your hostel mini-fridge overnight so you fuel leg-day recovery before morning revision.'
-          }
-        : {
-            id: 'plan-std-morn',
-            slot: 'Morning • 8:00 AM (Mini-Fridge Stock)',
-            channel: 'Swiggy Instamart (9 mins)',
-            name: '4 Boiled Farm Eggs + Chilled Toned Milk (500ml)',
-            price: 68,
-            protein: 29,
-            kcal: 420,
-            image: './assets/egg-milk-breakfast.jpg',
-            reason:
-              'Mini-fridge keeps milk chilled overnight; 29g complete protein + choline for exam-week memory at ₹2.3/g protein.'
-          };
-
-      lunch = {
-        id: 'plan-std-lunch',
-        slot: 'Lunch • 1:15 PM (Fresh Kitchen Prep)',
-        channel: 'Swiggy Food (24 mins)',
-        name: isNoOnionGarlic
-          ? 'No-Onion-Garlic Tandoori Paneer & Kala Chana Power Bowl'
-          : 'Tandoori Paneer & Kala Chana Brown Rice Power Bowl',
-        price: 142,
-        protein: 37,
-        kcal: 535,
-        image: './assets/paneer-power-bowl.jpg',
-        reason: isNoOnionGarlic
-          ? 'Verified Jain-safe ginger-cumin marinade (zero onion/garlic) over low-GI brown rice so you don’t feel sleepy studying.'
-          : 'High-protein char-grilled paneer + slow-release brown rice prevents afternoon exam fatigue.'
-      };
-
-      evening = {
-        id: 'plan-std-eve',
-        slot: 'Evening Study • 6:30 PM',
-        channel: 'Swiggy Instamart (9 mins)',
-        name: 'Fresh Moong Sprouts Cup + 15g Cocoa Protein Bar',
-        price: 80,
-        protein: 24,
-        kcal: 345,
-        image: './assets/sprouts-chaat-bowl.jpg',
-        reason:
-          'Zero-prep brain & leg-recovery snack delivered in 9 mins; naturally onion-garlic free and rich in fiber.'
-      };
-    }
-
-    const slots = [morning, lunch, evening];
-    const totalCost = slots.reduce((s, x) => s + x.price, 0);
-    const totalProtein = slots.reduce((s, x) => s + x.protein, 0);
-    const totalKcal = slots.reduce((s, x) => s + x.kcal, 0);
-    const savings = Math.max(0, budgetCap - totalCost);
-
-    document.getElementById('day-plan-summary-banner').innerHTML = `
-      <div>
-        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255,255,255,0.7); font-weight: 700;">
-          Coordinated Swiggy Food + Instamart Full-Day Plan
-        </div>
-        <div style="font-size: 20px; font-weight: 800; margin-top: 2px;">
-          ${totalProtein} g Total Protein • ₹${totalCost} Total (${
-      savings > 0 ? `₹${savings} under your ₹${budgetCap} cap` : `Within ₹${budgetCap} target`
-    }) • ${totalKcal} kcal
-        </div>
-      </div>
-      <button type="button" class="primary-orange-btn" id="add-full-day-plan-btn">
-        Add All 3 Meals to Tray (₹${totalCost})
-      </button>
-    `;
-
-    document.getElementById('day-plan-cards-container').innerHTML = slots
-      .map(
-        (item) => `
-        <article class="slot-card">
+      `,
+      ...activeFriends.map(
+        (f) => `
+        <div class="restaurant-partner-row" style="margin-bottom: 0;">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
-              <span class="slot-time">${item.slot}</span>
-              <span class="channel-badge ${
-                item.channel.includes('Instamart') ? 'channel-instamart' : 'channel-food'
-              }">${item.channel}</span>
-            </div>
-            <h3 style="font-size: 15.5px; font-weight: 800; line-height: 1.3;">${item.name}</h3>
-            <img src="${item.image}" alt="${item.name}" class="slot-dish-img" />
-            <div style="display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px;">
-              <span class="macro-pill protein-strong">${item.protein} g protein</span>
-              <span class="macro-pill">${item.kcal} kcal</span>
-              <span class="macro-pill" style="font-weight: 800;">₹${item.price}</span>
-            </div>
-            <div class="slot-reason">
-              <strong>Why AI picked this:</strong> ${item.reason}
-            </div>
+            <strong style="font-size: 13px;">${f.name}</strong>
+            <div style="font-size: 12px; color: var(--text-secondary);">${f.dish}</div>
           </div>
-          <button
-            type="button"
-            class="add-btn day-slot-add-btn"
-            data-slot-id="${item.id}"
-            data-slot-name="${item.name}"
-            data-slot-price="${item.price}"
-            data-slot-protein="${item.protein}"
-            data-slot-channel="${item.channel}"
-          >
-            + Add Item (₹${item.price})
-          </button>
-        </article>
+          <strong style="font-size: 13.5px;">₹${f.price}</strong>
+        </div>
       `
       )
-      .join('');
+    ].join('');
 
-    document.getElementById('add-full-day-plan-btn').onclick = () => {
-      slots.forEach((s) =>
-        addToCart({
-          id: s.id,
-          name: s.name,
-          price: s.price,
-          protein: s.protein,
-          channel: s.channel.includes('Instamart') ? 'Instamart' : 'Swiggy Food'
-        })
-      );
-      showToast(`Full Day Plan (${totalProtein}g protein • ₹${totalCost}) added to Unified Tray!`);
+    document.getElementById('shared-participants-list').innerHTML = participantsHtml;
+
+    // Customer-facing pricing UX:
+    // Shows Original Price + 60% OFF on Delivery Charge (never exposes internal fleet cost math!)
+    const mealsSubtotal =
+      aaravMeal.price + activeFriends.reduce((sum, f) => sum + f.price, 0);
+    const origDeliveryTotal = state.standardDeliveryPerOrder * peopleCount;
+    const deliveryDiscount60 = isShared ? Math.round(origDeliveryTotal * 0.60) : 0;
+    const netDeliveryTotal = origDeliveryTotal - deliveryDiscount60;
+    const grandTotal = mealsSubtotal + netDeliveryTotal;
+
+    const perPersonOrigDelivery = state.standardDeliveryPerOrder; // ₹40
+    const perPersonNetDelivery = isShared
+      ? Math.round(perPersonOrigDelivery * 0.40) // 60% OFF -> ₹16!
+      : perPersonOrigDelivery;
+    const aaravPayable = aaravMeal.price + perPersonNetDelivery;
+
+    const pillEl = document.getElementById('share-active-pill');
+    pillEl.textContent = isShared
+      ? `${peopleCount} People Sharing • 60% OFF Delivery`
+      : 'Solo Order (Invite 1+ Friend for 60% Off Delivery)';
+
+    document.getElementById('shared-bill-receipt-box').innerHTML = `
+      <div class="bill-receipt">
+        <div class="bill-line">
+          <span>Meals Subtotal (${peopleCount} ${peopleCount === 1 ? 'person' : 'people'})</span>
+          <strong>₹${mealsSubtotal}</strong>
+        </div>
+
+        <div class="bill-line">
+          <span>
+            Delivery Charge
+            ${
+              isShared
+                ? `<span class="pill-green" style="margin-left: 6px;">60% OFF on Delivery Charge</span>`
+                : ''
+            }
+          </span>
+          <span>
+            ${
+              isShared
+                ? `<span style="text-decoration: line-through; color: var(--text-muted); margin-right: 6px;">₹${origDeliveryTotal}</span><strong>₹${netDeliveryTotal}</strong>`
+                : `<strong>₹${origDeliveryTotal}</strong>`
+            }
+          </span>
+        </div>
+
+        ${
+          isShared
+            ? `
+            <div class="bill-line" style="color: var(--swiggy-green-dark); font-weight: 700;">
+              <span>Friend-Share Delivery Discount (60% OFF)</span>
+              <span>− ₹${deliveryDiscount60}</span>
+            </div>
+          `
+            : `
+            <div style="margin: 8px 0; padding: 9px 12px; border-radius: 9px; background: var(--amber-soft); color: var(--amber-warn); font-size: 12px; font-weight: 700;">
+              Tap at least 1 friend on the left to unlock 60% OFF on Delivery Charge!
+            </div>
+          `
+        }
+
+        <div class="bill-line total">
+          <span>Total Combined Order (${peopleCount} ${peopleCount === 1 ? 'person' : 'people'})</span>
+          <span>₹${grandTotal}</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--swiggy-orange-soft); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <span style="font-size: 11.5px; font-weight: 800; color: var(--swiggy-orange-hover); text-transform: uppercase;">
+            Aarav’s Personal Share
+          </span>
+          <div style="font-size: 17px; font-weight: 800;">
+            ₹${aaravPayable}
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+              (₹${aaravMeal.price} meal + ${
+      isShared
+        ? `<span style="text-decoration: line-through;">₹${perPersonOrigDelivery}</span> ₹${perPersonNetDelivery} delivery`
+        : `₹${perPersonOrigDelivery} delivery`
+    })
+            </span>
+          </div>
+        </div>
+        <button type="button" class="btn-orange" id="place-shared-order-btn">
+          ${isShared ? 'Add Shared Order (60% Off Delivery)' : 'Add Solo Order'}
+        </button>
+      </div>
+    `;
+
+    document.getElementById('place-shared-order-btn').onclick = () => {
+      addToBag({
+        id: `shared-${aaravMeal.id}-${peopleCount}`,
+        name: isShared
+          ? `${aaravMeal.name} (Shared w/ ${activeFriends.length} friend${activeFriends.length > 1 ? 's' : ''} • 60% Off Delivery)`
+          : `${aaravMeal.name} (Solo Delivery)`,
+        price: aaravPayable,
+        tag: isShared ? '60% OFF Delivery Charge Applied' : 'Standard Delivery'
+      });
     };
   }
 
   // ---------------------------------------------------------------------------
-  // 7. PILLAR 3: AI LEARNS & PREDICTS (ROHAN VS AMAN, GROUP OF 3, WEEKLY NOTE)
+  // 6. VIEW 3: FOODAI DAILY MEAL PHOTO MACRO LOGGER & 30-DAY STREAK OFFERS
   // ---------------------------------------------------------------------------
-  function renderPredictPanel() {
-    const compareEl = document.getElementById('rohan-aman-comparison');
-    compareEl.innerHTML = `
-      <div class="student-card ${state.activePersona === 'rohan' ? 'highlighted' : ''}">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <div>
-            <span class="veg-dot" style="vertical-align: middle; margin-right: 5px;"></span>
-            <strong style="font-size: 16px;">Rohan • Vegetarian Gym-Goer</strong>
-          </div>
-          <button type="button" class="preset-chip" data-switch-persona="rohan">
-            ${state.activePersona === 'rohan' ? 'Active Profile ✓' : 'Preview Rohan'}
-          </button>
-        </div>
-        <p style="font-size: 12.5px; color: var(--text-secondary);">
-          Mid-month ₹360/day budget • Heavy evening lifts • <strong>Skips curd</strong> • Orders post-9:30 PM
-        </p>
-        <ul class="habit-list">
-          <li><span>9:35 PM Tonight’s AI Pick</span><strong>Smoky Tandoori Soya &amp; Paneer Wrap (41g P • ₹189)</strong></li>
-          <li><span>Curd / Raita Rule</span><strong style="color: var(--swiggy-orange-hover);">Suppressed → Swapped to Mint Hummus</strong></li>
-          <li><span>Instamart Backup</span><strong>Whey Drink + Peri-Peri Makhana (₹135)</strong></li>
-        </ul>
-      </div>
+  function analyzeUploadedImageWithCanvas(dataUrl, fileName) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 48;
+        canvas.height = 48;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const pixels = ctx.getImageData(0, 0, 48, 48).data;
 
-      <div class="student-card ${state.activePersona === 'aman' ? 'highlighted' : ''}">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <div>
-            <span class="veg-dot" style="vertical-align: middle; margin-right: 5px;"></span>
-            <strong style="font-size: 16px;">Aman • Vegetarian Gym-Goer</strong>
-          </div>
-          <button type="button" class="preset-chip" data-switch-persona="aman">
-            ${state.activePersona === 'aman' ? 'Active Profile ✓' : 'Preview Aman'}
-          </button>
-        </div>
-        <p style="font-size: 12.5px; color: var(--text-secondary);">
-          Month-end tight ₹220/day • <strong>Exam week</strong> (no onion-garlic) • Loves probiotic curd • Orders 7:50 PM
-        </p>
-        <ul class="habit-list">
-          <li><span>7:50 PM Tonight’s AI Pick</span><strong>Jain Moong Dal Khichdi + Paneer Bhurji (32g P • ₹139)</strong></li>
-          <li><span>Curd / Gut Rule</span><strong style="color: var(--instamart-teal-dark);">+200g Mother Dairy Curd Cup (₹25)</strong></li>
-          <li><span>Exam Focus Guard</span><strong>Low-oil, low-GI carbs (zero midnight drowsiness)</strong></li>
-        </ul>
-      </div>
-    `;
-
-    // Hostel Group-of-3 Prediction
-    const activeP = PERSONAS[state.activePersona];
-    const peers = [
-      {
-        name: `${activeP.name} (You • Room B-214)`,
-        habit: 'Usual window: 9:12 PM – 9:30 PM • High-Protein Bowl',
-        match: state.groupLocked ? 'Locked In ✓' : 'Ready to join'
-      },
-      {
-        name: 'Siddharth M. (Room B-208 • 40m away)',
-        habit: 'Ordered BowlCo 4 of last 5 Thursdays at 9:18 PM',
-        match: '93% time match'
-      },
-      {
-        name: 'Kabir S. (Room B-119 • 120m away)',
-        habit: 'Post-gym dinner pattern detected (9:10 PM avg)',
-        match: '89% time match'
-      }
-    ];
-
-    document.getElementById('group-peers-container').innerHTML = peers
-      .map(
-        (peer) => `
-        <div class="peer-row">
-          <div>
-            <strong style="display: block; color: var(--text-primary);">${peer.name}</strong>
-            <span style="font-size: 12px; color: var(--text-secondary);">${peer.habit}</span>
-          </div>
-          <span class="channel-badge ${
-            state.groupLocked ? 'channel-instamart' : 'channel-food'
-          }">${peer.match}</span>
-        </div>
-      `
-      )
-      .join('');
-
-    const joinBtn = document.getElementById('join-group-order-btn');
-    const statusText = document.getElementById('group-status-text');
-    if (state.groupLocked) {
-      joinBtn.textContent = '9:15 PM Group Locked ✓';
-      statusText.textContent =
-        'Group of 3 formed! ₹38 delivery waived + ₹45 Trio Protein discount applied automatically.';
-    } else {
-      joinBtn.textContent = 'Lock My 9:15 PM Slot';
-      statusText.textContent = '2 nearby hostelmates predicted active • Auto-dispatches at 9:15 PM';
-    }
-
-    // Weekly Note & Learned Signals
-    document.getElementById('weekly-ai-note-copy').textContent = activeP.weeklyNote;
-    document.getElementById('weekly-ai-note-sub').textContent = activeP.weeklySub;
-
-    const weeklyBtn = document.getElementById('accept-weekly-fix-btn');
-    weeklyBtn.textContent = state.weeklyAutoAdded
-      ? 'Thursday Auto-Add Scheduled ✓'
-      : `Yes, Auto-Add Thursdays (₹${activeP.weeklyFixItem.price})`;
-
-    const signals = [...activeP.learnedSignals];
-    if (state.simulatedLateOrderAdded) {
-      signals.unshift({
-        signal: 'New Signal Learned Just Now: 10:10 PM study snack → Pre-warming low-carb Instamart tray at 9:55 PM',
-        confidence: 'Live update'
-      });
-    }
-
-    document.getElementById('active-learned-signals-list').innerHTML = signals
-      .map(
-        (s) => `
-        <li>
-          <span>${s.signal}</span>
-          <span class="feature-tag">${s.confidence}</span>
-        </li>
-      `
-      )
-      .join('');
-  }
-
-  // ---------------------------------------------------------------------------
-  // 8. PILLAR 4: PHOTO-TO-PLAN (HOSTEL MESS THALI, MENU, OR UPLOADED IMAGE)
-  // ---------------------------------------------------------------------------
-  function renderPhotoPanel() {
-    const activeP = PERSONAS[state.activePersona];
-    const thaliImg = document.getElementById('scanner-thali-img');
-    const menuImg = document.getElementById('scanner-menu-img');
-    const customImg = document.getElementById('scanner-custom-img');
-    const hotspotsEl = document.getElementById('scanner-hotspots-layer');
-    const stageTitle = document.getElementById('scanner-stage-title');
-    const scorePill = document.getElementById('scanner-score-pill');
-    const analysisEl = document.getElementById('photo-analysis-panel');
-
-    document
-      .getElementById('scan-sample-thali-btn')
-      .classList.toggle('active', state.photoMode === 'thali');
-    document
-      .getElementById('scan-sample-menu-btn')
-      .classList.toggle('active', state.photoMode === 'menu');
-
-    thaliImg.style.display = state.photoMode === 'thali' ? 'block' : 'none';
-    menuImg.style.display = state.photoMode === 'menu' ? 'block' : 'none';
-    customImg.style.display = state.photoMode === 'custom' ? 'block' : 'none';
-
-    if (state.photoMode === 'thali') {
-      stageTitle.textContent = 'Detected: Hostel Mess Lunch Thali (5 Compartments)';
-      scorePill.textContent = '22 g Protein • Low Fiber (4g)';
-
-      hotspotsEl.innerHTML = `
-        <span class="hotspot-pin" style="top: 38%; left: 72%;">Yellow Toor Dal • 7g P</span>
-        <span class="hotspot-pin" style="top: 23%; left: 50%;">Aloo Gobhi • 3g P (Low fiber)</span>
-        <span class="hotspot-pin" style="top: 66%; left: 30%;">2 Wheat Rotis • 6g P</span>
-        <span class="hotspot-pin" style="top: 72%; left: 61%;">White Rice • 4g P (Carb spike)</span>
-        <span class="hotspot-pin" style="top: 38%; left: 26%;">Pickle • High sodium</span>
-      `;
-
-      const primaryAddon = activeP.skipsCurd
-        ? {
-            id: 'addon-rohan-chana',
-            name: 'Roasted Masala Chana (100g) + Spiced Chaas',
-            price: 28,
-            protein: 14,
-            fiber: 7,
-            note: `Personalised for Rohan: Since you skip curd, NutriAI swapped the standard ₹25 curd cup to crunchy roasted chana + chaas.`
-          }
-        : {
-            id: 'addon-curd-cup',
-            name: 'Mother Dairy Classic Curd Cup (200g)',
-            price: 25,
-            protein: 8,
-            fiber: 0,
-            note: 'Fixes the dry carb-heavy mess thali with +8g complete dairy protein, gut probiotics, and slower glycemic absorption for ₹25.'
-          };
-
-      analysisEl.innerHTML = `
-        <div class="card-section-title">
-          <span>AI Plate Score: 5.4 / 10 (Carb-Heavy Mess Plate)</span>
-          <span class="channel-badge channel-instamart">Instamart 9-Min Fix</span>
-        </div>
-        <p class="card-section-sub">
-          Your hostel thali gives <strong>690 kcal</strong> and <strong>112g carbs</strong>, but only <strong>22 g protein</strong> and <strong>4 g fiber</strong> — leaving a 12–15g lunch protein gap.
-        </p>
-
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-          <span class="macro-pill">Plate Protein: 22 g</span>
-          <span class="macro-pill">Fiber: 4 g (Low)</span>
-          <span class="macro-pill">Carbs: 112 g (High)</span>
-        </div>
-
-        <div class="gap-fix-card">
-          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--instamart-teal-dark); letter-spacing: 0.04em;">
-            Recommended 1-Item Instamart Gap Fixer
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0;">
-            <strong style="font-size: 16px;">Add ${primaryAddon.name} — ₹${primaryAddon.price}</strong>
-            <span class="macro-pill protein-strong">+${primaryAddon.protein} g protein</span>
-          </div>
-          <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px;">
-            ${primaryAddon.note}
-          </p>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="secondary-teal-btn" id="add-primary-gapfix-btn">
-              + Add to Instamart Tray (₹${primaryAddon.price})
-            </button>
-            <button type="button" class="preset-chip" id="add-alt-fiber-fix-btn" style="background: #fff;">
-              Or add Sprouted Moong Cup • ₹35 (+11g P, +6g Fiber)
-            </button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('add-primary-gapfix-btn').onclick = () =>
-        addToCart({
-          id: primaryAddon.id,
-          name: primaryAddon.name,
-          price: primaryAddon.price,
-          protein: primaryAddon.protein,
-          channel: 'Instamart'
-        });
-
-      document.getElementById('add-alt-fiber-fix-btn').onclick = () =>
-        addToCart({
-          id: 'addon-moong-cup',
-          name: 'Fresh Sprouted Moong & Cucumber Cup (150g)',
-          price: 35,
-          protein: 11,
-          channel: 'Instamart'
-        });
-    } else if (state.photoMode === 'menu') {
-      stageTitle.textContent = 'Detected: Hostel Night Canteen Printed Menu (6 Items)';
-      scorePill.textContent = 'OCR + Macro Overlay Ready';
-
-      hotspotsEl.innerHTML = `
-        <span class="hotspot-pin" style="top: 39%; left: 32%;">Masala Maggi ₹40 • 6g P (Carb Trap)</span>
-        <span class="hotspot-pin" style="top: 51%; left: 71%;">Double Egg Roll ₹75 • 17g P</span>
-        <span class="hotspot-pin" style="top: 59%; left: 34%;">Paneer Bhurji Roll ₹95 • 21g P ★ Best</span>
-        <span class="hotspot-pin" style="top: 73%; left: 68%;">Veg Fried Rice ₹80 • 7g P</span>
-      `;
-
-      analysisEl.innerHTML = `
-        <div class="card-section-title">
-          <span>Night Canteen Menu OCR Ranking</span>
-          <span class="channel-badge channel-instamart">Smart Pairing</span>
-        </div>
-        <p class="card-section-sub">
-          Printed canteen menus only show ₹40–₹95 prices. NutriAI scored all 6 dishes for your ${activeP.name} profile:
-        </p>
-
-        <ul class="habit-list" style="margin-top: 0;">
-          <li>
-            <span><strong>1. Paneer Bhurji Roll (₹95)</strong> • Best Veg Protein</span>
-            <span class="health-score-badge score-high">21g P • 7.9/10</span>
-          </li>
-          <li>
-            <span><strong>2. Double Egg Roll (₹75)</strong> • Best Value/g</span>
-            <span class="health-score-badge score-high">17g P • 7.6/10</span>
-          </li>
-          <li>
-            <span><strong>3. Dal Tadka + 3 Roti (₹85)</strong> • Low Protein Density</span>
-            <span class="health-score-badge score-mid">13g P • 6.8/10</span>
-          </li>
-          <li>
-            <span><strong>Avoid: Masala Maggi (₹40)</strong> • Refined Maida + Sodium</span>
-            <span class="health-score-badge score-low">6g P • 3.2/10</span>
-          </li>
-        </ul>
-
-        <div class="gap-fix-card">
-          <strong style="font-size: 14.5px; display: block; margin-bottom: 4px;">
-            Order Paneer Bhurji Roll at Canteen + Add ₹25 Instamart Amul Pro Buttermilk
-          </strong>
-          <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px;">
-            Turns a ₹95 night-canteen roll into a balanced <strong>30 g protein</strong> recovery meal for ₹120 total.
-          </p>
-          <button type="button" class="secondary-teal-btn" id="add-menu-buttermilk-btn">
-            + Add Amul Protein Buttermilk (₹25)
-          </button>
-        </div>
-      `;
-
-      document.getElementById('add-menu-buttermilk-btn').onclick = () =>
-        addToCart({
-          id: 'addon-amul-buttermilk',
-          name: 'Amul High-Protein Spiced Buttermilk (200ml)',
-          price: 25,
-          protein: 9,
-          channel: 'Instamart'
-        });
-    } else if (state.photoMode === 'custom' && state.customPhotoDataUrl) {
-      customImg.src = state.customPhotoDataUrl;
-      const stats = state.customPhotoStats || { protein: 20, fiber: 4, kcal: 610 };
-      stageTitle.textContent = 'Analyzed Uploaded Meal / Menu Photo';
-      scorePill.textContent = `${stats.protein} g Protein • ${stats.fiber}g Fiber`;
-
-      hotspotsEl.innerHTML = `
-        <span class="hotspot-pin" style="top: 35%; left: 46%;">Main Portion • Est. ${stats.protein - 6}g P</span>
-        <span class="hotspot-pin" style="top: 68%; left: 58%;">Carb Base • Est. ${stats.kcal - 210} kcal</span>
-      `;
-
-      analysisEl.innerHTML = `
-        <div class="card-section-title">
-          <span>Custom Photo Nutrition Estimate</span>
-          <span class="channel-badge channel-instamart">Live Vision Scan</span>
-        </div>
-        <p class="card-section-sub">
-          Estimated <strong>${stats.protein} g protein</strong>, <strong>${stats.kcal} kcal</strong>, and <strong>${stats.fiber} g fiber</strong> from visual portion &amp; color distribution.
-        </p>
-        <div class="gap-fix-card">
-          <strong style="font-size: 15px; display: block; margin-bottom: 5px;">
-            Suggested Instamart Gap-Fixer: Add Curd Cup (₹25) + Roasted Peanuts (₹20)
-          </strong>
-          <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px;">
-            Boosts your meal from ${stats.protein}g to <strong>${stats.protein + 14}g protein</strong> in 9 minutes.
-          </p>
-          <button type="button" class="secondary-teal-btn" id="add-custom-photo-fix-btn">
-            + Add ₹25 Curd Cup via Instamart
-          </button>
-        </div>
-      `;
-
-      document.getElementById('add-custom-photo-fix-btn').onclick = () =>
-        addToCart({
-          id: 'addon-curd-cup',
-          name: 'Mother Dairy Classic Curd Cup (200g)',
-          price: 25,
-          protein: 8,
-          channel: 'Instamart'
-        });
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // 9. PILLAR 5: BUDGET-SAVER MODE (MONTHLY PACE GUARD, SVG CHART, SMART SWAPS)
-  // ---------------------------------------------------------------------------
-  function renderBudgetPanel() {
-    const budget = state.monthlyBudgetLeft;
-    const days = state.daysLeftInMonth;
-    const safeDailyPace = Math.round(budget / days);
-
-    document.getElementById('days-left-readout').textContent = `${days} days`;
-    document.getElementById('budget-daily-allowance-badge').textContent = `₹${safeDailyPace} / day safe pace`;
-
-    const totalSwapSavings = state.swaps
-      .filter((s) => s.applied)
-      .reduce((sum, s) => sum + (s.oldPrice - s.newPrice), 0);
-
-    // Baseline un-swapped trajectory is ₹200 over pace across the window
-    const baselineOverrun = 200;
-    const netOverPace = baselineOverrun - totalSwapSavings * 2; // recurring weekly effect across remaining days
-    const isOverPace = netOverPace > 0;
-
-    const alertContainer = document.getElementById('budget-pace-alert-container');
-    if (isOverPace) {
-      const projectedRunOutDaysEarly = Math.max(1, Math.min(days - 1, Math.ceil(netOverPace / Math.max(80, safeDailyPace)) + 1));
-      alertContainer.innerHTML = `
-        <div class="pace-alert-banner over-pace">
-          <div>
-            <strong style="font-size: 15px; display: block;">
-              Early Pace Warning: You’re ₹${netOverPace} over pace for your ₹${budget.toLocaleString('en-IN')} monthly balance
-            </strong>
-            <span style="font-size: 13px;">
-              At current ordering velocity, your food budget runs out <strong>${projectedRunOutDaysEarly} days before month-end</strong>. Apply 1–2 protein-preserving swaps on the right.
-            </span>
-          </div>
-          <span class="health-score-badge score-mid">₹${safeDailyPace}/day target</span>
-        </div>
-      `;
-    } else {
-      const buffer = Math.abs(netOverPace);
-      alertContainer.innerHTML = `
-        <div class="pace-alert-banner on-pace">
-          <div>
-            <strong style="font-size: 15px; display: block;">
-              Back on Track! Smart swaps recovered ₹${totalSwapSavings * 2} across remaining days (+₹${buffer} safety buffer)
-            </strong>
-            <span style="font-size: 13px;">
-              Your ₹${budget.toLocaleString('en-IN')} lasts all ${days} remaining days while actually increasing daily protein.
-            </span>
-          </div>
-          <span class="health-score-badge score-high">Protected till Month-End ✓</span>
-        </div>
-      `;
-    }
-
-    // Render SVG Burn-down Trajectory Chart
-    renderBudgetSvgChart(budget, days, isOverPace, netOverPace);
-
-    // Render Smart Swaps List
-    const swapsEl = document.getElementById('budget-swaps-list');
-    swapsEl.innerHTML = state.swaps
-      .map((s) => {
-        const saved = s.oldPrice - s.newPrice;
-        const extraProtein = s.newProtein - s.oldProtein;
-        return `
-          <div class="swap-row ${s.applied ? 'swapped' : ''}">
-            <div>
-              <span style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">
-                ${s.dayLabel} (Current)
-              </span>
-              <div style="font-size: 13px; font-weight: 700; ${
-                s.applied ? 'text-decoration: line-through; color: var(--text-muted);' : ''
-              }">${s.oldName}</div>
-              <div style="font-size: 12px; color: var(--text-secondary);">
-                ₹${s.oldPrice} • ${s.oldProtein}g protein
-              </div>
-            </div>
-
-            <div style="font-weight: 800; color: var(--instamart-teal-dark); font-size: 16px;">→</div>
-
-            <div>
-              <span class="channel-badge ${
-                s.newChannel === 'Instamart' ? 'channel-instamart' : 'channel-food'
-              }" style="margin-bottom: 3px;">
-                AI Swap • Save ₹${saved} (+${extraProtein}g P)
-              </span>
-              <div style="font-size: 13px; font-weight: 800; color: var(--text-primary);">
-                ${s.newName}
-              </div>
-              <div style="font-size: 12px; color: var(--instamart-teal-dark); font-weight: 700;">
-                ₹${s.newPrice} • ${s.newProtein}g protein
-              </div>
-            </div>
-
-            <div>
-              <button
-                type="button"
-                class="${s.applied ? 'preset-chip' : 'add-btn'} toggle-swap-btn"
-                data-swap-id="${s.id}"
-              >
-                ${s.applied ? 'Swapped ✓' : 'Swap'}
-              </button>
-            </div>
-          </div>
-        `;
-      })
-      .join('');
-  }
-
-  function renderBudgetSvgChart(budget, days, isOverPace, netOverPace) {
-    const w = 540;
-    const h = 210;
-    const padL = 52;
-    const padR = 20;
-    const padT = 18;
-    const padB = 34;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    // Safe linear burn-down from budget -> 0 at day `days`
-    const xAt = (d) => padL + (d / days) * plotW;
-    const yAt = (val) => padT + (1 - Math.max(0, val) / budget) * plotH;
-
-    // Unswapped path runs out early
-    const unswappedDaily = budget / days + (200 / Math.max(3, days / 2));
-    const currDaily = isOverPace
-      ? budget / days + netOverPace / Math.max(3, days / 2)
-      : (budget - Math.abs(netOverPace)) / days;
-
-    let currentPts = [];
-    for (let d = 0; d <= days; d++) {
-      const rem = Math.max(0, budget - currDaily * d);
-      currentPts.push(`${xAt(d).toFixed(1)},${yAt(rem).toFixed(1)}`);
-    }
-
-    let unswappedPts = [];
-    for (let d = 0; d <= days; d++) {
-      const rem = Math.max(0, budget - unswappedDaily * d);
-      unswappedPts.push(`${xAt(d).toFixed(1)},${yAt(rem).toFixed(1)}`);
-    }
-
-    const safeLine = `${xAt(0)},${yAt(budget)} ${xAt(days)},${yAt(0)}`;
-
-    document.getElementById('budget-svg-chart-container').innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: auto; display: block;" role="img" aria-label="Monthly budget burn-down chart">
-        <!-- Horizontal grid lines -->
-        <line x1="${padL}" y1="${yAt(budget)}" x2="${w - padR}" y2="${yAt(budget)}" stroke="#e9e9eb" stroke-width="1" />
-        <line x1="${padL}" y1="${yAt(budget * 0.5)}" x2="${w - padR}" y2="${yAt(budget * 0.5)}" stroke="#e9e9eb" stroke-width="1" stroke-dasharray="4 4" />
-        <line x1="${padL}" y1="${yAt(0)}" x2="${w - padR}" y2="${yAt(0)}" stroke="#d4d5d9" stroke-width="1.5" />
-
-        <!-- Y-axis labels -->
-        <text x="${padL - 8}" y="${yAt(budget) + 4}" text-anchor="end" font-size="11" fill="#7e808c" font-weight="600">₹${budget}</text>
-        <text x="${padL - 8}" y="${yAt(budget * 0.5) + 4}" text-anchor="end" font-size="11" fill="#7e808c" font-weight="600">₹${Math.round(budget / 2)}</text>
-        <text x="${padL - 8}" y="${yAt(0) + 4}" text-anchor="end" font-size="11" fill="#7e808c" font-weight="600">₹0</text>
-
-        <!-- Safe Linear Pace Reference -->
-        <polyline
-          fill="none"
-          stroke="#9ca3af"
-          stroke-width="2"
-          stroke-dasharray="5 5"
-          points="${safeLine}"
-        />
-
-        <!-- Original Over-Pace Baseline (faint red when swaps applied) -->
-        ${
-          !isOverPace
-            ? `<polyline fill="none" stroke="#fca5a5" stroke-width="2" points="${unswappedPts.join(' ')}" />`
-            : ''
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        const count = pixels.length / 4;
+        for (let i = 0; i < pixels.length; i += 4) {
+          rSum += pixels[i];
+          gSum += pixels[i + 1];
+          bSum += pixels[i + 2];
         }
+        const rAvg = rSum / count;
+        const gAvg = gSum / count;
+        const bAvg = bSum / count;
 
-        <!-- Active Projected Wallet Curve -->
-        <polyline
-          fill="none"
-          stroke="${isOverPace ? '#e23744' : '#1ba672'}"
-          stroke-width="3.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          points="${currentPts.join(' ')}"
-        />
+        // Open-source FoodAI-style heuristic from visual warmth/greens + filename hints
+        const warmRatio = rAvg / Math.max(1, bAvg);
+        const greenRatio = gAvg / Math.max(1, rAvg);
+        const protein = Math.round(24 + Math.min(20, warmRatio * 8));
+        const fats = Math.round(11 + Math.min(14, (rAvg % 11) + 3));
+        const carbs = Math.round(48 + (bAvg % 35));
+        const fiber = Math.round(5 + Math.min(8, greenRatio * 6));
+        const kcal = protein * 4 + carbs * 4 + fats * 9;
 
-        <!-- X-axis labels -->
-        <text x="${padL}" y="${h - 10}" font-size="11" fill="#535665" font-weight="700">Today</text>
-        <text x="${xAt(Math.round(days / 2))}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#7e808c">Day ${Math.round(days / 2)}</text>
-        <text x="${w - padR}" y="${h - 10}" text-anchor="end" font-size="11" fill="#535665" font-weight="700">Day ${days} (Month-End)</text>
-      </svg>
-      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
-        <span><strong style="color: ${isOverPace ? '#e23744' : '#1ba672'};">●</strong> Your Projected Wallet Curve</span>
-        <span><strong style="color: #9ca3af;">- -</strong> Ideal ₹${Math.round(budget / days)}/day Safe Pace</span>
+        resolve({
+          title: `Uploaded Daily Meal (${fileName || 'Camera Snap'})`,
+          detectedItems: [
+            'Primary Protein Portion (~145g)',
+            'Homestyle Lentil / Curry Side',
+            'Whole-Grain Carb Base (~160g)'
+          ],
+          protein,
+          kcal,
+          fats,
+          carbs,
+          fiber,
+          confidence: '91% • Open-Source FoodAI Vision (Canvas Histogram + Food-101)'
+        });
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function renderPhotoStreakView() {
+    // Toggle active sample/custom image without dynamic external fetches
+    const imgIds = ['foodai-Img-paneer', 'foodai-Img-thali', 'foodai-Img-egg', 'foodai-Img-custom'];
+    const activeData =
+      state.activePhotoKey === 'custom' && state.customPhotoMacros
+        ? { ...state.customPhotoMacros, imgId: 'foodai-Img-custom' }
+        : FOODAI_SAMPLES[state.activePhotoKey] || FOODAI_SAMPLES['paneer-thali'];
+
+    imgIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = id === activeData.imgId ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('[data-sample-photo]').forEach((btn) => {
+      btn.classList.toggle('invited', btn.dataset.samplePhoto === state.activePhotoKey);
+    });
+
+    document.getElementById('foodai-model-badge').textContent = activeData.confidence;
+
+    document.getElementById('foodai-macro-results').innerHTML = `
+      <div style="margin-top: 12px;">
+        <div style="font-size: 14px; font-weight: 800;">${activeData.title}</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+          ${activeData.detectedItems
+            .map((item) => `<span class="history-tag" style="font-size: 11px;">${item}</span>`)
+            .join('')}
+        </div>
       </div>
+
+      <div class="macro-meter-grid">
+        <div class="macro-meter-cell">
+          <span class="kpi-label">Protein</span>
+          <strong style="font-size: 18px; color: var(--swiggy-green-dark);">${activeData.protein} g</strong>
+        </div>
+        <div class="macro-meter-cell">
+          <span class="kpi-label">Calories</span>
+          <strong style="font-size: 18px;">${activeData.kcal}</strong>
+        </div>
+        <div class="macro-meter-cell">
+          <span class="kpi-label">Fats</span>
+          <strong style="font-size: 18px;">${activeData.fats} g</strong>
+        </div>
+        <div class="macro-meter-cell">
+          <span class="kpi-label">Carbs / Fiber</span>
+          <strong style="font-size: 16px;">${activeData.carbs}g / ${activeData.fiber}g</strong>
+        </div>
+      </div>
+    `;
+
+    const logBtn = document.getElementById('log-daily-photo-btn');
+    if (state.streakDays >= 30) {
+      logBtn.textContent = '✓ Today’s Meal Logged (+50 Pts Earned • 30/30 Day Streak Complete!)';
+    } else {
+      logBtn.textContent = 'Upload Today’s Meal Log (+50 Points & Complete Day 30 Streak!)';
+    }
+
+    // 30-Day Streak Calendar
+    const subtitleEl = document.getElementById('streak-status-subtitle');
+    if (state.streakDays >= 30) {
+      subtitleEl.innerHTML =
+        '🎉 <strong>30/30 Day Streak Completed (1,500 NutriPoints)!</strong> AI analyzed all 30 uploaded meals and unlocked your maximum <strong>35% OFF</strong> offer on your daily-eaten meal types below (plus <strong>15% OFF</strong> on other selected healthy meals).';
+    } else {
+      subtitleEl.innerHTML = `You’ve uploaded daily meal photos for <strong>${state.streakDays} consecutive days (${state.points.toLocaleString('en-IN')} pts)</strong>. Click <em>Upload Today’s Meal Log</em> on the left to hit Day 30 and unlock your month-end AI offers!`;
+    }
+
+    let daysHtml = '';
+    for (let d = 1; d <= 30; d++) {
+      let cls = 'streak-day';
+      let label = `D${d}`;
+      if (d <= state.streakDays) {
+        cls += d === 30 ? ' day30-unlocked' : ' logged';
+        label = d === 30 ? '30★' : `✓${d}`;
+      } else if (d === state.streakDays + 1) {
+        cls += ' today-target';
+        label = `D${d}`;
+      }
+      daysHtml += `<div class="${cls}" title="Day ${d} (+50 pts)">${label}</div>`;
+    }
+    document.getElementById('streak-calendar-grid').innerHTML = daysHtml;
+
+    // Two-Tier End-of-Month AI Rewards:
+    // Tier 1 (35% OFF): Recommended ONLY on meals matching the exact food types Aarav eats daily
+    // Tier 2 (15% OFF — LESS than Tier 1): Selected general healthy meals outside his daily habit
+    const unlocked = state.streakDays >= 30;
+
+    document.getElementById('streak-rewards-container').innerHTML = `
+      <div class="reward-tier-card primary-reward ${unlocked ? '' : 'locked-reward'}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+          <span class="pill-orange">
+            ${unlocked ? 'UNLOCKED • 35% OFF (Top Tier)' : 'Unlocks at Day 30 • 35% OFF (Top Tier)'}
+          </span>
+          <span style="font-size: 11.5px; font-weight: 800; color: var(--swiggy-green-dark);">
+            Matched to Your 30-Day Photo Diet
+          </span>
+        </div>
+        <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 4px;">
+          AI Habit-Matched Offer: 35% OFF Only on Meals You Eat Daily
+        </h4>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+          Because your 30 uploaded photos consistently feature <strong>Paneer, Toor/Moong Dal, Whole-Wheat Roti, Boiled Eggs &amp; Sprouts</strong>, AI unlocked your highest 35% discount exclusively on those meal types:
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${HABIT_MATCHED_REWARDS.map((item) => {
+            const finalPrice = Math.round(item.origPrice * (1 - item.discountPct / 100));
+            return `
+              <div class="restaurant-partner-row" style="margin-bottom: 0; background: #fff;">
+                <div>
+                  <strong style="font-size: 13px;">${item.name} (${item.protein}g P)</strong>
+                  <div style="font-size: 11.5px; color: var(--text-secondary);">${item.matchReason}</div>
+                </div>
+                <div style="text-align: right; flex-shrink: 0;">
+                  <div style="font-size: 13px; font-weight: 800;">
+                    <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 600;">₹${item.origPrice}</span>
+                    ₹${finalPrice}
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-orange claim-reward-btn"
+                    data-reward-id="${item.id}"
+                    data-reward-name="${item.name} (30-Day Streak 35% OFF)"
+                    data-reward-price="${finalPrice}"
+                    style="padding: 5px 10px; font-size: 11px; margin-top: 4px;"
+                    ${unlocked ? '' : 'disabled'}
+                  >
+                    ${unlocked ? 'Claim 35% Off' : 'Log Day 30 First'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="reward-tier-card ${unlocked ? '' : 'locked-reward'}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+          <span class="pill-green">
+            ${unlocked ? 'UNLOCKED • 15% OFF (Secondary Tier)' : 'Unlocks at Day 30 • 15% OFF (Secondary Tier)'}
+          </span>
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">
+            Lower discount than your 35% daily-habit meals
+          </span>
+        </div>
+        <h4 style="font-size: 14.5px; font-weight: 800; margin-bottom: 4px;">
+          Selected Other Healthy Meals: 15% OFF
+        </h4>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
+          Want to try something outside your usual dal-paneer-egg routine? Selected healthy catalogue items get a smaller <strong>15% discount</strong>:
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${GENERAL_HEALTHY_REWARDS.map((item) => {
+            const finalPrice = Math.round(item.origPrice * (1 - item.discountPct / 100));
+            return `
+              <div class="restaurant-partner-row" style="margin-bottom: 0;">
+                <div>
+                  <strong style="font-size: 13px;">${item.name} (${item.protein}g P)</strong>
+                  <div style="font-size: 11.5px; color: var(--text-muted);">${item.note}</div>
+                </div>
+                <div style="text-align: right; flex-shrink: 0;">
+                  <div style="font-size: 13px; font-weight: 800;">
+                    <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 600;">₹${item.origPrice}</span>
+                    ₹${finalPrice}
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-outline claim-reward-btn"
+                    data-reward-id="${item.id}"
+                    data-reward-name="${item.name} (Healthy Select 15% OFF)"
+                    data-reward-price="${finalPrice}"
+                    style="padding: 4px 10px; font-size: 11px; margin-top: 4px;"
+                    ${unlocked ? '' : 'disabled'}
+                  >
+                    ${unlocked ? 'Claim 15% Off' : 'Locked'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    syncTopKPIs();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. ORDER BAG DRAWER
+  // ---------------------------------------------------------------------------
+  function renderBag() {
+    const count = state.bag.reduce((s, i) => s + i.qty, 0);
+    const total = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cart-count-badge').textContent = String(count);
+
+    const body = document.getElementById('cart-body');
+    const foot = document.getElementById('cart-footer');
+
+    if (!state.bag.length) {
+      body.innerHTML = `
+        <div style="text-align: center; padding: 44px 14px; color: var(--text-muted); font-size: 13px;">
+          <strong style="display: block; color: var(--text-primary); font-size: 15px; margin-bottom: 6px;">
+            Aarav’s Bag is empty
+          </strong>
+          Add recommended meals, activate your monthly subscription, share an order with friends (60% off delivery), or claim a 30-day streak reward.
+        </div>
+      `;
+      foot.innerHTML = '';
+      return;
+    }
+
+    body.innerHTML = state.bag
+      .map(
+        (item) => `
+        <div style="padding: 12px; border-radius: 12px; background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            ${item.tag ? `<span class="pill-green" style="font-size: 10px;">${item.tag}</span>` : ''}
+            <div style="font-size: 13px; font-weight: 800; margin-top: 3px;">${item.name}</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">₹${item.price * item.qty} (Qty: ${item.qty})</div>
+          </div>
+          <button
+            type="button"
+            data-remove-bag="${item.id}"
+            style="font-size: 12px; font-weight: 800; color: var(--swiggy-orange-hover);"
+          >
+            Remove
+          </button>
+        </div>
+      `
+      )
+      .join('');
+
+    foot.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Total Payable</span>
+        <strong style="font-size: 19px; font-weight: 800;">₹${total.toLocaleString('en-IN')}</strong>
+      </div>
+      <button type="button" class="btn-orange" id="checkout-bag-btn" style="width: 100%;">
+        Confirm Order • ₹${total.toLocaleString('en-IN')}
+      </button>
     `;
   }
 
   // ---------------------------------------------------------------------------
-  // 10. EVENT BINDINGS & INITIALIZATION
+  // 8. EVENT LISTENERS & BOOT
   // ---------------------------------------------------------------------------
-  function initEvents() {
-    // Pillar Tab Switching
-    document.querySelectorAll('.pillar-tab').forEach((tab) => {
+  function init() {
+    // Navigation Tabs
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         const target = tab.dataset.tab;
         state.activeTab = target;
-        document.querySelectorAll('.pillar-tab').forEach((t) =>
+        document.querySelectorAll('.nav-tab').forEach((t) =>
           t.classList.toggle('active', t.dataset.tab === target)
         );
-        document.querySelectorAll('.pillar-panel').forEach((p) =>
+        document.querySelectorAll('.view-panel').forEach((p) =>
           p.classList.toggle('active', p.id === `panel-${target}`)
         );
       });
     });
 
-    // Top Persona Switcher
-    document.querySelectorAll('.persona-btn').forEach((btn) => {
+    // View 1: Protein Goal Slider
+    document.getElementById('protein-goal-slider').addEventListener('input', (e) => {
+      state.proteinTarget = Number(e.target.value);
+      renderPlanView();
+    });
+
+    document.getElementById('recommended-meals-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add-rec]');
+      if (!btn) return;
+      const meal = PROTEIN_TIERS[state.proteinTarget].meals.find(
+        (m) => m.id === btn.dataset.addRec
+      );
+      if (meal) {
+        addToBag({
+          id: meal.id,
+          name: meal.name,
+          price: meal.price,
+          tag: `${meal.protein}g Protein`
+        });
+      }
+    });
+
+    // View 2: Share Order with Friends (60% OFF on Delivery Charge)
+    document.getElementById('share-meal-selector').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-share-meal]');
+      if (!card) return;
+      state.selectedAaravShareMealId = card.dataset.shareMeal;
+      renderShareView();
+    });
+
+    document.getElementById('friends-selector-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-friend-toggle]');
+      if (!btn) return;
+      const fid = btn.dataset.friendToggle;
+      if (state.invitedFriendIds.includes(fid)) {
+        state.invitedFriendIds = state.invitedFriendIds.filter((x) => x !== fid);
+      } else {
+        state.invitedFriendIds.push(fid);
+      }
+      renderShareView();
+    });
+
+    // View 3: FoodAI Photo Sample & Upload + 30-Day Streak Unlock
+    document.querySelectorAll('[data-sample-photo]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.activePersona = btn.dataset.persona;
-        state.weeklyAutoAdded = false;
-        syncPersonaHUD();
-        parseAndBuildDayPlan();
-        showToast(`Switched AI Personalisation Profile to ${PERSONAS[state.activePersona].name}`);
+        state.activePhotoKey = btn.dataset.samplePhoto;
+        renderPhotoStreakView();
       });
     });
 
-    // Pillar 1: Toggle Raw vs AI Enriched Menu
-    document.getElementById('toggle-raw-menu').addEventListener('click', () => {
-      state.showAiMenu = false;
-      renderMenuPanel();
-    });
-    document.getElementById('toggle-ai-menu').addEventListener('click', () => {
-      state.showAiMenu = true;
-      renderMenuPanel();
-    });
-
-    // Pillar 1: Menu clicks (Inspect & Add)
-    document.getElementById('menu-items-container').addEventListener('click', (e) => {
-      const inspectBtn = e.target.closest('[data-inspect-id]');
-      if (inspectBtn) {
-        state.inspectedDishId = inspectBtn.dataset.inspectId;
-        renderDishInspector();
-        return;
-      }
-      const addBtn = e.target.closest('[data-add-menu-id]');
-      if (addBtn) {
-        const dish = MENU_ITEMS.find((d) => d.id === addBtn.dataset.addMenuId);
-        if (dish) addToCart(dish);
-      }
-    });
-
-    // Pillar 1: Custom Dish Presets & Form Submit
-    document.querySelectorAll('[data-dish-preset]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const preset = DISH_PRESETS[chip.dataset.dishPreset];
-        if (!preset) return;
-        document.getElementById('custom-dish-name').value = preset.name;
-        document.getElementById('custom-dish-desc').value = preset.desc;
-        estimateCustomDish(preset.name, preset.desc);
-      });
-    });
-
-    document.getElementById('custom-dish-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('custom-dish-name').value.trim();
-      const desc = document.getElementById('custom-dish-desc').value.trim();
-      if (name) estimateCustomDish(name, desc);
-    });
-
-    // Pillar 2: Messy Request Presets & Generate Button
-    document.querySelectorAll('[data-prompt-preset]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const promptText = MESSY_PROMPT_PRESETS[chip.dataset.promptPreset];
-        if (promptText) {
-          document.getElementById('messy-prompt-input').value = promptText;
-          parseAndBuildDayPlan();
-        }
-      });
-    });
-
-    document
-      .getElementById('generate-day-plan-btn')
-      .addEventListener('click', parseAndBuildDayPlan);
-
-    document.getElementById('day-plan-cards-container').addEventListener('click', (e) => {
-      const slotBtn = e.target.closest('.day-slot-add-btn');
-      if (!slotBtn) return;
-      addToCart({
-        id: slotBtn.dataset.slotId,
-        name: slotBtn.dataset.slotName,
-        price: Number(slotBtn.dataset.slotPrice),
-        protein: Number(slotBtn.dataset.slotProtein),
-        channel: slotBtn.dataset.slotChannel.includes('Instamart') ? 'Instamart' : 'Swiggy Food'
-      });
-    });
-
-    // Pillar 3: Persona Compare Preview, Group Order Lock, Weekly Note
-    document.getElementById('rohan-aman-comparison').addEventListener('click', (e) => {
-      const switchBtn = e.target.closest('[data-switch-persona]');
-      if (!switchBtn) return;
-      state.activePersona = switchBtn.dataset.switchPersona;
-      state.weeklyAutoAdded = false;
-      syncPersonaHUD();
-      parseAndBuildDayPlan();
-      showToast(`Activated ${PERSONAS[state.activePersona].name}'s Vegetarian Gym Profile`);
-    });
-
-    document.getElementById('join-group-order-btn').addEventListener('click', () => {
-      state.groupLocked = !state.groupLocked;
-      renderPredictPanel();
-      if (state.groupLocked) {
-        showToast('Locked 9:15 PM Hostel Group of 3 — ₹38 delivery waived + ₹45 Trio discount!');
-      }
-    });
-
-    document.getElementById('accept-weekly-fix-btn').addEventListener('click', () => {
-      const fix = PERSONAS[state.activePersona].weeklyFixItem;
-      state.weeklyAutoAdded = true;
-      addToCart(fix);
-      renderPredictPanel();
-    });
-
-    document.getElementById('simulate-habit-btn').addEventListener('click', () => {
-      state.simulatedLateOrderAdded = true;
-      renderPredictPanel();
-      showToast('AI Memory Updated: Late-night 10:10 PM study snack pattern recorded');
-    });
-
-    // Pillar 4: Photo-to-Plan Switchers & Custom Upload
-    document.getElementById('scan-sample-thali-btn').addEventListener('click', () => {
-      state.photoMode = 'thali';
-      renderPhotoPanel();
-    });
-
-    document.getElementById('scan-sample-menu-btn').addEventListener('click', () => {
-      state.photoMode = 'menu';
-      renderPhotoPanel();
-    });
-
-    document.getElementById('photo-upload-input').addEventListener('change', (e) => {
+    document.getElementById('daily-meal-file-input').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        state.customPhotoDataUrl = ev.target.result;
-        // Derive deterministic realistic macro estimate from image size/bytes
-        const seed = (file.size % 13) + 17;
-        state.customPhotoStats = {
-          protein: seed,
-          fiber: (file.size % 5) + 3,
-          kcal: 520 + (file.size % 190)
-        };
-        state.photoMode = 'custom';
-        renderPhotoPanel();
-        showToast('Analyzed uploaded photo & matched ₹25 Instamart protein add-on');
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        document.getElementById('foodai-Img-custom').src = dataUrl;
+        state.customPhotoMacros = await analyzeUploadedImageWithCanvas(dataUrl, file.name);
+        state.activePhotoKey = 'custom';
+        if (state.streakDays < 30) {
+          state.streakDays = 30;
+          state.points += 50;
+        }
+        renderPhotoStreakView();
+        showToast('FoodAI calculated macros & awarded +50 NutriPoints — 30-Day Streak Unlocked!');
       };
       reader.readAsDataURL(file);
     });
 
-    // Pillar 5: Budget-Saver Inputs & Swaps
-    document.getElementById('monthly-budget-input').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      if (val >= 300) {
-        state.monthlyBudgetLeft = val;
-        renderBudgetPanel();
+    document.getElementById('log-daily-photo-btn').addEventListener('click', () => {
+      if (state.streakDays < 30) {
+        state.streakDays = 30;
+        state.points += 50;
+        state.todayUploaded = true;
+        renderPhotoStreakView();
+        showToast('🎉 +50 NutriPoints! 30-Day Streak Complete — 35% OFF Habit-Matched Meals Unlocked!');
+      } else {
+        showToast('Today’s meal photo is already logged! Claim your 35% OFF reward on the right.');
       }
     });
 
-    document.getElementById('days-left-input').addEventListener('input', (e) => {
-      state.daysLeftInMonth = Number(e.target.value);
-      renderBudgetPanel();
+    document.getElementById('reset-day29-btn').addEventListener('click', () => {
+      state.streakDays = 29;
+      state.points = 1450;
+      renderPhotoStreakView();
     });
 
-    document.getElementById('budget-swaps-list').addEventListener('click', (e) => {
-      const btn = e.target.closest('.toggle-swap-btn');
-      if (!btn) return;
-      const swap = state.swaps.find((s) => s.id === btn.dataset.swapId);
-      if (!swap) return;
-      swap.applied = !swap.applied;
-      renderBudgetPanel();
-      if (swap.applied) {
-        showToast(`Swapped to "${swap.newName}" — saved ₹${swap.oldPrice - swap.newPrice} & gained +${swap.newProtein - swap.oldProtein}g protein!`);
-      }
+    document.getElementById('jump-day30-btn').addEventListener('click', () => {
+      state.streakDays = 30;
+      state.points = 1500;
+      renderPhotoStreakView();
+      showToast('Previewing Day 30 Streak Unlocked: 35% OFF daily-eaten meals vs 15% OFF other healthy meals');
     });
 
-    document.getElementById('apply-all-swaps-btn').addEventListener('click', () => {
-      state.swaps.forEach((s) => {
-        s.applied = true;
+    document.getElementById('streak-rewards-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('.claim-reward-btn');
+      if (!btn || btn.disabled) return;
+      addToBag({
+        id: btn.dataset.rewardId,
+        name: btn.dataset.rewardName,
+        price: Number(btn.dataset.rewardPrice),
+        tag: '30-Day Streak Reward'
       });
-      renderBudgetPanel();
-      showToast('All 3 protein-preserving swaps applied — monthly budget is back on safe pace!');
     });
 
-    // Cart Drawer Open / Close / Quantity Adjust
-    const openCart = () => {
-      document.getElementById('cart-backdrop').classList.add('open');
+    // Order Bag Drawer
+    const openBag = () => {
+      document.getElementById('drawer-backdrop').classList.add('open');
       document.getElementById('cart-drawer').classList.add('open');
     };
-    const closeCart = () => {
-      document.getElementById('cart-backdrop').classList.remove('open');
+    const closeBag = () => {
+      document.getElementById('drawer-backdrop').classList.remove('open');
       document.getElementById('cart-drawer').classList.remove('open');
     };
 
-    document.getElementById('open-cart-btn').addEventListener('click', openCart);
-    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
-    document.getElementById('cart-backdrop').addEventListener('click', closeCart);
+    document.getElementById('open-cart-btn').addEventListener('click', openBag);
+    document.getElementById('close-cart-btn').addEventListener('click', closeBag);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeBag);
 
-    document.getElementById('cart-items-body').addEventListener('click', (e) => {
-      const btn = e.target.closest('.cart-qty-btn');
-      if (!btn) return;
-      const item = state.cart.find((c) => c.id === btn.dataset.cartId);
-      if (!item) return;
-      if (btn.dataset.cartAction === 'inc') {
-        item.qty += 1;
-      } else {
-        item.qty -= 1;
-        if (item.qty <= 0) {
-          state.cart = state.cart.filter((c) => c.id !== item.id);
-        }
-      }
-      updateCartUI();
+    document.getElementById('cart-body').addEventListener('click', (e) => {
+      const rem = e.target.closest('[data-remove-bag]');
+      if (!rem) return;
+      state.bag = state.bag.filter((i) => i.id !== rem.dataset.removeBag);
+      renderBag();
     });
 
-    document.getElementById('cart-footer-summary').addEventListener('click', (e) => {
-      if (e.target.closest('#checkout-tray-btn')) {
-        const totalProtein = state.cart.reduce((s, i) => s + i.protein * i.qty, 0);
-        const totalPrice = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-        state.cart = [];
-        updateCartUI();
-        closeCart();
-        showToast(`Order Confirmed! ${totalProtein}g protein across Food & Instamart for ₹${totalPrice}`);
+    document.getElementById('cart-footer').addEventListener('click', (e) => {
+      if (e.target.closest('#checkout-bag-btn')) {
+        state.bag = [];
+        renderBag();
+        closeBag();
+        showToast('Order placed for Aarav Sharma (Brahmaputra Hostel B-214)!');
       }
     });
+
+    renderPlanView();
+    renderShareView();
+    renderPhotoStreakView();
+    renderBag();
   }
 
-  // Boot Prototype
-  initEvents();
-  renderMenuPanel();
-  estimateCustomDish(
-    document.getElementById('custom-dish-name').value,
-    document.getElementById('custom-dish-desc').value
-  );
-  parseAndBuildDayPlan();
-  syncPersonaHUD();
-  renderBudgetPanel();
+  init();
 })();
