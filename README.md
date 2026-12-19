@@ -1,26 +1,27 @@
-# Swiggy NutriAI — Single-User Personalised Healthy Meal & Streak Prototype
+# Swiggy NutriAI — Single-User Personalised Meal Plan, FudAI Protein Scanner & 30-Day Huge Offers
 
-Working interactive prototype built for a single specific user (**Aarav Sharma • Brahmaputra Hostel, Room B-214**) trained on his past 42 Swiggy orders.
+Working interactive prototype built specifically for **Aarav Sharma (Brahmaputra Hostel, Room B-214)** across 4 dedicated modules:
 
-## Core Features Implemented
+## 4 Core Modules
 
-1. **Previous-Data Balanced Diet Baseline → Interactive Protein Slider (`65g` to `140g/day`)**
-   - Starts by recommending **Balanced Diet** options tailored from Aarav's order history (*homestyle toor/moong dal, grilled paneer bowls, whole-wheat rotis, farm eggs, and sprouts*).
-   - Sliding the **Daily Protein Target** higher dynamically updates today's recommended meals, generates a **30-Day Monthly Meal Plan**, and maps the **Verified Local Partner Restaurants** (*BowlCo Campus Kitchen*, *FitTiffin Homestyle Mess*, *Tandoor & Greens*, and *Swiggy Instamart Hostel Hub*) available to supply them.
+1. **Previous-Data Balanced Diet Baseline → Protein Slider (`65g` to `140g/day`), Monthly Plan & Bulk Savings**
+   - Starts with a **Balanced Diet (`65g/day`)** baseline inferred from Aarav's 42 past Swiggy orders (*grilled paneer bowls, homestyle toor/moong dal, wheat rotis, boiled eggs, and sprouts*).
+   - Sliding the **Daily Protein Target** higher dynamically updates today's healthy dishes, builds a **30-Day Monthly Meal Plan**, maps **Verified Partner Restaurants** (*BowlCo Campus Kitchen*, *FitTiffin Homestyle Mess*, *Tandoor & Greens*, and *Swiggy Instamart Hostel Hub*), and calculates **Monthly Subscription (20% off) + Bulk Weekly Crate (11% off)** rupee savings.
 
-2. **AI Monthly Subscription & Bulk-Order Savings Calculator**
-   - Calculates exact monthly savings versus ordering single daily meals when combining a **30-Day Multi-Restaurant Subscription (20% off)** and **Weekly Bulk Crates & 5-Meal Tiffin Blocks (extra 11% off)**.
-
-3. **Share Order with Friends — Clean 60% OFF on Delivery Charge**
+2. **Share Order with Friends (`60% OFF on Delivery Charge`)**
    - Lets Aarav add 1 or more hostel friends to share an order.
-   - Displays a clean customer-facing bill showing **Original Meals Price + 60% OFF on Delivery Charge** (`~~₹40~~ ₹16` per person / `−60%` off combined delivery fee) without exposing internal fleet cost math.
+   - Clean customer-facing receipt shows **Original Meals Price + 60% OFF on Delivery Charge** (`~~₹40~~ ₹16` per person / `−60%` off combined delivery charge).
 
-4. **Open-Source FoodAI Daily Meal Photo Scanner & 30-Day Streak Dual-Tier Rewards**
-   - Uses an open-source **Food-101 + OpenFoodFacts NutriVision** client-side pipeline (including live HTML5 `<canvas>` analysis on user-uploaded photos) to calculate **Protein, Calories, Fats, Carbs, and Fiber**.
-   - Awards **+50 NutriPoints** each day a meal photo is uploaded.
-   - Completing a **30-Day Upload Streak** unlocks two distinct month-end AI reward tiers:
-     - **35% OFF (Maximum Personalised Tier)**: Recommended by AI **only** on meals matching the exact food types Aarav eats daily across his 30 uploaded photos (*Paneer & Dal Thali, 4-Egg Multigrain Box, Grilled Paneer & Sprouts Bowl*).
-     - **15% OFF (Secondary Healthy Tier)**: A smaller discount on other selected healthy meals outside his daily eating habit (*Mediterranean Quinoa Salad, Avocado Tofu Poke Bowl*).
+3. **Click or Upload Meal Photo + FudAI Open-Source Protein Analyzer ([`fudai-engine.js`](./fudai-engine.js))**
+   - Integrates the open-source **Fud AI** nutrition contract ([`apoorvdarshan/fud-ai`](https://github.com/apoorvdarshan/fud-ai), MIT License):
+     - **Click Photo (Live Camera)**: WebRTC camera capture with interactive canvas viewfinder fallback.
+     - **Upload Meal Photo**: File picker + drag-and-drop image upload.
+     - **FudAI Protein Analysis**: Computes `FoodEntry` macros (grams as source of truth, **Protein Intake**, Calories, Fats, Carbs, Fiber) + Fud AI's `Diet Quality Score (0–100)`, with optional BYOK Gemini multimodal key support.
+   - **Strict Points Gate**: Starts at `0 / +50 Pts` today (`29/30 Continuous Days`). Points (`+50 NutriPoints`) and the `30/30` streak completion are credited **only after** a meal image has been clicked/uploaded **and** analyzed by FudAI.
+
+4. **Separate 30-Day Continuous Streak & Huge Personalised Offers Panel**
+   - Dedicated top-level panel displaying the **30-Day Continuous Upload Calendar** and Aarav's 30-day FudAI protein & taste fingerprint.
+   - Completing 30 continuous days of FudAI-verified uploads unlocks **Huge Personalised Offers** (**FLAT 60%–65% OFF** & **₹1,600 OFF Monthly Protein Subscription Pass**) exclusively on Aarav's daily-eaten meal types, alongside a smaller **15% OFF** tier on general healthy catalogue items.
 
 ## Running Locally
 

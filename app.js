@@ -1,4 +1,4 @@
-/* Swiggy NutriAI — Single-User Personalised Meal, Subscription, Friend-Share & FoodAI Streak Engine */
+/* Swiggy NutriAI — Single-User Personalised Engine + Strict FudAI Camera/Upload Gate + Separate 30-Day Huge Offers Vault */
 (function () {
   'use strict';
 
@@ -315,7 +315,6 @@
     }
   ];
 
-  // Friends available for "Share Order with Friends" (60% OFF on Delivery Charge)
   const HOSTEL_FRIENDS = [
     { id: 'f-sid', name: 'Siddharth (Room B-208)', dish: 'Tandoori Paneer Power Bowl', price: 165 },
     { id: 'f-kabir', name: 'Kabir (Room B-119)', dish: 'Homestyle Toor Dal & Paneer Thali', price: 135 },
@@ -328,112 +327,96 @@
     { id: 'sm-3', name: 'Double Paneer & Soya Tikka High-Protein Box (44g P)', price: 185, protein: 44 }
   ];
 
-  // Open-Source FoodAI Sample & Custom Photo Detections
-  const FOODAI_SAMPLES = {
-    'paneer-thali': {
-      imgId: 'foodai-Img-paneer',
-      title: 'Tandoori Paneer, Kala Chana & Brown Rice Bowl',
-      detectedItems: ['Grilled Paneer (140g)', 'Kala Chana (85g)', 'Brown Jeera Rice (160g)', 'Cucumber & Peanuts'],
-      protein: 38,
-      kcal: 540,
-      fats: 16,
-      carbs: 58,
-      fiber: 11,
-      confidence: '95% • FoodAI-v2 (OpenFoodFacts + Food-101)'
-    },
-    'mess-thali': {
-      imgId: 'foodai-Img-thali',
-      title: 'Hostel Mess Stainless-Steel Thali (Dal, Rice, Aloo Gobhi, 2 Rotis)',
-      detectedItems: ['Yellow Toor Dal (150g)', '2 Whole-Wheat Rotis', 'Steamed Rice (180g)', 'Aloo Gobhi Sabzi'],
-      protein: 22,
-      kcal: 685,
-      fats: 15,
-      carbs: 112,
-      fiber: 6,
-      confidence: '93% • FoodAI-v2Segmented Thali Model'
-    },
-    'egg-breakfast': {
-      imgId: 'foodai-Img-egg',
-      title: '4 Boiled Farm Eggs, Chilled Milk (350ml) & Cocoa Protein Bar',
-      detectedItems: ['4 Whole Boiled Eggs', 'Toned Milk Bottle (350ml)', 'Dark Cocoa Protein Bar (45g)'],
-      protein: 46,
-      kcal: 565,
-      fats: 24,
-      carbs: 38,
-      fiber: 4,
-      confidence: '96% • FoodAI-v2 Object + Barcode Weights'
-    }
-  };
-
-  // Tier 1: AI Recommended Offers ONLY on meals matching Aarav's 30-day daily uploaded food habits (35% OFF)
-  const HABIT_MATCHED_REWARDS = [
+  // Huge 30-Day Continuous Streak Personalised Offers (Visible in Separate Panel 4!)
+  const MEGA_PERSONALISED_OFFERS = [
     {
-      id: 'rew-habit-1',
-      name: 'Tandoori Paneer & Homestyle Toor Dal Thali',
-      matchReason: 'Matches 24/30 of your uploaded photos (Paneer + Dal + Whole-Wheat Roti)',
-      origPrice: 220,
-      discountPct: 35,
-      protein: 39
+      id: 'mega-1',
+      ribbon: 'FLAT 65% OFF • Daily Habit Match #1',
+      name: 'Tandoori Paneer & Homestyle Toor Dal Power Thali (39g P)',
+      why: '24 of your 30 continuous FudAI uploads featured Grilled Paneer, Toor Dal & Whole-Wheat Rotis.',
+      origPrice: 240,
+      offerPrice: 84,
+      savingsLabel: 'Save ₹156 per order (Valid on 5 orders)'
     },
     {
-      id: 'rew-habit-2',
-      name: '4-Egg Pepper Masala & Multigrain Roti Tiffin',
-      matchReason: 'Matches 19/30 of your morning/dinner egg uploads',
-      origPrice: 160,
-      discountPct: 35,
-      protein: 32
+      id: 'mega-2',
+      ribbon: 'FLAT ₹1,600 OFF • 30-Day Finisher Pass',
+      name: 'Next Month Personalised High-Protein Subscription Pass',
+      why: 'Extra streak-finisher grant stacked on top of your BowlCo + FitTiffin monthly protein plan.',
+      origPrice: 4864,
+      offerPrice: 3264,
+      savingsLabel: 'Instant ₹1,600 Month-End Loyalty Grant'
     },
     {
-      id: 'rew-habit-3',
-      name: 'Char-Grilled Paneer, Kala Chana & Sprouts Bowl',
-      matchReason: 'Matches your daily high-protein paneer & sprouts pattern',
-      origPrice: 185,
-      discountPct: 35,
-      protein: 38
+      id: 'mega-3',
+      ribbon: 'FLAT 60% OFF • Morning Protein Habit',
+      name: '6-Egg Pepper Masala, Multigrain Toast & Toned Milk Pack (43g P)',
+      why: '19 of your 30 FudAI uploads logged Boiled Farm Eggs & Milk for morning recovery.',
+      origPrice: 180,
+      offerPrice: 72,
+      savingsLabel: 'Save ₹108 per breakfast box'
+    },
+    {
+      id: 'mega-4',
+      ribbon: 'FLAT 60% OFF • Evening Recovery Match',
+      name: 'Char-Grilled Paneer, Kala Chana & Moong Sprouts Bowl (38g P)',
+      why: '17 of your 30 FudAI analyses included Kala Chana & Steamed Moong Sprouts.',
+      origPrice: 195,
+      offerPrice: 78,
+      savingsLabel: 'Save ₹117 per bowl'
     }
   ];
 
-  // Tier 2: Other Selected Healthy Meals (Discount strictly LESS than Habit-Matched Tier -> 15% OFF)
-  const GENERAL_HEALTHY_REWARDS = [
+  const SECONDARY_HEALTHY_OFFERS = [
     {
-      id: 'rew-gen-1',
-      name: 'Mediterranean Quinoa, Olive & Feta Salad',
-      note: 'General Swiggy Healthy Catalogue (outside your daily eating pattern)',
+      id: 'sec-1',
+      name: 'Mediterranean Quinoa, Olive & Feta Salad (19g P)',
+      note: 'General Swiggy Healthy Catalogue (outside your 30-day daily habit profile)',
       origPrice: 240,
-      discountPct: 15,
-      protein: 19
+      offerPrice: 204,
+      pct: 15
     },
     {
-      id: 'rew-gen-2',
-      name: 'Avocado, Edamame & Sesame Tofu Poke Bowl',
-      note: 'Selected Healthy Meal Partner Offer',
+      id: 'sec-2',
+      name: 'Avocado, Edamame & Sesame Tofu Poke Bowl (22g P)',
+      note: 'Selected Healthy Partner Dish (smaller discount than your 60–65% habit matches)',
       origPrice: 280,
-      discountPct: 15,
-      protein: 22
+      offerPrice: 238,
+      pct: 15
     }
   ];
 
   // ---------------------------------------------------------------------------
-  // 2. APPLICATION STATE
+  // 2. STRICT APPLICATION STATE
+  //    Notice: NO image is pre-uploaded or pre-analyzed! Points start at 0 today
+  //    (29/30 continuous days) and ONLY increment after upload + FudAI analysis!
   // ---------------------------------------------------------------------------
   const state = {
     activeTab: 'plan',
-    proteinTarget: 65, // Starts at Balanced Diet Baseline!
+    proteinTarget: 65,
     useMonthlySub: true,
     useBulkOrder: true,
     selectedAaravShareMealId: 'sm-1',
-    invitedFriendIds: ['f-sid'], // Default 1 friend invited so user immediately sees 60% OFF delivery in action (can toggle 0..3!)
+    invitedFriendIds: ['f-sid'],
     standardDeliveryPerOrder: 40,
-    activePhotoKey: 'paneer-thali',
-    customPhotoMacros: null,
-    streakDays: 29, // 29 days completed -> 1 upload away from 30-day unlock!
-    points: 1450,
-    todayUploaded: false,
+
+    // Strict FudAI Photo -> Analyze -> Points State Machine
+    fudaiPhase: 'empty', // 'empty' | 'camera' | 'staged' | 'analyzing' | 'analyzed'
+    stagedDataUrl: null,
+    stagedSourceLabel: '',
+    stagedFileName: '',
+    lastFudaiResult: null,
+    pointsCreditedToday: false,
+    continuousStreakDays: 29, // Turns 30 ONLY after image upload/click + FudAI analysis completes!
+    totalPoints: 1450,
+
+    cameraStream: null,
+    simCameraAnimId: null,
     bag: []
   };
 
   // ---------------------------------------------------------------------------
-  // 3. HELPERS (TOAST, BAG, HEADER KPI SYNC)
+  // 3. HELPERS
   // ---------------------------------------------------------------------------
   let toastTimer = null;
   function showToast(msg) {
@@ -442,16 +425,28 @@
     el.textContent = msg;
     el.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 3000);
+  }
+
+  function switchTab(target) {
+    if (state.fudaiPhase === 'camera' && target !== 'fudai') {
+      stopCameraFeed();
+      state.fudaiPhase = state.stagedDataUrl ? 'staged' : 'empty';
+      renderFudaiPanel();
+    }
+    state.activeTab = target;
+    document.querySelectorAll('.nav-tab').forEach((t) =>
+      t.classList.toggle('active', t.dataset.tab === target)
+    );
+    document.querySelectorAll('.view-panel').forEach((p) =>
+      p.classList.toggle('active', p.id === `panel-${target}`)
+    );
   }
 
   function addToBag(item) {
     const found = state.bag.find((b) => b.id === item.id);
-    if (found) {
-      found.qty += 1;
-    } else {
-      state.bag.push({ ...item, qty: 1 });
-    }
+    if (found) found.qty += 1;
+    else state.bag.push({ ...item, qty: 1 });
     renderBag();
     showToast(`Added "${item.name}" (₹${item.price}) to Aarav’s Bag`);
   }
@@ -474,23 +469,35 @@
     document.getElementById('kpi-protein-val').textContent = `${state.proteinTarget} g / day`;
     document.getElementById('kpi-savings-val').textContent = `₹${totalSaved.toLocaleString('en-IN')}`;
 
+    const todayPtsEl = document.getElementById('kpi-today-pts-val');
+    if (state.pointsCreditedToday) {
+      todayPtsEl.textContent = '+50 Pts Added ✓';
+      todayPtsEl.style.color = 'var(--swiggy-green)';
+    } else {
+      todayPtsEl.textContent = '0 / +50 Pts';
+      todayPtsEl.style.color = 'var(--text-primary)';
+    }
+
     const headerStreak = document.getElementById('header-streak-pill');
     headerStreak.innerHTML = `
-      <span>🔥 ${state.streakDays}/30 Day Photo Streak</span>
+      <span>${state.continuousStreakDays >= 30 ? '🎉 30/30 Huge Offers Unlocked!' : `🔥 ${state.continuousStreakDays}/30 Continuous Days`}</span>
       <span>•</span>
-      <span>${state.points.toLocaleString('en-IN')} NutriPoints</span>
+      <span>${state.totalPoints.toLocaleString('en-IN')} NutriPoints</span>
     `;
 
-    document.getElementById('kpi-streak-val').textContent =
-      state.streakDays >= 30 ? '35% Off Unlocked!' : `${30 - state.streakDays} Day to 35% Off`;
+    const tabRewardsSub = document.getElementById('tab-rewards-sub');
+    if (state.continuousStreakDays >= 30) {
+      tabRewardsSub.textContent = '🎉 30/30 UNLOCKED • Claim 65% OFF!';
+    } else {
+      tabRewardsSub.textContent = `🔒 ${state.continuousStreakDays}/30 Continuous Days (1 upload left)`;
+    }
   }
 
   // ---------------------------------------------------------------------------
-  // 4. VIEW 1: PROTEIN SLIDER + TODAY'S HEALTHY PICKS + MONTHLY PLAN + SAVINGS
+  // 4. PANEL 1: PROTEIN SLIDER, MONTHLY PLAN, RESTAURANTS & BULK SAVINGS
   // ---------------------------------------------------------------------------
   function renderPlanView() {
     const tier = PROTEIN_TIERS[state.proteinTarget];
-
     document.getElementById('slider-protein-readout').textContent =
       `${state.proteinTarget} g / day (${tier.modeName})`;
     document.getElementById('slider-tier-pill').textContent = tier.pill;
@@ -498,7 +505,6 @@
     document.getElementById('monthly-total-protein-pill').textContent =
       `${(state.proteinTarget * 30).toLocaleString('en-IN')} g protein / month`;
 
-    // Today's 3 Recommended Healthy Meals
     document.getElementById('recommended-meals-grid').innerHTML = tier.meals
       .map(
         (m) => `
@@ -531,7 +537,6 @@
       )
       .join('');
 
-    // 30-Day Monthly Schedule Rotation
     document.getElementById('monthly-schedule-container').innerHTML = tier.schedule
       .map(
         (row) => `
@@ -546,7 +551,6 @@
       )
       .join('');
 
-    // Partner Restaurants Providing the Monthly Plan
     document.getElementById('partner-restaurants-container').innerHTML = PARTNER_RESTAURANTS.map(
       (r) => `
         <div class="restaurant-partner-row">
@@ -562,7 +566,6 @@
       `
     ).join('');
 
-    // Monthly Subscription & Bulk Order Savings
     const { regularMonthly, subDiscount, bulkDiscount, totalSaved, netMonthly } =
       calculateMonthlySavingsNumbers();
 
@@ -573,7 +576,7 @@
             30-Day Multi-Restaurant Monthly Subscription (20% Off)
           </div>
           <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-            Locks daily pricing across BowlCo, FitTiffin &amp; Tandoor &amp; Greens with zero surge or platform fees.
+            Locks daily pricing across BowlCo, FitTiffin &amp; Tandoor &amp; Greens with zero surge fees.
           </p>
         </div>
         <div style="text-align: right; flex-shrink: 0;">
@@ -592,7 +595,7 @@
             Order in Bulk: Weekly Instamart Crates &amp; 5-Meal Tiffin Blocks (Extra 11% Off)
           </div>
           <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-            Delivers 30-egg trays, toned milk cartons, curd &amp; sprouts packs in weekly bulk drops + 5-lunch bundles.
+            Delivers 30-egg trays, toned milk cartons, curd &amp; sprouts packs in weekly bulk drops.
           </p>
         </div>
         <div style="text-align: right; flex-shrink: 0;">
@@ -637,12 +640,10 @@
     document.getElementById('toggle-sub-card').onclick = () => {
       state.useMonthlySub = !state.useMonthlySub;
       renderPlanView();
-      syncTopKPIs();
     };
     document.getElementById('toggle-bulk-card').onclick = () => {
       state.useBulkOrder = !state.useBulkOrder;
       renderPlanView();
-      syncTopKPIs();
     };
     document.getElementById('subscribe-monthly-btn').onclick = () => {
       addToBag({
@@ -657,7 +658,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 5. VIEW 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE
+  // 5. PANEL 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE
   // ---------------------------------------------------------------------------
   function renderShareView() {
     const aaravMeal =
@@ -694,8 +695,7 @@
     const peopleCount = 1 + activeFriends.length;
     const isShared = peopleCount >= 2;
 
-    // Build participant cards
-    const participantsHtml = [
+    document.getElementById('shared-participants-list').innerHTML = [
       `
       <div class="restaurant-partner-row" style="margin-bottom: 0; background: var(--bg-subtle);">
         <div>
@@ -718,25 +718,19 @@
       )
     ].join('');
 
-    document.getElementById('shared-participants-list').innerHTML = participantsHtml;
-
-    // Customer-facing pricing UX:
-    // Shows Original Price + 60% OFF on Delivery Charge (never exposes internal fleet cost math!)
-    const mealsSubtotal =
-      aaravMeal.price + activeFriends.reduce((sum, f) => sum + f.price, 0);
+    const mealsSubtotal = aaravMeal.price + activeFriends.reduce((sum, f) => sum + f.price, 0);
     const origDeliveryTotal = state.standardDeliveryPerOrder * peopleCount;
     const deliveryDiscount60 = isShared ? Math.round(origDeliveryTotal * 0.60) : 0;
     const netDeliveryTotal = origDeliveryTotal - deliveryDiscount60;
     const grandTotal = mealsSubtotal + netDeliveryTotal;
 
-    const perPersonOrigDelivery = state.standardDeliveryPerOrder; // ₹40
+    const perPersonOrigDelivery = state.standardDeliveryPerOrder;
     const perPersonNetDelivery = isShared
-      ? Math.round(perPersonOrigDelivery * 0.40) // 60% OFF -> ₹16!
+      ? Math.round(perPersonOrigDelivery * 0.40)
       : perPersonOrigDelivery;
     const aaravPayable = aaravMeal.price + perPersonNetDelivery;
 
-    const pillEl = document.getElementById('share-active-pill');
-    pillEl.textContent = isShared
+    document.getElementById('share-active-pill').textContent = isShared
       ? `${peopleCount} People Sharing • 60% OFF Delivery`
       : 'Solo Order (Invite 1+ Friend for 60% Off Delivery)';
 
@@ -750,11 +744,7 @@
         <div class="bill-line">
           <span>
             Delivery Charge
-            ${
-              isShared
-                ? `<span class="pill-green" style="margin-left: 6px;">60% OFF on Delivery Charge</span>`
-                : ''
-            }
+            ${isShared ? `<span class="pill-green" style="margin-left: 6px;">60% OFF on Delivery Charge</span>` : ''}
           </span>
           <span>
             ${
@@ -821,248 +811,580 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 6. VIEW 3: FOODAI DAILY MEAL PHOTO MACRO LOGGER & 30-DAY STREAK OFFERS
+  // 6. PANEL 3: CLICK OR UPLOAD PHOTO -> FUDAI PROTEIN ANALYZER -> THEN +50 PTS
   // ---------------------------------------------------------------------------
-  function analyzeUploadedImageWithCanvas(dataUrl, fileName) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = 48;
-        canvas.height = 48;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, 48, 48);
-        const pixels = ctx.getImageData(0, 0, 48, 48).data;
-
-        let rSum = 0;
-        let gSum = 0;
-        let bSum = 0;
-        const count = pixels.length / 4;
-        for (let i = 0; i < pixels.length; i += 4) {
-          rSum += pixels[i];
-          gSum += pixels[i + 1];
-          bSum += pixels[i + 2];
-        }
-        const rAvg = rSum / count;
-        const gAvg = gSum / count;
-        const bAvg = bSum / count;
-
-        // Open-source FoodAI-style heuristic from visual warmth/greens + filename hints
-        const warmRatio = rAvg / Math.max(1, bAvg);
-        const greenRatio = gAvg / Math.max(1, rAvg);
-        const protein = Math.round(24 + Math.min(20, warmRatio * 8));
-        const fats = Math.round(11 + Math.min(14, (rAvg % 11) + 3));
-        const carbs = Math.round(48 + (bAvg % 35));
-        const fiber = Math.round(5 + Math.min(8, greenRatio * 6));
-        const kcal = protein * 4 + carbs * 4 + fats * 9;
-
-        resolve({
-          title: `Uploaded Daily Meal (${fileName || 'Camera Snap'})`,
-          detectedItems: [
-            'Primary Protein Portion (~145g)',
-            'Homestyle Lentil / Curry Side',
-            'Whole-Grain Carb Base (~160g)'
-          ],
-          protein,
-          kcal,
-          fats,
-          carbs,
-          fiber,
-          confidence: '91% • Open-Source FoodAI Vision (Canvas Histogram + Food-101)'
-        });
-      };
-      img.src = dataUrl;
-    });
+  function stopCameraFeed() {
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach((track) => track.stop());
+      state.cameraStream = null;
+    }
+    if (state.simCameraAnimId) {
+      cancelAnimationFrame(state.simCameraAnimId);
+      state.simCameraAnimId = null;
+    }
   }
 
-  function renderPhotoStreakView() {
-    // Toggle active sample/custom image without dynamic external fetches
-    const imgIds = ['foodai-Img-paneer', 'foodai-Img-thali', 'foodai-Img-egg', 'foodai-Img-custom'];
-    const activeData =
-      state.activePhotoKey === 'custom' && state.customPhotoMacros
-        ? { ...state.customPhotoMacros, imgId: 'foodai-Img-custom' }
-        : FOODAI_SAMPLES[state.activePhotoKey] || FOODAI_SAMPLES['paneer-thali'];
+  async function startLiveCamera() {
+    stopCameraFeed();
+    state.fudaiPhase = 'camera';
+    renderFudaiPanel();
 
-    imgIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = id === activeData.imgId ? 'block' : 'none';
-    });
+    const videoEl = document.getElementById('camera-video-el');
+    const simCanvas = document.getElementById('camera-sim-canvas');
+    const badgeEl = document.getElementById('camera-mode-badge');
 
-    document.querySelectorAll('[data-sample-photo]').forEach((btn) => {
-      btn.classList.toggle('invited', btn.dataset.samplePhoto === state.activePhotoKey);
-    });
+    // Attempt real hardware WebRTC camera first
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        state.cameraStream = stream;
+        videoEl.srcObject = stream;
+        videoEl.style.display = 'block';
+        simCanvas.style.display = 'none';
+        badgeEl.textContent = '● LIVE CAMERA — Point at Your Meal & Click Shutter';
+        return;
+      } catch (_err) {
+        // Fall through seamlessly to live interactive viewfinder canvas feed
+      }
+    }
 
-    document.getElementById('foodai-model-badge').textContent = activeData.confidence;
+    // Fallback interactive live viewfinder rendering real preloaded food frame + reticle
+    videoEl.style.display = 'none';
+    simCanvas.style.display = 'block';
+    badgeEl.textContent = '● LIVE VIEWFINDER READY — Click Shutter to Capture Meal Photo';
 
-    document.getElementById('foodai-macro-results').innerHTML = `
-      <div style="margin-top: 12px;">
-        <div style="font-size: 14px; font-weight: 800;">${activeData.title}</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
-          ${activeData.detectedItems
-            .map((item) => `<span class="history-tag" style="font-size: 11px;">${item}</span>`)
+    const preloadImg = document.getElementById('preload-paneer');
+    const ctx = simCanvas.getContext('2d');
+    let tick = 0;
+
+    function drawFrame() {
+      tick += 1;
+      const w = simCanvas.width;
+      const h = simCanvas.height;
+      ctx.fillStyle = '#14161b';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle natural handheld camera breathing motion
+      const dx = Math.sin(tick * 0.04) * 5;
+      const dy = Math.cos(tick * 0.03) * 4;
+      if (preloadImg && preloadImg.complete && preloadImg.naturalWidth > 0) {
+        ctx.drawImage(preloadImg, -14 + dx, -14 + dy, w + 28, h + 28);
+      }
+
+      // Camera focus corner brackets
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.lineWidth = 3;
+      const m = 44;
+      const len = 26;
+      // Top-left
+      ctx.beginPath();
+      ctx.moveTo(m, m + len);
+      ctx.lineTo(m, m);
+      ctx.lineTo(m + len, m);
+      ctx.stroke();
+      // Top-right
+      ctx.beginPath();
+      ctx.moveTo(w - m - len, m);
+      ctx.lineTo(w - m, m);
+      ctx.lineTo(w - m, m + len);
+      ctx.stroke();
+      // Bottom-left
+      ctx.beginPath();
+      ctx.moveTo(m, h - m - len);
+      ctx.lineTo(m, h - m);
+      ctx.lineTo(m + len, h - m);
+      ctx.stroke();
+      // Bottom-right
+      ctx.beginPath();
+      ctx.moveTo(w - m - len, h - m);
+      ctx.lineTo(w - m, h - m);
+      ctx.lineTo(w - m, h - m - len);
+      ctx.stroke();
+
+      state.simCameraAnimId = requestAnimationFrame(drawFrame);
+    }
+    drawFrame();
+  }
+
+  function captureCameraShutter() {
+    const videoEl = document.getElementById('camera-video-el');
+    const simCanvas = document.getElementById('camera-sim-canvas');
+    const snapCanvas = document.createElement('canvas');
+    snapCanvas.width = 640;
+    snapCanvas.height = 420;
+    const ctx = snapCanvas.getContext('2d');
+
+    if (state.cameraStream && videoEl.videoWidth > 0) {
+      ctx.drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
+    } else {
+      // Capture clean un-reticled meal photo from preloaded image / canvas
+      const preloadImg = document.getElementById('preload-paneer');
+      if (preloadImg && preloadImg.complete && preloadImg.naturalWidth > 0) {
+        ctx.drawImage(preloadImg, 0, 0, snapCanvas.width, snapCanvas.height);
+      } else {
+        ctx.drawImage(simCanvas, 0, 0, snapCanvas.width, snapCanvas.height);
+      }
+    }
+
+    stopCameraFeed();
+    stageImageForAnalysis(
+      snapCanvas.toDataURL('image/jpeg', 0.9),
+      'Live Camera Shutter Capture',
+      'camera_meal_capture.jpg'
+    );
+    showToast('Photo captured! Now click "Analyze Protein Intake with FudAI" to earn +50 pts.');
+  }
+
+  function stageRawPreloadedAsset(key) {
+    const map = {
+      paneer: { id: 'preload-paneer', name: 'paneer_bowl_raw.jpg', label: 'Raw Paneer Bowl Photo' },
+      thali: { id: 'preload-thali', name: 'mess_thali_raw.jpg', label: 'Raw Mess Thali Photo' },
+      egg: { id: 'preload-egg', name: 'boiled_eggs_milk_raw.jpg', label: 'Raw Boiled Eggs & Milk Photo' }
+    };
+    const item = map[key] || map.paneer;
+    const imgEl = document.getElementById(item.id);
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      ctx.drawImage(imgEl, 0, 0, 640, 480);
+    }
+    stageImageForAnalysis(canvas.toDataURL('image/jpeg', 0.9), item.label, item.name);
+    showToast(`Staged "${item.name}" (0 pts added yet — run FudAI analysis next!)`);
+  }
+
+  function stageImageForAnalysis(dataUrl, sourceLabel, fileName) {
+    state.stagedDataUrl = dataUrl;
+    state.stagedSourceLabel = sourceLabel;
+    state.stagedFileName = fileName;
+    state.lastFudaiResult = null;
+    state.fudaiPhase = 'staged';
+    renderFudaiPanel();
+  }
+
+  async function runFudaiAnalysisAndCreditPoints() {
+    if (!state.stagedDataUrl) {
+      showToast('Please click or upload a meal photo first!');
+      return;
+    }
+
+    state.fudaiPhase = 'analyzing';
+    renderFudaiPanel();
+
+    try {
+      const byokKey = document.getElementById('fudai-byok-input').value || '';
+      const result = await window.FudAIEngine.analyzeMealImage({
+        dataUrl: state.stagedDataUrl,
+        sourceLabel: state.stagedSourceLabel,
+        fileName: state.stagedFileName,
+        byokGeminiKey: byokKey
+      });
+
+      state.lastFudaiResult = result;
+      state.fudaiPhase = 'analyzed';
+
+      // STRICT GATE: Points & Day-30 continuous streak increment happen ONLY HERE,
+      // AFTER an image was clicked/uploaded AND analyzed by FudAI!
+      let newlyCredited = false;
+      if (!state.pointsCreditedToday) {
+        state.pointsCreditedToday = true;
+        state.totalPoints += 50;
+        state.continuousStreakDays = 30;
+        newlyCredited = true;
+      }
+
+      renderFudaiPanel();
+      renderRewardsPanel();
+      syncTopKPIs();
+
+      if (newlyCredited) {
+        showToast(
+          `✅ FudAI Verified ${result.entry.protein}g Protein → +50 Pts Added! 30-Day Huge Offers Unlocked!`
+        );
+      } else {
+        showToast(`FudAI Re-Analyzed Meal: ${result.entry.protein}g Protein (${result.quality.score}/100 Score)`);
+      }
+    } catch (err) {
+      state.fudaiPhase = 'staged';
+      renderFudaiPanel();
+      showToast(err.message || 'FudAI analysis failed — please retry.');
+    }
+  }
+
+  function renderFudaiPanel() {
+    const emptyBox = document.getElementById('fudai-empty-dropzone');
+    const cameraBox = document.getElementById('fudai-camera-box');
+    const stagedBox = document.getElementById('fudai-staged-box');
+    const stagedImg = document.getElementById('fudai-staged-img');
+    const stagedBadge = document.getElementById('fudai-staged-status-badge');
+    const runBtn = document.getElementById('run-fudai-analysis-btn');
+    const outputCard = document.getElementById('fudai-analysis-output-card');
+
+    // Update 3-stage pipeline steps
+    const s1 = document.getElementById('pipe-step-1');
+    const s2 = document.getElementById('pipe-step-2');
+    const s3 = document.getElementById('pipe-step-3');
+
+    s1.className = 'pipeline-step';
+    s2.className = 'pipeline-step';
+    s3.className = 'pipeline-step';
+
+    if (state.fudaiPhase === 'empty' || state.fudaiPhase === 'camera') {
+      s1.classList.add('active');
+    } else if (state.fudaiPhase === 'staged') {
+      s1.classList.add('done');
+      s2.classList.add('active');
+    } else if (state.fudaiPhase === 'analyzing') {
+      s1.classList.add('done');
+      s2.classList.add('active');
+    } else if (state.fudaiPhase === 'analyzed') {
+      s1.classList.add('done');
+      s2.classList.add('done');
+      s3.classList.add('done');
+    }
+
+    emptyBox.style.display = state.fudaiPhase === 'empty' ? 'block' : 'none';
+    cameraBox.style.display = state.fudaiPhase === 'camera' ? 'block' : 'none';
+    stagedBox.style.display =
+      state.fudaiPhase === 'staged' ||
+      state.fudaiPhase === 'analyzing' ||
+      state.fudaiPhase === 'analyzed'
+        ? 'block'
+        : 'none';
+
+    if (state.stagedDataUrl) {
+      stagedImg.src = state.stagedDataUrl;
+    }
+
+    if (state.fudaiPhase === 'staged') {
+      stagedBadge.textContent = `Staged: ${state.stagedSourceLabel} • Pending FudAI Analysis (0 Pts Added)`;
+      runBtn.disabled = false;
+      runBtn.textContent = '🔬 Analyze Protein Intake with FudAI Open Source';
+    } else if (state.fudaiPhase === 'analyzing') {
+      stagedBadge.textContent = 'FudAI Open-Source Engine Running Portion & Protein Segmentation...';
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Analyzing Meal Protein via FudAI...';
+    } else if (state.fudaiPhase === 'analyzed' && state.lastFudaiResult) {
+      stagedBadge.textContent = `✓ FudAI Verified: ${state.lastFudaiResult.entry.protein}g Protein • +50 Pts Credited`;
+      runBtn.disabled = false;
+      runBtn.textContent = '🔄 Re-Run FudAI Analysis';
+    }
+
+    // Right Output Card
+    if (state.fudaiPhase === 'empty' || state.fudaiPhase === 'camera') {
+      outputCard.innerHTML = `
+        <div class="section-head">
+          <h3>FudAI Protein Intake &amp; Points Gate</h3>
+          <span class="pill-orange">Waiting for Photo</span>
+        </div>
+        <div style="padding: 32px 18px; text-align: center; background: var(--bg-subtle); border-radius: 14px; margin-top: 12px;">
+          <div style="font-size: 28px; margin-bottom: 8px;">🔒</div>
+          <strong style="font-size: 15px; display: block; margin-bottom: 6px;">
+            Points Locked Until Meal Photo Is Uploaded &amp; Analyzed
+          </strong>
+          <p style="font-size: 13px; color: var(--text-secondary); max-width: 400px; margin: 0 auto;">
+            1. Click a live photo or upload a meal photo on the left.<br/>
+            2. FudAI open-source engine analyzes your exact <strong>protein intake (g)</strong>, calories, fats &amp; Diet Quality Score.<br/>
+            3. Only after verification are <strong>+50 NutriPoints</strong> added toward your 30-day continuous streak!
+          </p>
+        </div>
+      `;
+    } else if (state.fudaiPhase === 'staged') {
+      outputCard.innerHTML = `
+        <div class="section-head">
+          <h3>Photo Ready for FudAI Protein Analysis</h3>
+          <span class="pill-orange">0 Points Credited Yet</span>
+        </div>
+        <div style="padding: 26px 18px; background: var(--swiggy-orange-soft); border: 1.5px solid var(--swiggy-orange); border-radius: 14px; margin-top: 12px;">
+          <strong style="font-size: 15px; display: block; margin-bottom: 6px;">
+            Step 2 Required: Run FudAI Open-Source Analyzer
+          </strong>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+            Your image (<strong>${state.stagedFileName || state.stagedSourceLabel}</strong>) is uploaded. Click the green <strong>Analyze Protein Intake with FudAI Open Source</strong> button to extract protein grams and credit today’s <strong>+50 NutriPoints</strong>.
+          </p>
+          <button type="button" class="btn-green" id="side-trigger-fudai-btn" style="width: 100%;">
+            🔬 Start FudAI Protein Analysis Now
+          </button>
+        </div>
+      `;
+      document.getElementById('side-trigger-fudai-btn').onclick = runFudaiAnalysisAndCreditPoints;
+    } else if (state.fudaiPhase === 'analyzing') {
+      outputCard.innerHTML = `
+        <div class="section-head">
+          <h3>Running FudAI Open-Source Pipeline...</h3>
+          <span class="pill-green">Analyzing Pixels</span>
+        </div>
+        <div style="padding: 28px 18px; background: var(--bg-subtle); border-radius: 14px; margin-top: 12px; font-size: 13px;">
+          <p style="font-weight: 800; margin-bottom: 10px;">Executing FudAI (apoorvdarshan/fud-ai MIT) workflow:</p>
+          <div style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
+            <div>✓ Decoded meal image frame &amp; normalized colour space</div>
+            <div style="color: var(--swiggy-orange-hover); font-weight: 700;">⏳ Estimating serving grams &amp; protein share across plate components...</div>
+            <div>⋯ Computing FudAI Diet Quality Score (0–100) &amp; verifying daily streak credit</div>
+          </div>
+        </div>
+      `;
+    } else if (state.fudaiPhase === 'analyzed' && state.lastFudaiResult) {
+      const { entry, quality, provider } = state.lastFudaiResult;
+      const pctDailyGoal = Math.min(100, Math.round((entry.protein / state.proteinTarget) * 100));
+
+      outputCard.innerHTML = `
+        <div class="section-head">
+          <h3>FudAI Protein Intake Verified</h3>
+          <span class="pill-green">Diet Quality: ${quality.score}/100 (${quality.label})</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Engine: ${provider}
+        </p>
+
+        <!-- Post-Analysis Points Credit Receipt -->
+        <div style="padding: 13px 15px; border-radius: 12px; background: var(--swiggy-green-soft); border: 1.5px solid #86efac; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <strong style="font-size: 14px; color: var(--swiggy-green-dark); display: block;">
+              ✅ +50 NutriPoints Added After FudAI Protein Analysis!
+            </strong>
+            <span style="font-size: 12px; color: var(--text-secondary);">
+              30/30 Continuous Days Completed • Huge Personalised Offers Now Unlocked!
+            </span>
+          </div>
+          <button type="button" class="btn-orange" id="jump-to-huge-offers-btn" style="padding: 8px 13px; font-size: 12px;">
+            🎁 Open 30-Day Huge Offers Panel →
+          </button>
+        </div>
+
+        <div style="font-size: 15px; font-weight: 800; margin-bottom: 4px;">
+          ${entry.name}
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
+          Serving: <strong>${entry.servingUnit} (${entry.servingGrams} g)</strong> • Covers <strong>${pctDailyGoal}%</strong> of your ${state.proteinTarget}g daily protein goal
+        </div>
+
+        <div class="macro-meter-grid">
+          <div class="macro-meter-cell" style="border: 1.5px solid var(--swiggy-green);">
+            <span class="kpi-label">Protein Intake</span>
+            <strong style="font-size: 19px; color: var(--swiggy-green-dark);">${entry.protein} g</strong>
+          </div>
+          <div class="macro-meter-cell">
+            <span class="kpi-label">Calories</span>
+            <strong style="font-size: 18px;">${entry.calories}</strong>
+          </div>
+          <div class="macro-meter-cell">
+            <span class="kpi-label">Fats</span>
+            <strong style="font-size: 18px;">${entry.fat} g</strong>
+          </div>
+          <div class="macro-meter-cell">
+            <span class="kpi-label">Carbs / Fiber</span>
+            <strong style="font-size: 16px;">${entry.carbs}g / ${entry.fiber}g</strong>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px; color: var(--text-secondary);">
+            FudAI Detected Components (Grams as Source of Truth):
+          </div>
+          ${(entry.items || [])
+            .map(
+              (it) => `
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid var(--border-subtle);">
+                <span>${it.name} (${it.grams}g)</span>
+                <strong style="color: var(--swiggy-green-dark);">${it.protein} g protein</strong>
+              </div>
+            `
+            )
             .join('')}
         </div>
-      </div>
 
-      <div class="macro-meter-grid">
-        <div class="macro-meter-cell">
-          <span class="kpi-label">Protein</span>
-          <strong style="font-size: 18px; color: var(--swiggy-green-dark);">${activeData.protein} g</strong>
-        </div>
-        <div class="macro-meter-cell">
-          <span class="kpi-label">Calories</span>
-          <strong style="font-size: 18px;">${activeData.kcal}</strong>
-        </div>
-        <div class="macro-meter-cell">
-          <span class="kpi-label">Fats</span>
-          <strong style="font-size: 18px;">${activeData.fats} g</strong>
-        </div>
-        <div class="macro-meter-cell">
-          <span class="kpi-label">Carbs / Fiber</span>
-          <strong style="font-size: 16px;">${activeData.carbs}g / ${activeData.fiber}g</strong>
-        </div>
-      </div>
-    `;
+        <details>
+          <summary style="font-size: 12px; font-weight: 700; cursor: pointer; color: var(--swiggy-orange-hover);">
+            Inspect Raw FudAI FoodEntry JSON Schema
+          </summary>
+          <pre class="fudai-json-drawer">${JSON.stringify(
+            { foodEntry: entry, dietQuality: quality },
+            null,
+            2
+          )}</pre>
+        </details>
+      `;
 
-    const logBtn = document.getElementById('log-daily-photo-btn');
-    if (state.streakDays >= 30) {
-      logBtn.textContent = '✓ Today’s Meal Logged (+50 Pts Earned • 30/30 Day Streak Complete!)';
+      document.getElementById('jump-to-huge-offers-btn').onclick = () => {
+        switchTab('rewards');
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. PANEL 4: SEPARATE 30-DAY CONTINUOUS STREAK & HUGE PERSONALISED OFFERS
+  // ---------------------------------------------------------------------------
+  function renderRewardsPanel() {
+    const unlocked = state.continuousStreakDays >= 30;
+    const vaultHero = document.getElementById('rewards-vault-hero');
+
+    if (!unlocked) {
+      vaultHero.innerHTML = `
+        <div class="huge-offer-hero locked">
+          <div style="max-width: 700px;">
+            <span class="pill-orange">🔒 29 / 30 Continuous Days Uploaded</span>
+            <h2 style="font-size: 21px; font-weight: 800; margin: 6px 0 4px;">
+              1 More FudAI Photo Analysis Away from Huge 65% OFF Personalised Offers!
+            </h2>
+            <p style="font-size: 13.5px;">
+              You have uploaded and analyzed your meals for <strong>29 continuous days (1,450 NutriPoints)</strong>. Click or upload today’s meal photo in <strong>Panel 3 (FudAI)</strong> so AI verifies your protein intake, awards +50 points, and unlocks your huge month-end offers below!
+            </p>
+          </div>
+          <button type="button" class="btn-orange" id="go-upload-from-vault-btn">
+            📷 Go Click / Upload Day 30 Photo →
+          </button>
+        </div>
+      `;
+      document.getElementById('go-upload-from-vault-btn').onclick = () => switchTab('fudai');
     } else {
-      logBtn.textContent = 'Upload Today’s Meal Log (+50 Points & Complete Day 30 Streak!)';
+      vaultHero.innerHTML = `
+        <div class="huge-offer-hero unlocked">
+          <div style="max-width: 720px;">
+            <span class="mega-discount-ribbon">🎉 30 / 30 CONTINUOUS DAYS COMPLETE • 1,500 NUTRIPOINTS</span>
+            <h2 style="font-size: 22px; font-weight: 800; margin: 8px 0 4px;">
+              Huge Month-End Personalised Offers Unlocked for Aarav!
+            </h2>
+            <p style="font-size: 13.5px; color: rgba(255,255,255,0.82);">
+              Based on 30 continuous days of FudAI protein logs, AI unlocked <strong>FLAT 60%–65% OFF &amp; ₹1,600 Subscription Grants</strong> exclusively on the Paneer, Toor Dal, Boiled Egg &amp; Sprouts meals you eat daily!
+            </p>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 11px; text-transform: uppercase; color: #fde68a; font-weight: 800;">Max Personalised Savings</div>
+            <div style="font-size: 26px; font-weight: 800; color: #6ee7b7;">Up to 65% OFF</div>
+          </div>
+        </div>
+      `;
     }
 
-    // 30-Day Streak Calendar
-    const subtitleEl = document.getElementById('streak-status-subtitle');
-    if (state.streakDays >= 30) {
-      subtitleEl.innerHTML =
-        '🎉 <strong>30/30 Day Streak Completed (1,500 NutriPoints)!</strong> AI analyzed all 30 uploaded meals and unlocked your maximum <strong>35% OFF</strong> offer on your daily-eaten meal types below (plus <strong>15% OFF</strong> on other selected healthy meals).';
-    } else {
-      subtitleEl.innerHTML = `You’ve uploaded daily meal photos for <strong>${state.streakDays} consecutive days (${state.points.toLocaleString('en-IN')} pts)</strong>. Click <em>Upload Today’s Meal Log</em> on the left to hit Day 30 and unlock your month-end AI offers!`;
-    }
+    document.getElementById('continuous-days-badge').textContent =
+      `${state.continuousStreakDays} / 30 Continuous Days`;
 
+    // 30-Day Calendar Grid
     let daysHtml = '';
     for (let d = 1; d <= 30; d++) {
       let cls = 'streak-day';
       let label = `D${d}`;
-      if (d <= state.streakDays) {
+      if (d <= state.continuousStreakDays) {
         cls += d === 30 ? ' day30-unlocked' : ' logged';
         label = d === 30 ? '30★' : `✓${d}`;
-      } else if (d === state.streakDays + 1) {
+      } else {
         cls += ' today-target';
-        label = `D${d}`;
+        label = 'D30';
       }
-      daysHtml += `<div class="${cls}" title="Day ${d} (+50 pts)">${label}</div>`;
+      daysHtml += `<div class="${cls}" title="Continuous Day ${d}">${label}</div>`;
     }
     document.getElementById('streak-calendar-grid').innerHTML = daysHtml;
 
-    // Two-Tier End-of-Month AI Rewards:
-    // Tier 1 (35% OFF): Recommended ONLY on meals matching the exact food types Aarav eats daily
-    // Tier 2 (15% OFF — LESS than Tier 1): Selected general healthy meals outside his daily habit
-    const unlocked = state.streakDays >= 30;
+    const latestProteinNote = state.lastFudaiResult
+      ? `Today’s Day 30 FudAI Log: <strong>${state.lastFudaiResult.entry.name} (${state.lastFudaiResult.entry.protein}g protein)</strong>.`
+      : 'Day 30 Status: <strong>Awaiting today’s photo upload &amp; FudAI protein analysis</strong>.';
 
-    document.getElementById('streak-rewards-container').innerHTML = `
-      <div class="reward-tier-card primary-reward ${unlocked ? '' : 'locked-reward'}">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
-          <span class="pill-orange">
-            ${unlocked ? 'UNLOCKED • 35% OFF (Top Tier)' : 'Unlocks at Day 30 • 35% OFF (Top Tier)'}
-          </span>
-          <span style="font-size: 11.5px; font-weight: 800; color: var(--swiggy-green-dark);">
-            Matched to Your 30-Day Photo Diet
-          </span>
-        </div>
-        <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 4px;">
-          AI Habit-Matched Offer: 35% OFF Only on Meals You Eat Daily
-        </h4>
-        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
-          Because your 30 uploaded photos consistently feature <strong>Paneer, Toor/Moong Dal, Whole-Wheat Roti, Boiled Eggs &amp; Sprouts</strong>, AI unlocked your highest 35% discount exclusively on those meal types:
-        </p>
-
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          ${HABIT_MATCHED_REWARDS.map((item) => {
-            const finalPrice = Math.round(item.origPrice * (1 - item.discountPct / 100));
-            return `
-              <div class="restaurant-partner-row" style="margin-bottom: 0; background: #fff;">
-                <div>
-                  <strong style="font-size: 13px;">${item.name} (${item.protein}g P)</strong>
-                  <div style="font-size: 11.5px; color: var(--text-secondary);">${item.matchReason}</div>
-                </div>
-                <div style="text-align: right; flex-shrink: 0;">
-                  <div style="font-size: 13px; font-weight: 800;">
-                    <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 600;">₹${item.origPrice}</span>
-                    ₹${finalPrice}
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-orange claim-reward-btn"
-                    data-reward-id="${item.id}"
-                    data-reward-name="${item.name} (30-Day Streak 35% OFF)"
-                    data-reward-price="${finalPrice}"
-                    style="padding: 5px 10px; font-size: 11px; margin-top: 4px;"
-                    ${unlocked ? '' : 'disabled'}
-                  >
-                    ${unlocked ? 'Claim 35% Off' : 'Log Day 30 First'}
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="reward-tier-card ${unlocked ? '' : 'locked-reward'}">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
-          <span class="pill-green">
-            ${unlocked ? 'UNLOCKED • 15% OFF (Secondary Tier)' : 'Unlocks at Day 30 • 15% OFF (Secondary Tier)'}
-          </span>
-          <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">
-            Lower discount than your 35% daily-habit meals
-          </span>
-        </div>
-        <h4 style="font-size: 14.5px; font-weight: 800; margin-bottom: 4px;">
-          Selected Other Healthy Meals: 15% OFF
-        </h4>
-        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
-          Want to try something outside your usual dal-paneer-egg routine? Selected healthy catalogue items get a smaller <strong>15% discount</strong>:
-        </p>
-
-        <div style="display: flex; flex-direction: column; gap: 8px;">
-          ${GENERAL_HEALTHY_REWARDS.map((item) => {
-            const finalPrice = Math.round(item.origPrice * (1 - item.discountPct / 100));
-            return `
-              <div class="restaurant-partner-row" style="margin-bottom: 0;">
-                <div>
-                  <strong style="font-size: 13px;">${item.name} (${item.protein}g P)</strong>
-                  <div style="font-size: 11.5px; color: var(--text-muted);">${item.note}</div>
-                </div>
-                <div style="text-align: right; flex-shrink: 0;">
-                  <div style="font-size: 13px; font-weight: 800;">
-                    <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 600;">₹${item.origPrice}</span>
-                    ₹${finalPrice}
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-outline claim-reward-btn"
-                    data-reward-id="${item.id}"
-                    data-reward-name="${item.name} (Healthy Select 15% OFF)"
-                    data-reward-price="${finalPrice}"
-                    style="padding: 4px 10px; font-size: 11px; margin-top: 4px;"
-                    ${unlocked ? '' : 'disabled'}
-                  >
-                    ${unlocked ? 'Claim 15% Off' : 'Locked'}
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
+    document.getElementById('thirty-day-fingerprint-box').innerHTML = `
+      <div><strong>Continuity Rule:</strong> 0 missed days across ${state.continuousStreakDays} straight days (+50 pts/day after FudAI verification).</div>
+      <div style="margin-top: 4px; color: var(--text-secondary);">${latestProteinNote}</div>
     `;
 
-    syncTopKPIs();
+    // Personalisation Taste & Protein Fingerprint Bars
+    const habits = [
+      { label: 'Grilled Paneer & Homestyle Toor/Moong Dal', days: unlocked ? '25 / 30 days' : '24 / 29 days', pct: 83 },
+      { label: 'Boiled Farm Eggs & Chilled Toned Milk', days: unlocked ? '20 / 30 days' : '19 / 29 days', pct: 66 },
+      { label: 'Steamed Moong Sprouts & Kala Chana', days: unlocked ? '18 / 30 days' : '17 / 29 days', pct: 60 },
+      { label: '30-Day FudAI Average Protein Intake', days: '76.8 g / day avg', pct: 88 }
+    ];
+
+    document.getElementById('habit-breakdown-bars').innerHTML = habits
+      .map(
+        (h) => `
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px;">
+            <span>${h.label}</span>
+            <span style="color: var(--swiggy-green-dark);">${h.days}</span>
+          </div>
+          <div style="height: 8px; border-radius: 99px; background: var(--bg-subtle); overflow: hidden;">
+            <div style="height: 100%; width: ${h.pct}%; background: var(--swiggy-green);"></div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
+    document.getElementById('mega-tier-status-pill').textContent = unlocked
+      ? '🎉 UNLOCKED • 60%–65% OFF Active'
+      : '🔒 Complete Day 30 in Tab 3 to Unlock';
+
+    // Huge Personalised Offers Grid
+    document.getElementById('mega-personalised-offers-grid').innerHTML = MEGA_PERSONALISED_OFFERS.map(
+      (off) => `
+        <article class="mega-coupon-card ${unlocked ? '' : 'locked-card'}">
+          <div>
+            <span class="mega-discount-ribbon">${off.ribbon}</span>
+            <h4 style="font-size: 16px; font-weight: 800; margin: 10px 0 6px; line-height: 1.3;">
+              ${off.name}
+            </h4>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
+              <strong>AI Personalisation Match:</strong> ${off.why}
+            </p>
+          </div>
+          <div style="border-top: 1px dashed #fdba74; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--swiggy-green-dark);">${off.savingsLabel}</div>
+              <div style="font-size: 19px; font-weight: 800;">
+                <span style="font-size: 13px; text-decoration: line-through; color: var(--text-muted); font-weight: 600; margin-right: 6px;">₹${off.origPrice}</span>
+                ₹${off.offerPrice}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-orange claim-mega-btn"
+              data-offer-id="${off.id}"
+              data-offer-name="${off.name} (30-Day Mega Offer)"
+              data-offer-price="${off.offerPrice}"
+              ${unlocked ? '' : 'disabled'}
+            >
+              ${unlocked ? 'Claim Huge Offer' : '🔒 Upload Day 30 First'}
+            </button>
+          </div>
+        </article>
+      `
+    ).join('');
+
+    // Secondary Smaller Offers Grid (15% OFF)
+    document.getElementById('secondary-healthy-offers-grid').innerHTML =
+      SECONDARY_HEALTHY_OFFERS.map(
+        (sec) => `
+        <div class="restaurant-partner-row" style="margin-bottom: 0; ${unlocked ? '' : 'opacity: 0.6;'}">
+          <div>
+            <strong style="font-size: 13.5px;">${sec.name}</strong>
+            <div style="font-size: 12px; color: var(--text-muted);">${sec.note}</div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0;">
+            <div style="font-size: 14px; font-weight: 800;">
+              <span style="text-decoration: line-through; color: var(--text-muted); font-weight: 600; font-size: 12px;">₹${sec.origPrice}</span>
+              ₹${sec.offerPrice}
+            </div>
+            <button
+              type="button"
+              class="btn-outline claim-mega-btn"
+              data-offer-id="${sec.id}"
+              data-offer-name="${sec.name} (15% Healthy Offer)"
+              data-offer-price="${sec.offerPrice}"
+              style="padding: 5px 10px; font-size: 11px; margin-top: 4px;"
+              ${unlocked ? '' : 'disabled'}
+            >
+              ${unlocked ? 'Claim 15% Off' : 'Locked'}
+            </button>
+          </div>
+        </div>
+      `
+      ).join('');
   }
 
   // ---------------------------------------------------------------------------
-  // 7. ORDER BAG DRAWER
+  // 8. ORDER BAG DRAWER
   // ---------------------------------------------------------------------------
   function renderBag() {
     const count = state.bag.reduce((s, i) => s + i.qty, 0);
@@ -1078,7 +1400,7 @@
           <strong style="display: block; color: var(--text-primary); font-size: 15px; margin-bottom: 6px;">
             Aarav’s Bag is empty
           </strong>
-          Add recommended meals, activate your monthly subscription, share an order with friends (60% off delivery), or claim a 30-day streak reward.
+          Add recommended meals, activate your monthly subscription, share an order with friends (60% off delivery), or unlock a 30-day huge personalised offer!
         </div>
       `;
       foot.innerHTML = '';
@@ -1092,7 +1414,7 @@
           <div>
             ${item.tag ? `<span class="pill-green" style="font-size: 10px;">${item.tag}</span>` : ''}
             <div style="font-size: 13px; font-weight: 800; margin-top: 3px;">${item.name}</div>
-            <div style="font-size: 12px; color: var(--text-secondary);">₹${item.price * item.qty} (Qty: ${item.qty})</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">₹${(item.price * item.qty).toLocaleString('en-IN')} (Qty: ${item.qty})</div>
           </div>
           <button
             type="button"
@@ -1118,46 +1440,35 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 8. EVENT LISTENERS & BOOT
+  // 9. EVENT BINDINGS & INIT
   // ---------------------------------------------------------------------------
   function init() {
-    // Navigation Tabs
+    // 4-Panel Navigation
     document.querySelectorAll('.nav-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const target = tab.dataset.tab;
-        state.activeTab = target;
-        document.querySelectorAll('.nav-tab').forEach((t) =>
-          t.classList.toggle('active', t.dataset.tab === target)
-        );
-        document.querySelectorAll('.view-panel').forEach((p) =>
-          p.classList.toggle('active', p.id === `panel-${target}`)
-        );
-      });
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
 
-    // View 1: Protein Goal Slider
+    document.getElementById('header-streak-pill').addEventListener('click', () => {
+      switchTab('rewards');
+    });
+
+    // Panel 1: Protein Slider & Meal Add
     document.getElementById('protein-goal-slider').addEventListener('input', (e) => {
       state.proteinTarget = Number(e.target.value);
       renderPlanView();
+      if (state.fudaiPhase === 'analyzed') renderFudaiPanel();
     });
 
     document.getElementById('recommended-meals-grid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-add-rec]');
       if (!btn) return;
-      const meal = PROTEIN_TIERS[state.proteinTarget].meals.find(
-        (m) => m.id === btn.dataset.addRec
-      );
+      const meal = PROTEIN_TIERS[state.proteinTarget].meals.find((m) => m.id === btn.dataset.addRec);
       if (meal) {
-        addToBag({
-          id: meal.id,
-          name: meal.name,
-          price: meal.price,
-          tag: `${meal.protein}g Protein`
-        });
+        addToBag({ id: meal.id, name: meal.name, price: meal.price, tag: `${meal.protein}g Protein` });
       }
     });
 
-    // View 2: Share Order with Friends (60% OFF on Delivery Charge)
+    // Panel 2: Share Order with Friends
     document.getElementById('share-meal-selector').addEventListener('click', (e) => {
       const card = e.target.closest('[data-share-meal]');
       if (!card) return;
@@ -1177,70 +1488,83 @@
       renderShareView();
     });
 
-    // View 3: FoodAI Photo Sample & Upload + 30-Day Streak Unlock
-    document.querySelectorAll('[data-sample-photo]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activePhotoKey = btn.dataset.samplePhoto;
-        renderPhotoStreakView();
-      });
+    // Panel 3: FudAI Click Photo (Camera), Upload Photo, Drag & Drop, Analyze Gate
+    document.getElementById('open-camera-btn').addEventListener('click', startLiveCamera);
+    document.getElementById('capture-shutter-btn').addEventListener('click', captureCameraShutter);
+    document.getElementById('cancel-camera-btn').addEventListener('click', () => {
+      stopCameraFeed();
+      state.fudaiPhase = state.stagedDataUrl ? 'staged' : 'empty';
+      renderFudaiPanel();
     });
 
-    document.getElementById('daily-meal-file-input').addEventListener('change', (e) => {
+    document.getElementById('toggle-byok-btn').addEventListener('click', () => {
+      const drawer = document.getElementById('fudai-byok-drawer');
+      drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // File Upload Input
+    document.getElementById('fudai-file-upload').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      stopCameraFeed();
       const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const dataUrl = ev.target.result;
-        document.getElementById('foodai-Img-custom').src = dataUrl;
-        state.customPhotoMacros = await analyzeUploadedImageWithCanvas(dataUrl, file.name);
-        state.activePhotoKey = 'custom';
-        if (state.streakDays < 30) {
-          state.streakDays = 30;
-          state.points += 50;
-        }
-        renderPhotoStreakView();
-        showToast('FoodAI calculated macros & awarded +50 NutriPoints — 30-Day Streak Unlocked!');
+      reader.onload = (ev) => {
+        stageImageForAnalysis(ev.target.result, `Uploaded Image (${file.name})`, file.name);
+        showToast(`Uploaded "${file.name}" — now click Analyze with FudAI to check protein & earn +50 pts!`);
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('log-daily-photo-btn').addEventListener('click', () => {
-      if (state.streakDays < 30) {
-        state.streakDays = 30;
-        state.points += 50;
-        state.todayUploaded = true;
-        renderPhotoStreakView();
-        showToast('🎉 +50 NutriPoints! 30-Day Streak Complete — 35% OFF Habit-Matched Meals Unlocked!');
-      } else {
-        showToast('Today’s meal photo is already logged! Claim your 35% OFF reward on the right.');
-      }
+    // Drag & Drop support on Empty Dropzone
+    const dropzone = document.getElementById('fudai-empty-dropzone');
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        stageImageForAnalysis(ev.target.result, `Dropped Image (${file.name})`, file.name);
+        showToast(`Staged "${file.name}" — run FudAI analysis next to earn points!`);
+      };
+      reader.readAsDataURL(file);
     });
 
-    document.getElementById('reset-day29-btn').addEventListener('click', () => {
-      state.streakDays = 29;
-      state.points = 1450;
-      renderPhotoStreakView();
+    // Stage Raw Test Photos (strictly unanalyzed — 0 points added until FudAI runs!)
+    document.querySelectorAll('[data-stage-raw]').forEach((btn) => {
+      btn.addEventListener('click', () => stageRawPreloadedAsset(btn.dataset.stageRaw));
     });
 
-    document.getElementById('jump-day30-btn').addEventListener('click', () => {
-      state.streakDays = 30;
-      state.points = 1500;
-      renderPhotoStreakView();
-      showToast('Previewing Day 30 Streak Unlocked: 35% OFF daily-eaten meals vs 15% OFF other healthy meals');
+    document
+      .getElementById('run-fudai-analysis-btn')
+      .addEventListener('click', runFudaiAnalysisAndCreditPoints);
+
+    document.getElementById('clear-staged-photo-btn').addEventListener('click', () => {
+      state.stagedDataUrl = null;
+      state.lastFudaiResult = null;
+      state.fudaiPhase = 'empty';
+      document.getElementById('fudai-file-upload').value = '';
+      renderFudaiPanel();
     });
 
-    document.getElementById('streak-rewards-container').addEventListener('click', (e) => {
-      const btn = e.target.closest('.claim-reward-btn');
+    // Panel 4: Claim Huge 30-Day Personalised Offers
+    document.getElementById('panel-rewards').addEventListener('click', (e) => {
+      const btn = e.target.closest('.claim-mega-btn');
       if (!btn || btn.disabled) return;
       addToBag({
-        id: btn.dataset.rewardId,
-        name: btn.dataset.rewardName,
-        price: Number(btn.dataset.rewardPrice),
-        tag: '30-Day Streak Reward'
+        id: btn.dataset.offerId,
+        name: btn.dataset.offerName,
+        price: Number(btn.dataset.offerPrice),
+        tag: '30-Day Streak Personalised Offer'
       });
     });
 
-    // Order Bag Drawer
+    // Bag Drawer
     const openBag = () => {
       document.getElementById('drawer-backdrop').classList.add('open');
       document.getElementById('cart-drawer').classList.add('open');
@@ -1266,13 +1590,14 @@
         state.bag = [];
         renderBag();
         closeBag();
-        showToast('Order placed for Aarav Sharma (Brahmaputra Hostel B-214)!');
+        showToast('Order confirmed for Aarav Sharma (Brahmaputra Hostel B-214)!');
       }
     });
 
     renderPlanView();
     renderShareView();
-    renderPhotoStreakView();
+    renderFudaiPanel();
+    renderRewardsPanel();
     renderBag();
   }
 

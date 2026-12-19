@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swiggy NutriAI — Personalised Healthy Meal Plan &amp; FoodAI Streak</title>
+  <title>Swiggy NutriAI — Personalised Meal Plan, FudAI Protein Scanner &amp; 30-Day Huge Offers</title>
   <meta
     name="description"
-    content="Personalised Swiggy NutriAI meal recommender for Aarav Sharma featuring previous-order balanced diet baseline, live protein slider with monthly restaurant subscription & bulk savings, 60% off delivery friend-sharing, and FoodAI daily meal photo 30-day streak rewards."
+    content="Personalised Swiggy NutriAI experience for Aarav Sharma featuring previous-data Balanced Diet baseline, Protein Slider with monthly restaurant plan & bulk savings, 60% off delivery friend-sharing, FudAI open-source camera/upload protein analyzer, and a dedicated 30-day continuous streak huge offers vault."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Swiggy Personalised Consumer Top Bar (Single User: Aarav Sharma) -->
+  <!-- Swiggy Personalised Consumer Top Bar (Dedicated to Aarav Sharma) -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-cluster">
@@ -39,11 +39,16 @@
       </div>
 
       <div class="user-chip-bar">
-        <div class="streak-header-pill" id="header-streak-pill">
-          <span>🔥 29/30 Day Photo Streak</span>
+        <button
+          type="button"
+          class="streak-header-pill"
+          id="header-streak-pill"
+          title="Open Separate 30-Day Continuous Streak & Huge Offers Panel"
+        >
+          <span>🔥 29/30 Continuous Days</span>
           <span>•</span>
-          <span id="header-points-text">1,450 NutriPoints</span>
-        </div>
+          <span>1,450 NutriPoints</span>
+        </button>
 
         <div class="user-profile-pill">
           <div class="user-avatar">AS</div>
@@ -62,22 +67,22 @@
   </header>
 
   <main class="app-shell">
-    <!-- Single-User Personalised History Baseline Hero -->
+    <!-- Personalised History Hero -->
     <section class="personal-hero" aria-labelledby="hero-heading">
       <div style="max-width: 680px;">
         <span class="pill-green" id="current-diet-mode-badge">
-          Baseline from 42 Past Orders: Healthy Balanced Diet
+          Baseline from 42 Past Orders: Healthy Balanced Diet (65g P)
         </span>
         <h1 id="hero-heading" style="margin-top: 8px;">
-          Welcome back, Aarav — Your AI Healthy Meal &amp; Monthly Protein Engine
+          Welcome back, Aarav — Personalised Meals, FudAI Protein Scanner &amp; 30-Day Huge Offers
         </h1>
         <p style="font-size: 13.5px; color: var(--text-secondary);">
-          Trained on your past 90 days of orders: you regularly eat <strong>grilled paneer bowls, homestyle toor/moong dal, whole-wheat rotis, farm eggs, and sprouts</strong>, and skip heavy cream gravies on weekdays.
+          Trained on your past 90 days of orders: you regularly eat <strong>grilled paneer bowls, homestyle toor/moong dal, whole-wheat rotis, farm eggs, and sprouts</strong>.
         </p>
         <div class="history-tags">
           <span class="history-tag">✓ Top Habit: Paneer &amp; Dal Bowls (18 orders)</span>
           <span class="history-tag">✓ Morning Staple: Boiled Eggs &amp; Curd (14 orders)</span>
-          <span class="history-tag">✓ Avg Meal Window: 1:15 PM &amp; 8:45 PM</span>
+          <span class="history-tag">✓ Continuous Upload Streak: 29 Days Verified</span>
         </div>
       </div>
 
@@ -88,22 +93,22 @@
         </div>
         <div class="kpi-box">
           <span class="kpi-label">Monthly AI Savings</span>
-          <span class="kpi-val" style="color: var(--swiggy-orange-hover);" id="kpi-savings-val">₹1,980</span>
+          <span class="kpi-val" style="color: var(--swiggy-orange-hover);" id="kpi-savings-val">₹2,186</span>
         </div>
         <div class="kpi-box">
-          <span class="kpi-label">Photo Reward Status</span>
-          <span class="kpi-val" id="kpi-streak-val">1 Day to 35% Off</span>
+          <span class="kpi-label">Today’s FudAI Points</span>
+          <span class="kpi-val" id="kpi-today-pts-val">0 / +50 Pts</span>
         </div>
       </div>
     </section>
 
-    <!-- Focused Feature Navigation -->
-    <nav class="nav-tabs" aria-label="Aarav Personalised Features">
+    <!-- 4 Distinct Navigation Panels (Panel 3 = FudAI Click/Upload Analyzer, Panel 4 = Separate 30-Day Huge Offers Panel) -->
+    <nav class="nav-tabs" aria-label="Aarav Personalised Modules">
       <button type="button" class="nav-tab active" data-tab="plan" id="tab-btn-plan">
         <span class="tab-step">1</span>
         <span>
           <span class="tab-title">Balanced Diet &amp; Protein Slider</span>
-          <span class="tab-sub">Monthly AI plan, partner kitchens &amp; bulk savings</span>
+          <span class="tab-sub">Monthly AI plan, kitchens &amp; bulk savings</span>
         </span>
       </button>
 
@@ -115,20 +120,27 @@
         </span>
       </button>
 
-      <button type="button" class="nav-tab" data-tab="photo" id="tab-btn-photo">
+      <button type="button" class="nav-tab" data-tab="fudai" id="tab-btn-fudai">
         <span class="tab-step">3</span>
         <span>
-          <span class="tab-title">FoodAI Daily Meal Snap &amp; 30-Day Streak</span>
-          <span class="tab-sub">Auto macros + points + habit-matched month-end offers</span>
+          <span class="tab-title">Click / Upload Photo (FudAI)</span>
+          <span class="tab-sub">Analyze protein first → then earn +50 pts</span>
+        </span>
+      </button>
+
+      <button type="button" class="nav-tab" data-tab="rewards" id="tab-btn-rewards">
+        <span class="tab-step">4</span>
+        <span>
+          <span class="tab-title">30-Day Streak &amp; Huge Offers</span>
+          <span class="tab-sub" id="tab-rewards-sub">🔒 29/30 Continuous Days (1 upload left)</span>
         </span>
       </button>
     </nav>
 
     <!-- =================================================================== -->
-    <!-- VIEW 1: BALANCED BASELINE -> PROTEIN SLIDER -> MONTHLY PLAN & BULK  -->
+    <!-- PANEL 1: BALANCED BASELINE -> PROTEIN SLIDER -> MONTHLY PLAN & BULK -->
     <!-- =================================================================== -->
     <section class="view-panel active" id="panel-plan">
-      <!-- Interactive Protein Slider -->
       <div class="protein-slider-card">
         <div class="section-head">
           <div>
@@ -136,7 +148,7 @@
               Adjust Your Daily Protein Goal: <span style="color: var(--swiggy-orange-hover);" id="slider-protein-readout">65 g / day (Balanced Diet Baseline)</span>
             </h2>
             <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
-              Starts at your healthy Balanced Diet baseline from past data. Slide right if you want more protein — NutriAI instantly rebuilds today’s picks, your <strong>30-day monthly restaurant plan</strong>, and <strong>subscription + bulk savings</strong>.
+              Starts at your healthy Balanced Diet baseline from previous orders. Slide right if you want more protein — NutriAI rebuilds today’s options, your <strong>30-day monthly restaurant plan</strong>, and <strong>subscription + bulk savings</strong>.
             </p>
           </div>
           <span class="pill-orange" id="slider-tier-pill">Balanced Everyday Mode</span>
@@ -162,11 +174,10 @@
         </div>
       </div>
 
-      <!-- Recommended Today's Healthy Options for Aarav -->
       <div class="card" style="margin-bottom: 20px;">
         <div class="section-head">
           <h3>Recommended Healthy Options for You Today</h3>
-          <span style="font-size: 12px; font-weight: 700; color: var(--swiggy-green-dark);" id="rec-match-caption">
+          <span style="font-size: 12px; font-weight: 700; color: var(--swiggy-green-dark);">
             96% match with your past Paneer, Egg &amp; Homestyle Dal orders
           </span>
         </div>
@@ -177,56 +188,48 @@
         <div class="grid-3" id="recommended-meals-grid"></div>
       </div>
 
-      <!-- Monthly AI Plan + Partner Restaurants + Subscription/Bulk Savings -->
       <div class="grid-2">
-        <!-- Left: Monthly 30-Day Plan & Partner Restaurants Available -->
         <div class="card">
           <div class="section-head">
             <h3>AI 30-Day Monthly Plan &amp; Fulfilling Restaurants</h3>
             <span class="pill-green" id="monthly-total-protein-pill">1,950 g protein / month</span>
           </div>
           <p class="section-desc">
-            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your monthly rotation without menu fatigue:
+            Local Swiggy partner kitchens verified within 2.4 km of Brahmaputra Hostel to supply your monthly rotation:
           </p>
-
           <div id="monthly-schedule-container" style="margin-bottom: 18px;"></div>
-
           <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">
             Verified Restaurants Providing Your Monthly Plan
           </h4>
           <div id="partner-restaurants-container"></div>
         </div>
 
-        <!-- Right: Monthly Subscription & Bulk Order Savings Estimator -->
         <div class="card">
           <div class="section-head">
             <h3>AI Subscription &amp; Bulk-Order Savings</h3>
             <span class="pill-orange">Smart Wallet</span>
           </div>
           <p class="section-desc">
-            See exactly how much you save versus ordering single meals every day when you lock a monthly restaurant subscription and add bulk weekly packs:
+            Exact monthly savings versus ordering single meals every day when combining a monthly restaurant subscription and bulk weekly crates:
           </p>
-
           <div id="subscription-options-container"></div>
-
           <div class="savings-highlight-box" id="monthly-savings-summary"></div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE      -->
+    <!-- PANEL 2: SHARE ORDER WITH FRIENDS -> 60% OFF ON DELIVERY CHARGE     -->
     <!-- =================================================================== -->
     <section class="view-panel" id="panel-share">
       <div class="grid-2">
-        <!-- Left: Invite Hostel Friends & Select Shared Meals -->
         <div class="card">
           <div class="section-head">
             <h2>Share Order with Your Friends</h2>
             <span class="pill-green">60% OFF Delivery Charge</span>
           </div>
           <p class="section-desc">
-            Add 1 or more hostel friends to your order. Whenever 2 or more people order together, you immediately get <strong>60% OFF on the Delivery Charge</strong> directly on your bill.
+            Add 1 or more hostel friends to your order. Whenever 2 or more people order together, your bill applies <strong>60% OFF on the Delivery Charge</strong> directly on the original meal price + delivery.
           </p>
 
           <div style="margin-bottom: 16px;">
@@ -243,13 +246,9 @@
             <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="friends-selector-bar"></div>
           </div>
 
-          <div
-            id="shared-participants-list"
-            style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;"
-          ></div>
+          <div id="shared-participants-list" style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
 
-        <!-- Right: Clean Customer-Facing Bill Showing "60% OFF on Delivery Charge" -->
         <div class="card">
           <div class="section-head">
             <h3>Order Bill Summary</h3>
@@ -258,121 +257,235 @@
           <p class="section-desc">
             Transparent checkout breakdown — original meal price with <strong>60% off on delivery charge</strong> applied when ordering with friends.
           </p>
-
           <div id="shared-bill-receipt-box"></div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 3: FOODAI DAILY MEAL PHOTO LOGGER & 30-DAY STREAK OFFERS       -->
+    <!-- PANEL 3: CLICK OR UPLOAD PHOTO + FUDAI OPEN-SOURCE PROTEIN ANALYZER -->
+    <!--          (STRICT GATE: POINTS ADDED ONLY AFTER UPLOAD & ANALYSIS)   -->
     <!-- =================================================================== -->
-    <section class="view-panel" id="panel-photo">
+    <section class="view-panel" id="panel-fudai">
       <div class="grid-2">
-        <!-- Left: Daily Meal Photo Snap (Open-Source FoodAI Pipeline) -->
+        <!-- Left: Click Photo (Live Camera) OR Upload Photo + FudAI Trigger -->
         <div class="card">
           <div class="section-head">
-            <h2>Daily Meal Photo Macro Scanner</h2>
-            <span class="pill-green">Open-Source FoodAI Vision</span>
+            <h2>Click or Upload Today’s Meal Photo</h2>
+            <a
+              href="https://github.com/apoorvdarshan/fud-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-green"
+              style="text-decoration: none;"
+            >
+              Integrated: FudAI Open Source (MIT)
+            </a>
           </div>
           <p class="section-desc">
-            Snap or upload your daily meal photo. Our open-source <strong>Food-101 + OpenFoodFacts NutriVision</strong> pipeline automatically calculates <strong>Protein, Calories, Fats, Carbs &amp; Fiber</strong> and awards <strong>+50 NutriPoints</strong> per daily upload.
+            Points are <strong>never awarded upfront</strong>. You must first <strong>Click a Live Photo</strong> or <strong>Upload a Meal Image</strong>, and then run <strong>FudAI Open-Source Protein Analysis</strong> to verify your protein intake and earn today’s <strong>+50 NutriPoints</strong>.
           </p>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-            <button type="button" class="friend-chip invited" data-sample-photo="paneer-thali">
-              Sample 1: Paneer &amp; Dal Bowl
-            </button>
-            <button type="button" class="friend-chip" data-sample-photo="mess-thali">
-              Sample 2: Hostel Mess Thali
-            </button>
-            <button type="button" class="friend-chip" data-sample-photo="egg-breakfast">
-              Sample 3: Boiled Eggs &amp; Milk
+          <!-- 3-Stage Strict Pipeline Progress -->
+          <div class="pipeline-steps">
+            <div class="pipeline-step active" id="pipe-step-1">1. Click or Upload Photo</div>
+            <div class="pipeline-step" id="pipe-step-2">2. FudAI Protein Analysis</div>
+            <div class="pipeline-step" id="pipe-step-3">3. +50 Points Credited</div>
+          </div>
+
+          <!-- Primary Action Buttons: Click Photo (Camera) OR Upload Photo (File) -->
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <button type="button" class="btn-orange" id="open-camera-btn">
+              📷 Click Photo (Live Camera)
             </button>
 
             <label
-              for="daily-meal-file-input"
-              class="btn-orange"
-              style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;"
+              for="fudai-file-upload"
+              class="btn-green"
+              style="cursor: pointer;"
+              id="upload-photo-label"
             >
-              📷 Snap / Upload Meal Photo
+              📁 Upload Meal Photo
             </label>
             <input
               type="file"
-              id="daily-meal-file-input"
+              id="fudai-file-upload"
               accept="image/*"
               capture="environment"
               style="display: none;"
             />
+
+            <button
+              type="button"
+              id="toggle-byok-btn"
+              class="friend-chip"
+              style="margin-left: auto; font-size: 11.5px; padding: 6px 12px;"
+            >
+              ⚙️ FudAI BYOK Key (Optional)
+            </button>
           </div>
 
-          <div class="photo-preview-frame">
-            <img
-              src="./assets/paneer-power-bowl.jpg"
-              alt="Aarav's daily meal photo analyzed by FoodAI"
-              id="foodai-Img-paneer"
+          <!-- Optional FudAI BYOK Drawer (matching apoorvdarshan/fud-ai BYOK design) -->
+          <div
+            id="fudai-byok-drawer"
+            style="display: none; background: var(--bg-subtle); padding: 12px; border-radius: 12px; margin-bottom: 14px;"
+          >
+            <label for="fudai-byok-input" style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">
+              FudAI Bring-Your-Own Gemini API Key (Optional — works offline on-device without a key)
+            </label>
+            <input
+              type="password"
+              id="fudai-byok-input"
+              placeholder="AIza... (kept strictly in browser memory, never sent to Swiggy)"
+              style="width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border-strong); font-size: 12.5px;"
             />
-            <img
-              src="./assets/hostel-mess-thali.jpg"
-              alt="Hostel mess thali analyzed by FoodAI"
-              id="foodai-Img-thali"
-              style="display: none;"
-            />
-            <img
-              src="./assets/egg-milk-breakfast.jpg"
-              alt="Boiled eggs and milk breakfast analyzed by FoodAI"
-              id="foodai-Img-egg"
-              style="display: none;"
-            />
-            <img
-              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-              alt="Uploaded daily meal photo analyzed by FoodAI"
-              id="foodai-Img-custom"
-              style="display: none;"
-            />
-            <div class="foodai-overlay-badge" id="foodai-model-badge">
-              FoodAI-v2 (Food-101 + Indian Dish Weights) • 94% Confidence
+          </div>
+
+          <!-- Stage A: Empty Dropzone before any image is clicked/uploaded -->
+          <div class="upload-dropzone" id="fudai-empty-dropzone">
+            <div style="font-size: 32px; margin-bottom: 6px;">🍽️</div>
+            <strong style="font-size: 15px; display: block; margin-bottom: 4px;">
+              No Meal Photo Uploaded Yet Today (0 Points Added)
+            </strong>
+            <p style="font-size: 12.5px; color: var(--text-secondary); max-width: 440px; margin: 0 auto 14px;">
+              Use <strong>Click Photo (Live Camera)</strong> or drag &amp; drop / <strong>Upload Meal Photo</strong> above to stage your meal for FudAI protein analysis.
+            </p>
+            <div style="border-top: 1px solid var(--border-strong); padding-top: 12px; margin-top: 10px;">
+              <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">
+                Testing on a desktop without a meal photo file? Stage an unanalyzed raw test photo into the uploader:
+              </span>
+              <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;">
+                <button type="button" class="friend-chip" data-stage-raw="paneer">
+                  Stage Raw Paneer Bowl Photo
+                </button>
+                <button type="button" class="friend-chip" data-stage-raw="thali">
+                  Stage Raw Mess Thali Photo
+                </button>
+                <button type="button" class="friend-chip" data-stage-raw="egg">
+                  Stage Raw Eggs &amp; Milk Photo
+                </button>
+              </div>
             </div>
           </div>
 
-          <div id="foodai-macro-results"></div>
+          <!-- Stage B: Live Camera Viewfinder (Real WebRTC or Simulated Hostel Table Viewfinder Fallback) -->
+          <div id="fudai-camera-box" style="display: none;">
+            <div class="camera-stage-box">
+              <video id="camera-video-el" class="camera-video" autoplay playsinline muted style="display: none;"></video>
+              <canvas id="camera-sim-canvas" class="camera-sim-canvas" width="640" height="360" style="display: none;"></canvas>
+              <div class="foodai-overlay-badge" id="camera-mode-badge">
+                Live Viewfinder Ready — Align Meal Plate Inside Frame
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+              <button type="button" class="btn-orange" id="capture-shutter-btn" style="flex: 1;">
+                🔴 Click Shutter to Capture Meal Photo
+              </button>
+              <button type="button" class="friend-chip" id="cancel-camera-btn">
+                Cancel
+              </button>
+            </div>
+          </div>
 
-          <button type="button" class="btn-green" id="log-daily-photo-btn" style="width: 100%; margin-top: 8px;">
-            Upload Today’s Meal Log (+50 Points &amp; Complete Day 30 Streak!)
-          </button>
+          <!-- Stage C: Staged Image Preview + "Analyze Protein Intake with FudAI" Trigger -->
+          <div id="fudai-staged-box" style="display: none;">
+            <div class="camera-stage-box">
+              <img
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt="Staged meal photo awaiting FudAI protein analysis"
+                class="staged-meal-img"
+                id="fudai-staged-img"
+              />
+              <div class="foodai-overlay-badge" id="fudai-staged-status-badge">
+                Photo Uploaded • Pending FudAI Analysis (0 Points Added Yet)
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+              <button type="button" class="btn-green" id="run-fudai-analysis-btn" style="flex: 1;">
+                🔬 Analyze Protein Intake with FudAI Open Source
+              </button>
+              <button type="button" class="friend-chip" id="clear-staged-photo-btn">
+                Retake / Choose Another Photo
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Right: 30-Day Upload Streak & Habit-Matched vs General Healthy Offers -->
+        <!-- Right: FudAI Protein Intake Output & Strict Post-Analysis Points Receipt -->
+        <div class="card" id="fudai-analysis-output-card"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL 4: SEPARATE DEDICATED PANEL FOR 30 CONTINUOUS DAYS & HUGE     -->
+    <!--          PERSONALISED OFFERS                                        -->
+    <!-- =================================================================== -->
+    <section class="view-panel" id="panel-rewards">
+      <!-- Top Lock/Unlock Vault Banner -->
+      <div id="rewards-vault-hero"></div>
+
+      <div class="grid-2" style="margin-bottom: 20px;">
+        <!-- Left: 30-Day Continuous Upload Streak Tracker -->
         <div class="card">
           <div class="section-head">
-            <h3>30-Day Photo Streak &amp; Month-End AI Rewards</h3>
-            <div style="display: flex; gap: 6px;">
-              <button
-                type="button"
-                id="reset-day29-btn"
-                style="font-size: 11px; font-weight: 700; text-decoration: underline; color: var(--text-muted);"
-              >
-                Preview Day 29
-              </button>
-              <span style="color: var(--border-strong);">|</span>
-              <button
-                type="button"
-                id="jump-day30-btn"
-                style="font-size: 11px; font-weight: 700; text-decoration: underline; color: var(--swiggy-orange-hover);"
-              >
-                Preview Day 30 Unlocked
-              </button>
-            </div>
+            <h3>30-Day Continuous Photo Upload Tracker</h3>
+            <span class="pill-orange" id="continuous-days-badge">29 / 30 Continuous Days</span>
           </div>
-          <p class="section-desc" id="streak-status-subtitle">
-            You’ve uploaded daily meal photos for <strong>29 consecutive days (1,450 pts)</strong>. Log 1 more meal photo today to unlock your personalised 30-day month-end AI offer!
+          <p class="section-desc">
+            Uploading and analyzing at least 1 meal photo every single day without breaking continuity builds your 30-day FudAI nutrition fingerprint and unlocks massive month-end offers:
           </p>
 
           <div class="streak-calendar" id="streak-calendar-grid"></div>
 
-          <!-- Two-Tier End-of-Month AI Reward Structure -->
-          <div id="streak-rewards-container" style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;"></div>
+          <div
+            id="thirty-day-fingerprint-box"
+            style="margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: var(--bg-subtle); font-size: 12.5px;"
+          ></div>
         </div>
+
+        <!-- Right: How Your 30-Day Personalisation Shapes Huge Offers -->
+        <div class="card">
+          <div class="section-head">
+            <h3>Aarav’s 30-Day FudAI Protein &amp; Taste Profile</h3>
+            <span class="pill-green">Personalisation Engine</span>
+          </div>
+          <p class="section-desc">
+            Aggregated across your continuous daily FudAI meal analyses — used to target your biggest month-end discounts strictly onto the healthy meals you actually love eating:
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 9px;" id="habit-breakdown-bars"></div>
+        </div>
+      </div>
+
+      <!-- Huge Personalised Offers Grid (Unlocked at 30 Continuous Days) -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div>
+            <h3>Huge Month-End Personalised Offers (Matched to Your 30-Day Daily Meals)</h3>
+            <p class="section-desc" style="margin-bottom: 0;">
+              Exclusive <strong>60%–65% OFF &amp; ₹1,600 Pass Discounts</strong> unlocked after 30 continuous days of FudAI meal uploads — tailored strictly to your Paneer, Dal, Boiled Egg &amp; Sprouts habits:
+            </p>
+          </div>
+          <span class="pill-orange" id="mega-tier-status-pill">🔒 Locked (29/30 Days)</span>
+        </div>
+
+        <div class="mega-coupon-grid" id="mega-personalised-offers-grid" style="margin-top: 16px;"></div>
+      </div>
+
+      <!-- Secondary Smaller Discount on Non-Habit Healthy Meals -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>Other Selected Healthy Catalogue Offers (Smaller 15% Discount)</h3>
+            <p class="section-desc" style="margin-bottom: 0;">
+              General healthy dishes outside your daily 30-day eating pattern receive a much smaller standard discount compared to your 60%–65% personalised rewards above:
+            </p>
+          </div>
+          <span class="pill-green">Secondary Tier • 15% OFF</span>
+        </div>
+
+        <div class="grid-equal" id="secondary-healthy-offers-grid" style="margin-top: 12px;"></div>
       </div>
     </section>
   </main>
@@ -383,7 +496,7 @@
     <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
       <div>
         <h3 style="font-size: 17px; font-weight: 800;">Aarav’s Swiggy Bag</h3>
-        <span style="font-size: 12px; color: var(--text-secondary);">Personalised macros, subscriptions &amp; shared orders</span>
+        <span style="font-size: 12px; color: var(--text-secondary);">Personalised plans, shared orders &amp; 30-day mega offers</span>
       </div>
       <button type="button" id="close-cart-btn" style="font-size: 19px; font-weight: 800; color: var(--text-secondary); padding: 4px 8px;">✕</button>
     </div>
@@ -393,10 +506,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Hidden Preloaded Assets so Canvas & Meal Tiers Render with Zero Network Delay -->
   <div style="display: none;" aria-hidden="true">
-    <img src="./assets/sprouts-chaat-bowl.jpg" alt="" />
+    <img id="preload-paneer" src="./assets/paneer-power-bowl.jpg" alt="" />
+    <img id="preload-thali" src="./assets/hostel-mess-thali.jpg" alt="" />
+    <img id="preload-egg" src="./assets/egg-milk-breakfast.jpg" alt="" />
+    <img id="preload-sprouts" src="./assets/sprouts-chaat-bowl.jpg" alt="" />
   </div>
 
+  <script src="./fudai-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

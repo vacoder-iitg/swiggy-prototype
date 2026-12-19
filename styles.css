@@ -817,3 +817,141 @@ img {
     grid-template-columns: 1fr;
   }
 }
+/* Additional Styles for FudAI Camera/Upload Gate & Separate 30-Day Huge Offers Panel */
+.upload-dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  padding: 28px 20px;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.upload-dropzone.dragover {
+  border-color: var(--swiggy-orange);
+  background: var(--swiggy-orange-soft);
+}
+
+.camera-stage-box {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #101216;
+  border: 1.5px solid var(--border-strong);
+}
+
+.camera-video,
+.camera-sim-canvas,
+.staged-meal-img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.pipeline-step {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pipeline-step.active {
+  border-color: var(--swiggy-orange);
+  background: var(--swiggy-orange-soft);
+  color: var(--swiggy-orange-hover);
+}
+
+.pipeline-step.done {
+  border-color: #9be5c8;
+  background: var(--swiggy-green-soft);
+  color: var(--swiggy-green-dark);
+}
+
+.fudai-json-drawer {
+  background: #17191f;
+  color: #d1fae5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+
+.huge-offer-hero {
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.huge-offer-hero.locked {
+  background: var(--amber-soft);
+  border: 1.5px solid #f59e0b;
+  color: #78350f;
+}
+
+.huge-offer-hero.unlocked {
+  background: var(--bg-charcoal);
+  border: 2px solid var(--swiggy-orange);
+  color: #ffffff;
+}
+
+.mega-coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.mega-coupon-card {
+  position: relative;
+  border: 2px solid var(--swiggy-orange);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  background: #fffaf5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mega-coupon-card.locked-card {
+  opacity: 0.58;
+  filter: grayscale(0.25);
+}
+
+.mega-discount-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--swiggy-orange);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 860px) {
+  .pipeline-steps,
+  .mega-coupon-grid {
+    grid-template-columns: 1fr;
+  }
+}
