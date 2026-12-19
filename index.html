@@ -355,14 +355,17 @@
                 Testing on a desktop without a meal photo file? Stage an unanalyzed raw test photo into the uploader:
               </span>
               <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;">
-                <button type="button" class="friend-chip" data-stage-raw="paneer">
-                  Stage Raw Paneer Bowl Photo
-                </button>
                 <button type="button" class="friend-chip" data-stage-raw="thali">
-                  Stage Raw Mess Thali Photo
+                  Stage Mess Thali Photo
                 </button>
                 <button type="button" class="friend-chip" data-stage-raw="egg">
-                  Stage Raw Eggs &amp; Milk Photo
+                  Stage Boiled Eggs &amp; Milk
+                </button>
+                <button type="button" class="friend-chip" data-stage-raw="sprouts">
+                  Stage Moong Sprouts Chaat
+                </button>
+                <button type="button" class="friend-chip" data-stage-raw="paneer">
+                  Stage Grilled Paneer Bowl
                 </button>
               </div>
             </div>
@@ -377,6 +380,13 @@
                 Live Viewfinder Ready — Align Meal Plate Inside Frame
               </div>
             </div>
+            <div id="sim-camera-scene-bar" style="display: none; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px;">
+              <span style="color: var(--text-muted); font-weight: 700;">No webcam detected — Simulated table meal:</span>
+              <button type="button" class="friend-chip" data-sim-scene="thali" style="padding: 4px 10px; font-size: 11px;">Mess Thali</button>
+              <button type="button" class="friend-chip" data-sim-scene="egg" style="padding: 4px 10px; font-size: 11px;">Eggs &amp; Milk</button>
+              <button type="button" class="friend-chip" data-sim-scene="sprouts" style="padding: 4px 10px; font-size: 11px;">Sprouts Chaat</button>
+              <button type="button" class="friend-chip" data-sim-scene="paneer" style="padding: 4px 10px; font-size: 11px;">Paneer Bowl</button>
+            </div>
             <div style="display: flex; gap: 10px; margin-top: 10px;">
               <button type="button" class="btn-orange" id="capture-shutter-btn" style="flex: 1;">
                 🔴 Click Shutter to Capture Meal Photo
@@ -387,7 +397,7 @@
             </div>
           </div>
 
-          <!-- Stage C: Staged Image Preview + "Analyze Protein Intake with FudAI" Trigger -->
+          <!-- Stage C: Staged Image Preview + Optional Meal Note + "Analyze Protein Intake with FudAI" Trigger -->
           <div id="fudai-staged-box" style="display: none;">
             <div class="camera-stage-box">
               <img
@@ -399,6 +409,18 @@
               <div class="foodai-overlay-badge" id="fudai-staged-status-badge">
                 Photo Uploaded • Pending FudAI Analysis (0 Points Added Yet)
               </div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label for="fudai-meal-note-input" style="font-size: 11.5px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 4px;">
+                Optional FudAI Meal Note (leave blank for pure image detection, or type e.g. "chicken biryani", "idli sambar", "2 aloo parathas"):
+              </label>
+              <input
+                type="text"
+                id="fudai-meal-note-input"
+                placeholder="Auto-detect purely from photo pixels (or describe dish / grams here)..."
+                style="width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border-strong); font-size: 12.5px;"
+              />
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">

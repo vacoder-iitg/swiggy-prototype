@@ -14,9 +14,10 @@ Working interactive prototype built specifically for **Aarav Sharma (Brahmaputra
 
 3. **Click or Upload Meal Photo + FudAI Open-Source Protein Analyzer ([`fudai-engine.js`](./fudai-engine.js))**
    - Integrates the open-source **Fud AI** nutrition contract ([`apoorvdarshan/fud-ai`](https://github.com/apoorvdarshan/fud-ai), MIT License):
-     - **Click Photo (Live Camera)**: WebRTC camera capture with interactive canvas viewfinder fallback.
-     - **Upload Meal Photo**: File picker + drag-and-drop image upload.
-     - **FudAI Protein Analysis**: Computes `FoodEntry` macros (grams as source of truth, **Protein Intake**, Calories, Fats, Carbs, Fiber) + Fud AI's `Diet Quality Score (0–100)`, with optional BYOK Gemini multimodal key support.
+     - **Click Photo (Live Camera)**: WebRTC camera capture with multi-scene simulated table viewfinder fallback when no webcam is attached.
+     - **Upload Meal Photo**: File picker + drag-and-drop image upload + optional FudAI meal note input.
+     - **Image-Dependent Multi-Dish Classification**: Extracts a `96×96` center-plate HSV colour histogram, stainless-steel rim ratio, and spatial edge-texture density (enhanced automatically with TensorFlow.js `MobileNetV2` when reachable, or live **BYOK Gemini 2.5 Flash** multimodal vision when an API key is provided) to rank an **18-dish Indian & common food database** (IFCT / OpenFoodFacts) and scale portion weight by plate coverage.
+     - **Review & Edit Before Logging**: Displays top-4 visual candidate chips with confidence %, a full 18-dish selector, and a live gram-weight adjuster that recalculates `FoodEntry` macros and Fud AI's `Diet Quality Score (0–100)` without double-crediting daily points.
    - **Strict Points Gate**: Starts at `0 / +50 Pts` today (`29/30 Continuous Days`). Points (`+50 NutriPoints`) and the `30/30` streak completion are credited **only after** a meal image has been clicked/uploaded **and** analyzed by FudAI.
 
 4. **Separate 30-Day Continuous Streak & Huge Personalised Offers Panel**

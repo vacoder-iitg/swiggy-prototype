@@ -412,6 +412,7 @@
 
     cameraStream: null,
     simCameraAnimId: null,
+    simCameraSceneKey: 'thali',
     bag: []
   };
 
@@ -824,6 +825,21 @@
     }
   }
 
+  const SIM_SCENE_MAP = {
+    thali: { id: 'preload-thali', label: 'Simulated Camera (Mess Thali)' },
+    egg: { id: 'preload-egg', label: 'Simulated Camera (Eggs & Milk)' },
+    sprouts: { id: 'preload-sprouts', label: 'Simulated Camera (Sprouts Chaat)' },
+    paneer: { id: 'preload-paneer', label: 'Simulated Camera (Paneer Bowl)' }
+  };
+
+  function syncSimSceneChips() {
+    document.querySelectorAll('[data-sim-scene]').forEach((btn) => {
+      const active = btn.dataset.simScene === state.simCameraSceneKey;
+      btn.style.borderColor = active ? 'var(--swiggy-orange)' : '';
+      btn.style.background = active ? 'var(--swiggy-orange-soft)' : '';
+    });
+  }
+
   async function startLiveCamera() {
     stopCameraFeed();
     state.fudaiPhase = 'camera';
@@ -832,6 +848,7 @@
     const videoEl = document.getElementById('camera-video-el');
     const simCanvas = document.getElementById('camera-sim-canvas');
     const badgeEl = document.getElementById('camera-mode-badge');
+    const sceneBar = document.getElementById('sim-camera-scene-bar');
 
     // Attempt real hardware WebRTC camera first
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -844,6 +861,7 @@
         videoEl.srcObject = stream;
         videoEl.style.display = 'block';
         simCanvas.style.display = 'none';
+        if (sceneBar) sceneBar.style.display = 'none';
         badgeEl.textContent = '● LIVE CAMERA — Point at Your Meal & Click Shutter';
         return;
       } catch (_err) {
@@ -851,12 +869,15 @@
       }
     }
 
-    // Fallback interactive live viewfinder rendering real preloaded food frame + reticle
+    // Fallback interactive viewfinder when no hardware camera is attached
     videoEl.style.display = 'none';
     simCanvas.style.display = 'block';
-    badgeEl.textContent = '● LIVE VIEWFINDER READY — Click Shutter to Capture Meal Photo';
+    if (sceneBar) {
+      sceneBar.style.display = 'flex';
+      syncSimSceneChips();
+    }
+    badgeEl.textContent = '● SIMULATED VIEWFINDER (No Webcam) — Pick Table Meal Below & Click Shutter';
 
-    const preloadImg = document.getElementById('preload-paneer');
     const ctx = simCanvas.getContext('2d');
     let tick = 0;
 
@@ -867,7 +888,8 @@
       ctx.fillStyle = '#14161b';
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle natural handheld camera breathing motion
+      const scene = SIM_SCENE_MAP[state.simCameraSceneKey] || SIM_SCENE_MAP.thali;
+      const preloadImg = document.getElementById(scene.id);
       const dx = Math.sin(tick * 0.04) * 5;
       const dy = Math.cos(tick * 0.03) * 4;
       if (preloadImg && preloadImg.complete && preloadImg.naturalWidth > 0) {
@@ -879,25 +901,21 @@
       ctx.lineWidth = 3;
       const m = 44;
       const len = 26;
-      // Top-left
       ctx.beginPath();
       ctx.moveTo(m, m + len);
       ctx.lineTo(m, m);
       ctx.lineTo(m + len, m);
       ctx.stroke();
-      // Top-right
       ctx.beginPath();
       ctx.moveTo(w - m - len, m);
       ctx.lineTo(w - m, m);
       ctx.lineTo(w - m, m + len);
       ctx.stroke();
-      // Bottom-left
       ctx.beginPath();
       ctx.moveTo(m, h - m - len);
       ctx.lineTo(m, h - m);
       ctx.lineTo(m + len, h - m);
       ctx.stroke();
-      // Bottom-right
       ctx.beginPath();
       ctx.moveTo(w - m - len, h - m);
       ctx.lineTo(w - m, h - m);
@@ -917,11 +935,13 @@
     snapCanvas.height = 420;
     const ctx = snapCanvas.getContext('2d');
 
+    let sourceLabel = 'Live Camera Shutter Capture';
     if (state.cameraStream && videoEl.videoWidth > 0) {
       ctx.drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
     } else {
-      // Capture clean un-reticled meal photo from preloaded image / canvas
-      const preloadImg = document.getElementById('preload-paneer');
+      const scene = SIM_SCENE_MAP[state.simCameraSceneKey] || SIM_SCENE_MAP.thali;
+      sourceLabel = scene.label;
+      const preloadImg = document.getElementById(scene.id);
       if (preloadImg && preloadImg.complete && preloadImg.naturalWidth > 0) {
         ctx.drawImage(preloadImg, 0, 0, snapCanvas.width, snapCanvas.height);
       } else {
@@ -930,21 +950,25 @@
     }
 
     stopCameraFeed();
+    // Neutral filename so classification comes strictly from pixel analysis!
     stageImageForAnalysis(
       snapCanvas.toDataURL('image/jpeg', 0.9),
-      'Live Camera Shutter Capture',
-      'camera_meal_capture.jpg'
+      sourceLabel,
+      'camera_capture.jpg'
     );
     showToast('Photo captured! Now click "Analyze Protein Intake with FudAI" to earn +50 pts.');
   }
 
   function stageRawPreloadedAsset(key) {
+    // Deliberately use neutral filenames (sample_photo_1.jpg etc.) so FudAIEngine classifies
+    // from actual pixel HSV/texture signatures rather than filename regex cheats!
     const map = {
-      paneer: { id: 'preload-paneer', name: 'paneer_bowl_raw.jpg', label: 'Raw Paneer Bowl Photo' },
-      thali: { id: 'preload-thali', name: 'mess_thali_raw.jpg', label: 'Raw Mess Thali Photo' },
-      egg: { id: 'preload-egg', name: 'boiled_eggs_milk_raw.jpg', label: 'Raw Boiled Eggs & Milk Photo' }
+      thali: { id: 'preload-thali', name: 'sample_photo_1.jpg', label: 'Test Photo #1 (Mess Thali)' },
+      egg: { id: 'preload-egg', name: 'sample_photo_2.jpg', label: 'Test Photo #2 (Boiled Eggs & Milk)' },
+      sprouts: { id: 'preload-sprouts', name: 'sample_photo_3.jpg', label: 'Test Photo #3 (Sprouts Chaat)' },
+      paneer: { id: 'preload-paneer', name: 'sample_photo_4.jpg', label: 'Test Photo #4 (Paneer Bowl)' }
     };
-    const item = map[key] || map.paneer;
+    const item = map[key] || map.thali;
     const imgEl = document.getElementById(item.id);
     const canvas = document.createElement('canvas');
     canvas.width = 640;
@@ -954,7 +978,7 @@
       ctx.drawImage(imgEl, 0, 0, 640, 480);
     }
     stageImageForAnalysis(canvas.toDataURL('image/jpeg', 0.9), item.label, item.name);
-    showToast(`Staged "${item.name}" (0 pts added yet — run FudAI analysis next!)`);
+    showToast(`Staged "${item.label}" (0 pts added yet — run FudAI analysis next!)`);
   }
 
   function stageImageForAnalysis(dataUrl, sourceLabel, fileName) {
@@ -963,7 +987,25 @@
     state.stagedFileName = fileName;
     state.lastFudaiResult = null;
     state.fudaiPhase = 'staged';
+    const noteEl = document.getElementById('fudai-meal-note-input');
+    if (noteEl) noteEl.value = '';
     renderFudaiPanel();
+  }
+
+  function applyDishCorrectionOrPortion(dishId, customGrams) {
+    if (!state.lastFudaiResult || !window.FudAIEngine.buildEntryFromDb) return;
+    const updated = window.FudAIEngine.buildEntryFromDb(dishId, customGrams);
+    state.lastFudaiResult = {
+      ...state.lastFudaiResult,
+      entry: updated.entry,
+      quality: updated.quality,
+      habitTags: updated.habitTags,
+      confidence: 100,
+      provider: 'FudAI User-Confirmed Dish & Gram Calibration (IFCT / OpenFoodFacts)'
+    };
+    renderFudaiPanel();
+    renderRewardsPanel();
+    showToast(`Updated to "${updated.entry.name}" (${updated.entry.servingGrams}g → ${updated.entry.protein}g protein)`);
   }
 
   async function runFudaiAnalysisAndCreditPoints() {
@@ -977,10 +1019,14 @@
 
     try {
       const byokKey = document.getElementById('fudai-byok-input').value || '';
+      const mealNoteEl = document.getElementById('fudai-meal-note-input');
+      const mealDescription = mealNoteEl ? mealNoteEl.value || '' : '';
+
       const result = await window.FudAIEngine.analyzeMealImage({
         dataUrl: state.stagedDataUrl,
         sourceLabel: state.stagedSourceLabel,
         fileName: state.stagedFileName,
+        mealDescription,
         byokGeminiKey: byokKey
       });
 
@@ -1003,10 +1049,10 @@
 
       if (newlyCredited) {
         showToast(
-          `✅ FudAI Verified ${result.entry.protein}g Protein → +50 Pts Added! 30-Day Huge Offers Unlocked!`
+          `✅ FudAI Detected "${result.entry.name}" (${result.entry.protein}g Protein) → +50 Pts Added!`
         );
       } else {
-        showToast(`FudAI Re-Analyzed Meal: ${result.entry.protein}g Protein (${result.quality.score}/100 Score)`);
+        showToast(`FudAI Analyzed: ${result.entry.name} • ${result.entry.protein}g Protein`);
       }
     } catch (err) {
       state.fudaiPhase = 'staged';
@@ -1065,7 +1111,7 @@
       runBtn.disabled = false;
       runBtn.textContent = '🔬 Analyze Protein Intake with FudAI Open Source';
     } else if (state.fudaiPhase === 'analyzing') {
-      stagedBadge.textContent = 'FudAI Open-Source Engine Running Portion & Protein Segmentation...';
+      stagedBadge.textContent = 'FudAI Extracting HSV Plate Histogram, Texture & Portion Grams...';
       runBtn.disabled = true;
       runBtn.textContent = '⏳ Analyzing Meal Protein via FudAI...';
     } else if (state.fudaiPhase === 'analyzed' && state.lastFudaiResult) {
@@ -1086,9 +1132,9 @@
           <strong style="font-size: 15px; display: block; margin-bottom: 6px;">
             Points Locked Until Meal Photo Is Uploaded &amp; Analyzed
           </strong>
-          <p style="font-size: 13px; color: var(--text-secondary); max-width: 400px; margin: 0 auto;">
-            1. Click a live photo or upload a meal photo on the left.<br/>
-            2. FudAI open-source engine analyzes your exact <strong>protein intake (g)</strong>, calories, fats &amp; Diet Quality Score.<br/>
+          <p style="font-size: 13px; color: var(--text-secondary); max-width: 420px; margin: 0 auto;">
+            1. Click a live photo or upload any meal photo on the left.<br/>
+            2. FudAI analyzes the actual image pixels (or BYOK Gemini Vision / optional meal note) across 18 Indian &amp; common dishes.<br/>
             3. Only after verification are <strong>+50 NutriPoints</strong> added toward your 30-day continuous streak!
           </p>
         </div>
@@ -1104,7 +1150,7 @@
             Step 2 Required: Run FudAI Open-Source Analyzer
           </strong>
           <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
-            Your image (<strong>${state.stagedFileName || state.stagedSourceLabel}</strong>) is uploaded. Click the green <strong>Analyze Protein Intake with FudAI Open Source</strong> button to extract protein grams and credit today’s <strong>+50 NutriPoints</strong>.
+            Your image (<strong>${state.stagedFileName || state.stagedSourceLabel}</strong>) is staged. You can optionally add a short meal note on the left (or paste a BYOK Gemini key for full LLM vision), then click below to extract protein grams and credit today’s <strong>+50 NutriPoints</strong>.
           </p>
           <button type="button" class="btn-green" id="side-trigger-fudai-btn" style="width: 100%;">
             🔬 Start FudAI Protein Analysis Now
@@ -1116,46 +1162,52 @@
       outputCard.innerHTML = `
         <div class="section-head">
           <h3>Running FudAI Open-Source Pipeline...</h3>
-          <span class="pill-green">Analyzing Pixels</span>
+          <span class="pill-green">Analyzing Image Pixels</span>
         </div>
         <div style="padding: 28px 18px; background: var(--bg-subtle); border-radius: 14px; margin-top: 12px; font-size: 13px;">
           <p style="font-weight: 800; margin-bottom: 10px;">Executing FudAI (apoorvdarshan/fud-ai MIT) workflow:</p>
           <div style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
-            <div>✓ Decoded meal image frame &amp; normalized colour space</div>
-            <div style="color: var(--swiggy-orange-hover); font-weight: 700;">⏳ Estimating serving grams &amp; protein share across plate components...</div>
+            <div>✓ Extracted 96×96 center-plate HSV colour histogram, rim &amp; texture features</div>
+            <div style="color: var(--swiggy-orange-hover); font-weight: 700;">⏳ Ranking 18 IFCT / OpenFoodFacts dishes &amp; scaling portion weight...</div>
             <div>⋯ Computing FudAI Diet Quality Score (0–100) &amp; verifying daily streak credit</div>
           </div>
         </div>
       `;
     } else if (state.fudaiPhase === 'analyzed' && state.lastFudaiResult) {
-      const { entry, quality, provider } = state.lastFudaiResult;
+      const { entry, quality, provider, confidence, alternatives = [], byokWarning } = state.lastFudaiResult;
       const pctDailyGoal = Math.min(100, Math.round((entry.protein / state.proteinTarget) * 100));
+      const catalog = window.FudAIEngine.listCatalogDishes ? window.FudAIEngine.listCatalogDishes() : [];
 
       outputCard.innerHTML = `
         <div class="section-head">
           <h3>FudAI Protein Intake Verified</h3>
           <span class="pill-green">Diet Quality: ${quality.score}/100 (${quality.label})</span>
         </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-          Engine: ${provider}
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px;">
+          Engine: ${provider}${confidence ? ` • Match Confidence: <strong>${confidence}%</strong>` : ''}
         </p>
+        ${
+          byokWarning
+            ? `<div style="font-size: 11.5px; padding: 8px 10px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; margin-bottom: 10px;">⚠️ ${byokWarning}</div>`
+            : ''
+        }
 
         <!-- Post-Analysis Points Credit Receipt -->
-        <div style="padding: 13px 15px; border-radius: 12px; background: var(--swiggy-green-soft); border: 1.5px solid #86efac; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div style="padding: 12px 14px; border-radius: 12px; background: var(--swiggy-green-soft); border: 1.5px solid #86efac; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div>
-            <strong style="font-size: 14px; color: var(--swiggy-green-dark); display: block;">
+            <strong style="font-size: 13.5px; color: var(--swiggy-green-dark); display: block;">
               ✅ +50 NutriPoints Added After FudAI Protein Analysis!
             </strong>
-            <span style="font-size: 12px; color: var(--text-secondary);">
+            <span style="font-size: 11.5px; color: var(--text-secondary);">
               30/30 Continuous Days Completed • Huge Personalised Offers Now Unlocked!
             </span>
           </div>
-          <button type="button" class="btn-orange" id="jump-to-huge-offers-btn" style="padding: 8px 13px; font-size: 12px;">
-            🎁 Open 30-Day Huge Offers Panel →
+          <button type="button" class="btn-orange" id="jump-to-huge-offers-btn" style="padding: 7px 12px; font-size: 12px;">
+            🎁 Open 30-Day Huge Offers →
           </button>
         </div>
 
-        <div style="font-size: 15px; font-weight: 800; margin-bottom: 4px;">
+        <div style="font-size: 15px; font-weight: 800; margin-bottom: 3px;" id="detected-dish-heading">
           ${entry.name}
         </div>
         <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
@@ -1178,6 +1230,61 @@
           <div class="macro-meter-cell">
             <span class="kpi-label">Carbs / Fiber</span>
             <strong style="font-size: 16px;">${entry.carbs}g / ${entry.fiber}g</strong>
+          </div>
+        </div>
+
+        <!-- FudAI Review & Dish / Portion Correction Bar (mirrors Fud AI's edit-before-log UX) -->
+        <div style="padding: 10px 12px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); margin-bottom: 12px;">
+          <div style="font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 6px;">
+            🔍 Top Visual Matches — Not exact? Click to switch dish or adjust portion grams:
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+            ${alternatives
+              .slice(0, 4)
+              .map(
+                (alt) => `
+                <button
+                  type="button"
+                  class="friend-chip fudai-alt-dish-chip"
+                  data-dish-id="${alt.dishId}"
+                  style="font-size: 11px; padding: 4px 9px; ${
+                    entry.dishId === alt.dishId
+                      ? 'border-color: var(--swiggy-green); background: var(--swiggy-green-soft); font-weight: 800;'
+                      : ''
+                  }"
+                >
+                  ${alt.shortLabel} (${alt.confidence}%)
+                </button>
+              `
+              )
+              .join('')}
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select
+              id="fudai-dish-override-select"
+              aria-label="Choose exact dish from 18-dish IFCT catalog"
+              style="flex: 1; min-width: 180px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 12px; background: #fff;"
+            >
+              ${catalog
+                .map(
+                  (d) =>
+                    `<option value="${d.id}" ${entry.dishId === d.id ? 'selected' : ''}>${d.shortLabel} — ${d.protein}g P / ${d.calories} kcal</option>`
+                )
+                .join('')}
+            </select>
+            <div style="display: flex; align-items: center; gap: 5px; font-size: 11.5px;">
+              <label for="fudai-grams-input" style="font-weight: 700;">Portion:</label>
+              <input
+                type="number"
+                id="fudai-grams-input"
+                min="80"
+                max="1500"
+                step="20"
+                value="${entry.servingGrams}"
+                style="width: 72px; padding: 5px 7px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 12px;"
+              />
+              <span>g</span>
+            </div>
           </div>
         </div>
 
@@ -1212,6 +1319,29 @@
       document.getElementById('jump-to-huge-offers-btn').onclick = () => {
         switchTab('rewards');
       };
+
+      outputCard.querySelectorAll('.fudai-alt-dish-chip').forEach((chip) => {
+        chip.onclick = () => {
+          const id = chip.dataset.dishId;
+          const catItem = catalog.find((c) => c.id === id);
+          applyDishCorrectionOrPortion(id, catItem ? catItem.defaultGrams : undefined);
+        };
+      });
+
+      const selectEl = document.getElementById('fudai-dish-override-select');
+      const gramsEl = document.getElementById('fudai-grams-input');
+      if (selectEl) {
+        selectEl.onchange = () => {
+          const chosen = catalog.find((c) => c.id === selectEl.value);
+          applyDishCorrectionOrPortion(selectEl.value, chosen ? chosen.defaultGrams : undefined);
+        };
+      }
+      if (gramsEl) {
+        gramsEl.onchange = () => {
+          const activeId = (selectEl && selectEl.value) || entry.dishId || 'mess_thali';
+          applyDishCorrectionOrPortion(activeId, Number(gramsEl.value));
+        };
+      }
     }
   }
 
@@ -1495,6 +1625,13 @@
       stopCameraFeed();
       state.fudaiPhase = state.stagedDataUrl ? 'staged' : 'empty';
       renderFudaiPanel();
+    });
+
+    document.querySelectorAll('[data-sim-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.simCameraSceneKey = btn.dataset.simScene;
+        syncSimSceneChips();
+      });
     });
 
     document.getElementById('toggle-byok-btn').addEventListener('click', () => {
