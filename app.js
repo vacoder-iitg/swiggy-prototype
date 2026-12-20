@@ -1074,6 +1074,12 @@
     if (found) found.qty += 1;
     else state.bag.push({ ...item, qty: 1 });
     renderBag();
+    if (window.SwiggyBgMCP) {
+      const isIm = String(item.tag || '').toLowerCase().includes('instamart');
+      const payload = state.bag.map((b) => ({ id: b.id, name: b.name, price: b.price, qty: b.qty }));
+      if (isIm) window.SwiggyBgMCP.updateInstamartCart(payload);
+      else window.SwiggyBgMCP.updateFoodCart(payload);
+    }
     showToast(`Added "${item.name}" (₹${item.price}) to Aarav’s Bag`);
   }
 
@@ -2259,6 +2265,26 @@
           </div>
         </div>
 
+        <!-- Swiggy Instamart Quick Add-On (Auto-searched in background via Swiggy Instamart) -->
+        <div id="fudai-instamart-addon-box" style="margin: 10px 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg-subtle); border: 1px dashed var(--swiggy-green); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="font-size: 12px;">
+            <strong style="color: var(--swiggy-green-dark); display: block;">Fix Nutrition Gap with Swiggy Instamart</strong>
+            <span id="fudai-instamart-addon-text" style="color: var(--text-secondary);">
+              ${entry.protein < 30 ? 'Amul Masti Dahi / Curd (200g, +8g P) • ₹25 • 11 mins' : 'Fresh Green Moong Sprouts (250g, +18g P) • ₹42 • 12 mins'}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="btn-outline"
+            id="fudai-instamart-add-btn"
+            data-im-name="${entry.protein < 30 ? 'Amul Masti Dahi / Curd (200g)' : 'Fresh Green Moong Sprouts (250g)'}"
+            data-im-price="${entry.protein < 30 ? 25 : 42}"
+            style="font-size: 11.5px; padding: 6px 10px;"
+          >
+            + Add from Instamart
+          </button>
+        </div>
+
         <!-- FudAI Review & Dish / Portion Correction Bar (mirrors Fud AI's edit-before-log UX) -->
         <div style="padding: 10px 12px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); margin-bottom: 12px;">
           <div style="font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 6px;">
@@ -3052,6 +3078,116 @@
       });
     }
 
+    // Silent Background Swiggy MCP Product & Restaurant Auto-Search (Zero UI buttons)
+    async function hydrateInstamartEssentials() {
+      const grid = document.getElementById('instamart-essentials-grid');
+      if (!grid || !window.SwiggyBgMCP) return;
+      const query = state.dietMode === 'nonveg' ? 'milk eggs sprouts almonds fruit' : 'milk curd sprouts almonds fruit';
+      const data = await window.SwiggyBgMCP.searchInstamartProducts(query, state.dietMode);
+      const products = (data && Array.isArray(data.products) ? data.products : []).slice(0, 4);
+      if (!products.length) return;
+      grid.innerHTML = products
+        .map(
+          (p) => `
+          <div class="restaurant-partner-row" style="margin-bottom: 0;">
+            <div>
+              <strong style="font-size: 13.5px;">${p.name}</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">${p.protein}g Protein • ${p.kcal} kcal • ${p.eta}</div>
+            </div>
+            <div style="text-align: right; flex-shrink: 0;">
+              <div style="font-size: 14px; font-weight: 800;">₹${p.price}</div>
+              <button
+                type="button"
+                class="btn-outline add-instamart-btn"
+                data-im-id="${p.id}"
+                data-im-name="${p.name}"
+                data-im-price="${p.price}"
+                style="padding: 5px 10px; font-size: 11px; margin-top: 4px;"
+              >
+                + Add
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function hydrateBackgroundSwiggyData() {
+      if (!window.SwiggyBgMCP) return;
+      // 1. Resolve delivery address & past order profile silently
+      const [addrData, restData] = await Promise.all([
+        window.SwiggyBgMCP.getAddresses(),
+        window.SwiggyBgMCP.searchRestaurants({ dietMode: state.dietMode })
+      ]);
+      window.SwiggyBgMCP.getFoodOrders();
+
+      if (addrData && Array.isArray(addrData.addresses) && addrData.addresses[0]) {
+        const locEl = document.querySelector('.swiggy-loc-addr');
+        if (locEl) locEl.textContent = addrData.addresses[0].addressLine;
+      }
+
+      if (restData && Array.isArray(restData.restaurants) && restData.restaurants.length) {
+        SWIGGY_HOME_RESTAURANTS.length = 0;
+        restData.restaurants.forEach((r) => SWIGGY_HOME_RESTAURANTS.push(r));
+        renderSwiggyHome();
+      }
+
+      await hydrateInstamartEssentials();
+    }
+
+    // Bind Instamart Essentials "+ Add" buttons
+    const imGridEl = document.getElementById('instamart-essentials-grid');
+    if (imGridEl) {
+      imGridEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.add-instamart-btn');
+        if (!btn) return;
+        addToBag({
+          id: btn.dataset.imId,
+          name: btn.dataset.imName,
+          price: Number(btn.dataset.imPrice),
+          tag: 'Swiggy Instamart'
+        });
+      });
+    }
+
+    // Bind FudAI Instamart gap-fix "+ Add from Instamart" button
+    document.getElementById('panel-fudai').addEventListener('click', async (e) => {
+      const btn = e.target.closest('#fudai-instamart-add-btn');
+      if (!btn) return;
+      if (window.SwiggyBgMCP) {
+        const data = await window.SwiggyBgMCP.searchInstamartProducts(btn.dataset.imName, state.dietMode);
+        const top = data && data.products && data.products[0];
+        if (top) {
+          addToBag({ id: top.id, name: top.name, price: top.price, tag: 'Swiggy Instamart' });
+          return;
+        }
+      }
+      addToBag({
+        id: `im-gap-${Date.now()}`,
+        name: btn.dataset.imName,
+        price: Number(btn.dataset.imPrice),
+        tag: 'Swiggy Instamart'
+      });
+    });
+
+    // Refresh Instamart essentials silently whenever Veg/Non-Veg mode changes
+    document.querySelectorAll('[data-diet-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hydrateInstamartEssentials();
+        if (window.SwiggyBgMCP) {
+          window.SwiggyBgMCP.searchRestaurants({ dietMode: state.dietMode, vegOnly: state.dietMode === 'veg' });
+        }
+      });
+    });
+
+    // Silently place order via Swiggy Food MCP when user clicks Confirm Order
+    document.getElementById('cart-footer').addEventListener('click', (e) => {
+      if (e.target.closest('#checkout-bag-btn') && window.SwiggyBgMCP) {
+        window.SwiggyBgMCP.placeFoodOrder({ addressId: 'addr_iitg_brahma_b214', confirmedByUser: true });
+      }
+    });
+
     renderSwiggyHome();
     renderPlanView();
     renderShareView();
@@ -3059,6 +3195,7 @@
     renderRewardsPanel();
     renderBag();
     setAppView('home'); // Start on authentic Swiggy UI; Student NutriAI opens when selected in top bar
+    hydrateBackgroundSwiggyData();
   }
 
   init();
