@@ -25,11 +25,27 @@ Working interactive Swiggy prototype featuring the authentic Swiggy Home UI, **L
    - Runs silently in the background using Aarav's daily logged meals (seeded history + live FudAI uploads) and active Veg/Non-Veg preference to automatically find the **best nearby restaurant** serving each daily meal or similar dish.
    - **Progressive Auto-Discount Schedule**: Applies **65% OFF** during the first 30 days of uploading, then automatically transitions to **40% OFF**, **38% OFF**, **36% OFF**, etc. in subsequent 30-day cycles, while keeping general healthy catalogue offers at a strictly lower tier.
 
+## Swiggy MCP Integration (`server.js` + `swiggy-mcp-client.js`)
+
+Connects directly to Swiggy's official Streamable HTTP MCP servers (`POST https://mcp.swiggy.com/food` and `POST https://mcp.swiggy.com/im`) using JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) with **OAuth 2.1 + PKCE (S256) + Dynamic Client Registration** on `http://localhost:8080`, plus a built-in **Swiggy MCP Sandbox Mode** returning the exact `{ result: { structuredContent: { success, data }, content } }` contract so the prototype works end-to-end with zero setup.
+
+| User Journey Step | Swiggy MCP Server & Tools Used |
+| --- | --- |
+| **1. Onboarding & Baseline** | `food:get_addresses` (resolve hostel address) + `food:get_food_orders` (analyze past orders) |
+| **2. Veg/Non-Veg & Sliders** | `food:search_restaurants` + `food:search_menu` (match open kitchens & estimate dish protein/calories) |
+| **3. Custom Weekly / Friday Plans** | `im:search_products` (bulk weekly milk/nuts/fruit/egg crates) + AI auto-reduced subscription pricing |
+| **4. FudAI Meal Photo Gap-Fix** | `im:search_products` → `im:update_cart` (1-click Instamart curd/sprouts add-on to fix protein gaps) |
+| **5. 30-Day Streak & Share Offers** | `food:fetch_food_coupons` → `food:apply_food_coupon` (65% → 40% → 38% streak offers & 60% off delivery share) |
+| **6. Checkout & Tracking** | `food:update_food_cart` → explicit user confirmation → `food:place_food_order` |
+
+Click **`⚡ Swiggy MCP`** in the top navbar at any time to connect via live **Swiggy OAuth 2.1**, run a 1-click **Full MCP Journey**, or inspect live JSON-RPC `structuredContent` traces.
+
 ## Running Locally
 
 ```bash
 npm run dev
-# or: python3 -m http.server 8080
+# Starts Node.js Swiggy MCP Bridge + Frontend at http://localhost:8080
 ```
 
 Open `http://localhost:8080` in your browser.
+

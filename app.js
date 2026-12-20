@@ -1074,6 +1074,12 @@
     if (found) found.qty += 1;
     else state.bag.push({ ...item, qty: 1 });
     renderBag();
+    if (window.SwiggyMCP) {
+      const isIm = String(item.tag || '').toLowerCase().includes('instamart');
+      const payload = state.bag.map((b) => ({ id: b.id, name: b.name, price: b.price, qty: b.qty }));
+      if (isIm) window.SwiggyMCP.updateInstamartCart(payload);
+      else window.SwiggyMCP.updateFoodCart(payload);
+    }
     showToast(`Added "${item.name}" (₹${item.price}) to Aarav’s Bag`);
   }
 
@@ -2259,6 +2265,27 @@
           </div>
         </div>
 
+        <!-- Swiggy Instamart MCP Gap-Fix Add-On -->
+        <div style="margin: 10px 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg-subtle); border: 1px dashed var(--swiggy-green); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="font-size: 12px;">
+            <strong style="color: var(--swiggy-green-dark); display: block;">⚡ Fix Nutrition Gap via Swiggy Instamart MCP</strong>
+            <span style="color: var(--text-secondary);">
+              ${entry.protein < 30 ? 'Add Amul Masti Curd (200g, +8g P) — ₹25 in 11 mins' : 'Add Fresh Moong Sprouts Pack (250g, +18g P) — ₹42 in 12 mins'}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="btn-outline"
+            id="fudai-instamart-mcp-btn"
+            data-im-query="${entry.protein < 30 ? 'curd dahi' : 'moong sprouts'}"
+            data-im-name="${entry.protein < 30 ? 'Amul Masti Curd Pouch (200g)' : 'Fresh Green Moong Sprouts (250g)'}"
+            data-im-price="${entry.protein < 30 ? 25 : 42}"
+            style="font-size: 11.5px; padding: 6px 10px;"
+          >
+            + Add via Instamart MCP
+          </button>
+        </div>
+
         <!-- FudAI Review & Dish / Portion Correction Bar (mirrors Fud AI's edit-before-log UX) -->
         <div style="padding: 10px 12px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); margin-bottom: 12px;">
           <div style="font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 6px;">
@@ -3051,6 +3078,167 @@
         }
       });
     }
+
+    // Swiggy MCP Integration: Drawer, OAuth 2.1 PKCE, Full Journey & Live Tool Trace
+    function initSwiggyMcpIntegration() {
+      if (!window.SwiggyMCP) return;
+      const openMcp = () => {
+        document.getElementById('mcp-drawer-backdrop').classList.add('open');
+        document.getElementById('mcp-drawer').classList.add('open');
+      };
+      const closeMcp = () => {
+        document.getElementById('mcp-drawer-backdrop').classList.remove('open');
+        document.getElementById('mcp-drawer').classList.remove('open');
+      };
+
+      const openBtn = document.getElementById('open-mcp-drawer-btn');
+      const closeBtn = document.getElementById('close-mcp-btn');
+      const backdrop = document.getElementById('mcp-drawer-backdrop');
+      if (openBtn) openBtn.addEventListener('click', openMcp);
+      if (closeBtn) closeBtn.addEventListener('click', closeMcp);
+      if (backdrop) backdrop.addEventListener('click', closeMcp);
+
+      const renderMcpTrace = (snap) => {
+        const countEl = document.getElementById('mcp-call-count');
+        const traceCountEl = document.getElementById('mcp-trace-count');
+        const modePill = document.getElementById('mcp-mode-pill');
+        const listEl = document.getElementById('mcp-trace-list');
+        if (countEl) countEl.textContent = String(snap.callCount);
+        if (traceCountEl) traceCountEl.textContent = String(snap.callCount);
+        if (modePill) {
+          modePill.textContent = snap.liveAuthenticated ? 'Live Swiggy OAuth' : 'Sandbox MCP';
+        }
+        if (!listEl) return;
+        if (!snap.trace.length) {
+          listEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 10px 0;">Open Student NutriAI or click "Run Full MCP Journey" to see live Swiggy Food &amp; Instamart MCP tool calls.</div>`;
+          return;
+        }
+        listEl.innerHTML = snap.trace
+          .map(
+            (t) => `
+            <div class="mcp-trace-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+                <span class="mcp-tool-chip ${t.server === 'im' ? 'im' : ''}">${t.server}:${t.tool}</span>
+                <span style="font-size: 10.5px; color: var(--text-muted);">${t.at} • ${t.latencyMs}ms • ${t.mode}</span>
+              </div>
+              <div style="font-weight: 600; color: var(--text-primary);">${t.summary}</div>
+              <details style="margin-top: 4px;">
+                <summary style="cursor: pointer; font-size: 11px; color: var(--swiggy-orange-hover); font-weight: 700;">View JSON-RPC structuredContent</summary>
+                <pre class="mcp-trace-pre">${JSON.stringify(t.structuredContent, null, 2)}</pre>
+              </details>
+            </div>
+          `
+          )
+          .join('');
+      };
+
+      window.SwiggyMCP.subscribe(renderMcpTrace);
+      window.SwiggyMCP.refreshStatus();
+
+      // Auto-run initial Swiggy MCP bootstrap when user enters Student NutriAI
+      let bootstrappedMcp = false;
+      const runOnboardingMcp = async () => {
+        if (bootstrappedMcp) return;
+        bootstrappedMcp = true;
+        await window.SwiggyMCP.getAddresses();
+        await window.SwiggyMCP.getFoodOrders();
+        await window.SwiggyMCP.searchRestaurants({ dietMode: state.dietMode, query: 'high protein balanced meal' });
+      };
+
+      const navNutri = document.getElementById('nav-student-nutriai-btn');
+      if (navNutri) navNutri.addEventListener('click', runOnboardingMcp);
+
+      // Diet mode change -> search live restaurants & menus via Food MCP
+      document.querySelectorAll('[data-diet-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.SwiggyMCP.searchRestaurants({ dietMode: state.dietMode, vegOnly: state.dietMode === 'veg' });
+          window.SwiggyMCP.searchMenu({ dietMode: state.dietMode, query: state.dietMode === 'veg' ? 'paneer dal protein' : 'grilled chicken egg' });
+        });
+      });
+
+      // FudAI Panel 3 -> 1-click Swiggy Instamart MCP gap-fix add-on
+      document.getElementById('panel-fudai').addEventListener('click', async (e) => {
+        const imBtn = e.target.closest('#fudai-instamart-mcp-btn');
+        if (!imBtn) return;
+        await window.SwiggyMCP.searchInstamartProducts(imBtn.dataset.imQuery || 'curd');
+        addToBag({
+          id: `im-gap-${Date.now()}`,
+          name: imBtn.dataset.imName,
+          price: Number(imBtn.dataset.imPrice),
+          tag: 'Swiggy Instamart MCP'
+        });
+      });
+
+      // Panel 4 -> Claiming daily-meal streak offer calls fetch_food_coupons & apply_food_coupon
+      document.getElementById('panel-rewards').addEventListener('click', (e) => {
+        const claimBtn = e.target.closest('.claim-mega-btn');
+        if (!claimBtn || claimBtn.disabled) return;
+        const sch = getStreakDiscountSchedule(state.totalUploadDays);
+        window.SwiggyMCP.fetchFoodCoupons({ streakPct: sch.activePct });
+        window.SwiggyMCP.applyFoodCoupon({ couponCode: `NUTRISTREAK${sch.activePct}` });
+      });
+
+      // Checkout Confirmation -> calls place_food_order after explicit user confirmation
+      document.getElementById('cart-footer').addEventListener('click', (e) => {
+        if (e.target.closest('#checkout-bag-btn')) {
+          window.SwiggyMCP.placeFoodOrder({ addressId: 'addr_iitg_brahma_b214', confirmedByUser: true });
+        }
+      });
+
+      // OAuth 2.1 PKCE Connect Button
+      const oauthBtn = document.getElementById('mcp-oauth-btn');
+      const authFeedback = document.getElementById('mcp-auth-feedback');
+      if (oauthBtn) {
+        oauthBtn.addEventListener('click', async () => {
+          authFeedback.textContent = 'Starting Swiggy OAuth 2.1 + PKCE discovery...';
+          try {
+            const res = await window.SwiggyMCP.startOAuth();
+            if (res.ok && res.authorizationUrl) {
+              authFeedback.innerHTML = `Opening Swiggy OAuth login… <a href="${res.authorizationUrl}" target="_blank" rel="noopener" style="color: var(--swiggy-orange); font-weight: 700;">Continue to Swiggy Login</a>`;
+              window.open(res.authorizationUrl, '_blank', 'noopener');
+            } else {
+              authFeedback.textContent = res.error || 'Running in Sandbox MCP Mode (same JSON-RPC contract).';
+            }
+          } catch (err) {
+            authFeedback.textContent = `Sandbox MCP Mode active (${err.message}).`;
+          }
+        });
+      }
+
+      // Direct Bearer Token Connect Button
+      const tokBtn = document.getElementById('mcp-connect-token-btn');
+      const tokInput = document.getElementById('mcp-token-input');
+      if (tokBtn && tokInput) {
+        tokBtn.addEventListener('click', async () => {
+          if (!tokInput.value.trim()) {
+            authFeedback.textContent = 'Paste a Swiggy MCP OAuth Bearer token first.';
+            return;
+          }
+          authFeedback.textContent = 'Connecting to mcp.swiggy.com/food & /im...';
+          const res = await window.SwiggyMCP.connectWithToken(tokInput.value.trim());
+          authFeedback.textContent = res.ok
+            ? '✅ Connected to Live Swiggy MCP (Food & Instamart)!'
+            : res.error || 'Connection failed — Sandbox MCP remains active.';
+        });
+      }
+
+      // 1-Click Full Swiggy MCP End-to-End Journey Button
+      const journeyBtn = document.getElementById('mcp-run-journey-btn');
+      if (journeyBtn) {
+        journeyBtn.addEventListener('click', async () => {
+          authFeedback.textContent = 'Running end-to-end Swiggy Food + Instamart MCP flow...';
+          await window.SwiggyMCP.getAddresses();
+          await window.SwiggyMCP.getFoodOrders();
+          await window.SwiggyMCP.searchRestaurants({ dietMode: state.dietMode, vegOnly: state.dietMode === 'veg' });
+          await window.SwiggyMCP.searchMenu({ dietMode: state.dietMode, query: 'high protein balanced bowl' });
+          await window.SwiggyMCP.searchInstamartProducts('curd milk sprouts');
+          await window.SwiggyMCP.fetchFoodCoupons({ streakPct: getStreakDiscountSchedule(state.totalUploadDays).activePct });
+          authFeedback.textContent = '✅ Completed 6 Swiggy Food & Instamart MCP tool calls! Inspect JSON-RPC trace below.';
+        });
+      }
+    }
+
+    initSwiggyMcpIntegration();
 
     renderSwiggyHome();
     renderPlanView();
