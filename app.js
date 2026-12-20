@@ -762,7 +762,8 @@
     currentRecommendedMeals: [],
     planPreset: 'monthly', // 'monthly' | 'alternate' | 'friday_night' | 'custom'
     customDays: ['Mon', 'Wed', 'Fri', 'Sun'],
-    customSlot: 'full', // 'full' | 'lunch' | 'dinner'
+    selectedMeals: { breakfast: true, lunch: true, dinner: true },
+    mealTimes: { breakfast: '08:30', lunch: '13:00', dinner: '20:30' },
     useMonthlySub: true,
     useBulkOrder: true,
     selectedAaravShareMealId: 'sm-1',
@@ -1092,17 +1093,43 @@
     showToast(`Added "${item.name}" (₹${item.price}) to Aarav’s Bag`);
   }
 
+  function formatTime12h(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+    const [hRaw, mRaw] = hhmm.split(':').map(Number);
+    const suffix = hRaw >= 12 ? 'PM' : 'AM';
+    const h12 = hRaw % 12 || 12;
+    return `${h12}:${String(mRaw).padStart(2, '0')} ${suffix}`;
+  }
+
   function getActivePlanScheduleMeta() {
     const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const MEAL_SHARES = { breakfast: 0.26, lunch: 0.39, dinner: 0.35 };
+    const sel = state.selectedMeals || { breakfast: true, lunch: true, dinner: true };
+    const activeKeys = ['breakfast', 'lunch', 'dinner'].filter((k) => sel[k]);
+    if (!activeKeys.length) activeKeys.push('lunch');
+    const skippedKeys = ['breakfast', 'lunch', 'dinner'].filter((k) => !activeKeys.includes(k));
+    const slotMult = activeKeys.reduce((s, k) => s + MEAL_SHARES[k], 0);
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const activeNames = activeKeys.map(cap);
+    const skippedNames = skippedKeys.map(cap);
+    const slotLabel =
+      activeKeys.length === 3
+        ? 'Breakfast + Lunch + Dinner'
+        : `${activeNames.join(' + ')}${skippedNames.length ? ` (${skippedNames.join(' & ')} Skipped)` : ''}`;
+
     if (state.planPreset === 'monthly') {
       return {
-        presetLabel: 'Monthly Full Plan (All 30 Days)',
+        presetLabel: 'Monthly Plan (All 30 Days)',
         shortTag: '30 Days / Month',
         days: ALL_DAYS,
         daysPerMonth: 30,
-        slot: 'full',
-        slotLabel: 'Full Day (B + L + D)',
-        slotMult: 1.0,
+        activeKeys,
+        skippedKeys,
+        activeNames,
+        skippedNames,
+        slotLabel,
+        slotMult,
+        mealShares: MEAL_SHARES,
         aiSubPct: 20,
         aiSubReason: 'AI auto-reduces 20% for 30-day continuous subscription'
       };
@@ -1113,14 +1140,13 @@
         shortTag: '4 Days / Week (16d/mo)',
         days: ['Mon', 'Wed', 'Fri', 'Sun'],
         daysPerMonth: 16,
-        slot: state.customSlot,
-        slotLabel:
-          state.customSlot === 'lunch'
-            ? 'Lunch Only'
-            : state.customSlot === 'dinner'
-              ? 'Dinner Only'
-              : 'Full Day (B + L + D)',
-        slotMult: state.customSlot === 'full' ? 1.0 : 0.42,
+        activeKeys,
+        skippedKeys,
+        activeNames,
+        skippedNames,
+        slotLabel,
+        slotMult,
+        mealShares: MEAL_SHARES,
         aiSubPct: 16,
         aiSubReason: 'AI auto-reduces 16% for recurring alternate-day subscription'
       };
@@ -1128,32 +1154,35 @@
     if (state.planPreset === 'friday_night') {
       return {
         presetLabel: 'Every Friday Night Plan (4 Fridays / Month)',
-        shortTag: 'Every Fri Dinner (4x/mo)',
+        shortTag: 'Every Fri (4x/mo)',
         days: ['Fri'],
         daysPerMonth: 4,
-        slot: 'dinner',
-        slotLabel: 'Friday Night Dinner Drop',
-        slotMult: 0.48,
+        activeKeys,
+        skippedKeys,
+        activeNames,
+        skippedNames,
+        slotLabel,
+        slotMult,
+        mealShares: MEAL_SHARES,
         aiSubPct: 14,
         aiSubReason: 'AI auto-reduces 14% + zero delivery for recurring Friday Night subscription'
       };
     }
     const chosen = state.customDays.length ? state.customDays : ['Mon', 'Wed', 'Fri'];
     const daysPerMonth = Math.min(30, chosen.length * 4);
-    const aiSubPct = Math.min(20, 11 + chosen.length); // 12% for 1d/wk up to 18% for 7d/wk
+    const aiSubPct = Math.min(20, 11 + chosen.length);
     return {
       presetLabel: `Custom Weekly Plan (${chosen.join(', ')})`,
       shortTag: `${chosen.length} Days/Wk (${daysPerMonth}d/mo)`,
       days: chosen,
       daysPerMonth,
-      slot: state.customSlot,
-      slotLabel:
-        state.customSlot === 'lunch'
-          ? 'Lunch Only'
-          : state.customSlot === 'dinner'
-            ? 'Dinner Only'
-            : 'Full Day (B + L + D)',
-      slotMult: state.customSlot === 'full' ? 1.0 : 0.42,
+      activeKeys,
+      skippedKeys,
+      activeNames,
+      skippedNames,
+      slotLabel,
+      slotMult,
+      mealShares: MEAL_SHARES,
       aiSubPct,
       aiSubReason: `AI auto-reduces ${aiSubPct}% based on your ${chosen.length} days/week recurring subscription`
     };
@@ -1164,8 +1193,15 @@
     const fullDailyCost = state.currentRecommendedMeals.length
       ? Math.round(state.currentRecommendedMeals.reduce((s, m) => s + m.price, 0) * 0.68)
       : 265;
-    const perDeliveryCost = Math.round(fullDailyCost * meta.slotMult);
+    const perMealDaily = {
+      breakfast: Math.round(fullDailyCost * meta.mealShares.breakfast),
+      lunch: Math.round(fullDailyCost * meta.mealShares.lunch),
+      dinner: Math.round(fullDailyCost * meta.mealShares.dinner)
+    };
+    const fullDayMonthly = fullDailyCost * meta.daysPerMonth;
+    const perDeliveryCost = meta.activeKeys.reduce((s, k) => s + perMealDaily[k], 0);
     const regularMonthly = perDeliveryCost * meta.daysPerMonth;
+    const skippedMealsCut = Math.max(0, fullDayMonthly - regularMonthly);
     const subDiscount = state.useMonthlySub ? Math.round(regularMonthly * (meta.aiSubPct / 100)) : 0;
     const bulkPct = state.planPreset === 'friday_night' ? 0.08 : 0.11;
     const bulkDiscount = state.useBulkOrder ? Math.round(regularMonthly * bulkPct) : 0;
@@ -1174,6 +1210,10 @@
     const netWeekly = Math.round(netMonthly / 4);
     return {
       meta,
+      fullDailyCost,
+      perMealDaily,
+      fullDayMonthly,
+      skippedMealsCut,
       dailySingleCost: perDeliveryCost,
       regularMonthly,
       subDiscount,
@@ -1389,9 +1429,21 @@
       )
       .join('');
 
-    // 5. Dynamic Schedule aligned with active Plan Preset (Monthly / Alternate Days / Every Friday Night / Custom)
+    // 5. Dynamic Schedule aligned with active Plan Preset, Selected Meals (B/L/D) & Daily Delivery Times
     const savingsData = calculateMonthlySavingsNumbers();
-    const { meta, regularMonthly, subDiscount, bulkDiscount, bulkPct, totalSaved, netMonthly, netWeekly } = savingsData;
+    const {
+      meta,
+      perMealDaily,
+      fullDayMonthly,
+      skippedMealsCut,
+      regularMonthly,
+      subDiscount,
+      bulkDiscount,
+      bulkPct,
+      totalSaved,
+      netMonthly,
+      netWeekly
+    } = savingsData;
 
     const bMeal = recommended.find((x) => x.slotLabel === 'Breakfast') || recommended[1];
     const lMeal = recommended.find((x) => x.slotLabel === 'Lunch') || recommended[0];
@@ -1401,57 +1453,35 @@
     if (planHeadEl) planHeadEl.textContent = `AI ${meta.presetLabel}`;
     const planDescEl = document.getElementById('plan-schedule-desc');
     if (planDescEl) {
-      planDescEl.textContent = `Active cadence: ${meta.days.join(', ')} • ${meta.slotLabel} — fulfilled automatically by verified kitchens within 2.4 km:`;
+      planDescEl.textContent = `Active cadence: ${meta.days.join(', ')} • ${meta.slotLabel} — delivered at your chosen daily times:`;
     }
     document.getElementById('monthly-total-protein-pill').textContent =
       `${Math.round(state.proteinTarget * meta.slotMult * meta.daysPerMonth).toLocaleString('en-IN')} g protein / mo`;
     const aiAutoPill = document.getElementById('ai-auto-off-pill');
     if (aiAutoPill) aiAutoPill.textContent = `AI Auto-Reduces ${meta.aiSubPct}% OFF`;
 
-    const dynamicSchedule =
-      meta.slot === 'dinner'
-        ? [
-            {
-              slot: state.planPreset === 'friday_night' ? 'Every Fri Night (4x/mo)' : `${meta.days.join('/')} Dinner`,
-              plan: dMeal.name,
-              macro: `${dMeal.protein}g P • ${dMeal.kcal} kcal`
-            },
-            {
-              slot: 'AI Auto-Perk',
-              plan: 'Priority Hot-Box Delivery + Zero Surge on Friday/Evening Drops',
-              macro: `Auto −${meta.aiSubPct}%`
-            }
-          ]
-        : meta.slot === 'lunch'
-          ? [
-              {
-                slot: `${meta.days.join('/')} Lunch`,
-                plan: lMeal.name,
-                macro: `${lMeal.protein}g P • ${lMeal.kcal} kcal`
-              },
-              {
-                slot: 'AI Auto-Perk',
-                plan: 'Scheduled 12:45 PM Hostel Gate Drop + Free Curd/Salad Balance',
-                macro: `Auto −${meta.aiSubPct}%`
-              }
-            ]
-          : [
-              {
-                slot: `Breakfast (${meta.shortTag})`,
-                plan: bMeal.name,
-                macro: `${bMeal.protein}g P • ${bMeal.kcal} kcal`
-              },
-              {
-                slot: `Lunch (${meta.shortTag})`,
-                plan: lMeal.name,
-                macro: `${lMeal.protein}g P • ${lMeal.kcal} kcal`
-              },
-              {
-                slot: `Dinner (${meta.shortTag})`,
-                plan: dMeal.name,
-                macro: `${dMeal.protein}g P • ${dMeal.kcal} kcal`
-              }
-            ];
+    const mealLookup = {
+      breakfast: { label: 'Breakfast', meal: bMeal },
+      lunch: { label: 'Lunch', meal: lMeal },
+      dinner: { label: 'Dinner', meal: dMeal }
+    };
+
+    const dynamicSchedule = meta.activeKeys.map((k) => {
+      const mObj = mealLookup[k];
+      return {
+        slot: `${mObj.label} • ${formatTime12h(state.mealTimes[k])}`,
+        plan: mObj.meal.name,
+        macro: `${mObj.meal.protein}g P • ₹${perMealDaily[k]}/day`
+      };
+    });
+
+    if (meta.skippedNames.length) {
+      dynamicSchedule.push({
+        slot: `Skipped (${meta.skippedNames.join(', ')})`,
+        plan: `Excluded from your plan — price automatically cut by ₹${skippedMealsCut.toLocaleString('en-IN')}/month`,
+        macro: `−₹${skippedMealsCut.toLocaleString('en-IN')} cut`
+      });
+    }
 
     document.getElementById('monthly-schedule-container').innerHTML = dynamicSchedule
       .map(
@@ -1482,7 +1512,7 @@
       `
     ).join('');
 
-    // 6. Customisable Plan Builder (Monthly / Alternate Days / Every Friday Night / Custom) + AI Auto-Subscription Savings
+    // 6. Customisable Plan Builder (Presets + Days + Breakfast/Lunch/Dinner Toggles & Daily Delivery Times)
     const presets = [
       { id: 'monthly', label: 'Monthly (All 30d)', sub: '20% AI Off' },
       { id: 'alternate', label: 'Weekly Alternate Days', sub: 'Mon/Wed/Fri/Sun • 16% Off' },
@@ -1492,7 +1522,12 @@
 
     const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const showDayPicker = state.planPreset === 'custom' || state.planPreset === 'alternate';
-    const showSlotPicker = state.planPreset !== 'monthly' && state.planPreset !== 'friday_night';
+
+    const mealControls = [
+      { key: 'breakfast', label: 'Breakfast', icon: '🌅' },
+      { key: 'lunch', label: 'Lunch', icon: '☀️' },
+      { key: 'dinner', label: 'Dinner', icon: '🌙' }
+    ];
 
     const builderEl = document.getElementById('custom-plan-builder');
     if (builderEl) {
@@ -1522,35 +1557,51 @@
         `
             : ''
         }
-        ${
-          showSlotPicker
-            ? `
-          <div class="custom-slot-strip">
-            <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 4px;">Meal Slot:</span>
-            ${[
-              ['full', 'Full Day'],
-              ['lunch', 'Lunch Only'],
-              ['dinner', 'Dinner Only']
-            ]
-              .map(
-                ([k, lbl]) =>
-                  `<button type="button" class="slot-chip-btn ${state.customSlot === k ? 'active' : ''}" data-custom-slot="${k}">${lbl}</button>`
-              )
+        <div class="meal-time-box">
+          <div style="font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 6px;">
+            Customise Meals &amp; Daily Delivery Time (Uncheck any meal to skip &amp; cut its price):
+          </div>
+          <div class="meal-time-grid">
+            ${mealControls
+              .map((mc) => {
+                const on = Boolean(state.selectedMeals[mc.key]);
+                const cost = perMealDaily[mc.key];
+                return `
+                  <div class="meal-time-row ${on ? 'active' : 'skipped'}">
+                    <button type="button" class="meal-toggle-chip ${on ? 'active' : ''}" data-meal-toggle="${mc.key}">
+                      <span>${on ? '✓' : '✕'} ${mc.icon} ${mc.label}</span>
+                    </button>
+                    <div class="meal-time-right">
+                      <input
+                        type="time"
+                        class="meal-time-input"
+                        data-meal-time="${mc.key}"
+                        value="${state.mealTimes[mc.key]}"
+                        aria-label="${mc.label} daily delivery time"
+                        ${on ? '' : 'disabled'}
+                      />
+                      <span class="meal-cost-pill ${on ? '' : 'cut'}">
+                        ${on ? `₹${cost}/day` : `Skipped (−₹${cost}/d)`}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              })
               .join('')}
           </div>
-        `
-            : ''
-        }
+        </div>
       `;
 
       builderEl.querySelectorAll('[data-plan-preset]').forEach((b) => {
         b.onclick = () => {
           state.planPreset = b.dataset.planPreset;
-          if (state.planPreset === 'alternate') {
+          if (state.planPreset === 'monthly') {
+            state.selectedMeals = { breakfast: true, lunch: true, dinner: true };
+          } else if (state.planPreset === 'alternate') {
             state.customDays = ['Mon', 'Wed', 'Fri', 'Sun'];
           } else if (state.planPreset === 'friday_night') {
             state.customDays = ['Fri'];
-            state.customSlot = 'dinner';
+            state.selectedMeals = { breakfast: false, lunch: false, dinner: true };
           }
           renderPlanView();
         };
@@ -1571,10 +1622,26 @@
         };
       });
 
-      builderEl.querySelectorAll('[data-custom-slot]').forEach((b) => {
+      builderEl.querySelectorAll('[data-meal-toggle]').forEach((b) => {
         b.onclick = () => {
-          state.customSlot = b.dataset.customSlot;
+          const key = b.dataset.mealToggle;
+          const activeCount = Object.values(state.selectedMeals).filter(Boolean).length;
+          if (state.selectedMeals[key] && activeCount <= 1) {
+            showToast('Keep at least 1 meal active in your plan!');
+            return;
+          }
+          state.selectedMeals[key] = !state.selectedMeals[key];
           renderPlanView();
+        };
+      });
+
+      builderEl.querySelectorAll('[data-meal-time]').forEach((inp) => {
+        inp.onchange = () => {
+          const key = inp.dataset.mealTime;
+          if (inp.value) {
+            state.mealTimes[key] = inp.value;
+            renderPlanView();
+          }
         };
       });
     }
@@ -1628,8 +1695,22 @@
     `;
 
     document.getElementById('monthly-savings-summary').innerHTML = `
-      <div style="display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 6px;">
-        <span>${meta.shortTag} Regular Cost (${isVeg ? 'Veg' : 'Non-Veg'} • ${meta.slotLabel})</span>
+      ${
+        skippedMealsCut > 0
+          ? `
+        <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255,255,255,0.68); margin-bottom: 4px;">
+          <span>Full-Day Cost (B + L + D • ${meta.shortTag})</span>
+          <span style="text-decoration: line-through;">₹${fullDayMonthly.toLocaleString('en-IN')}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #fde68a; font-weight: 700; margin-bottom: 6px;">
+          <span>Skipped Meal Price Cut (${meta.skippedNames.join(' & ')} skipped)</span>
+          <span>− ₹${skippedMealsCut.toLocaleString('en-IN')}</span>
+        </div>
+      `
+          : ''
+      }
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 6px;">
+        <span>Selected Meals Cost (${meta.activeNames.join(' + ')} • ${meta.shortTag})</span>
         <span style="text-decoration: line-through;">₹${regularMonthly.toLocaleString('en-IN')}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 4px;">
@@ -1643,14 +1724,14 @@
       <div style="border-top: 1px solid rgba(255,255,255,0.18); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
           <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #fde68a; font-weight: 800;">
-            AI Automatically Reduced ₹${totalSaved.toLocaleString('en-IN')} / Month
+            Total Cut &amp; Savings: ₹${(skippedMealsCut + totalSaved).toLocaleString('en-IN')} / Month
           </div>
           <div style="font-size: 21px; font-weight: 800;">
             ₹${netMonthly.toLocaleString('en-IN')} <span style="font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.75);">/ mo (₹${netWeekly.toLocaleString('en-IN')}/wk)</span>
           </div>
         </div>
         <button type="button" class="btn-orange" id="subscribe-monthly-btn">
-          Activate ${state.planPreset === 'friday_night' ? 'Friday Night' : state.planPreset === 'alternate' ? 'Alternate-Days' : state.planPreset === 'custom' ? 'Custom' : 'Monthly'} Plan
+          Activate ${meta.activeNames.join(' + ')} Plan
         </button>
       </div>
     `;
@@ -1664,11 +1745,12 @@
       renderPlanView();
     };
     document.getElementById('subscribe-monthly-btn').onclick = () => {
+      const timeSummary = meta.activeKeys.map((k) => `${k[0].toUpperCase()}@${formatTime12h(state.mealTimes[k])}`).join(', ');
       addToBag({
-        id: `sub-${state.planPreset}-${state.dietMode}-${meta.days.join('')}-${meta.slot}`,
-        name: `${meta.presetLabel} — ${isVeg ? 'Veg' : 'Non-Veg'} (${state.proteinTarget}g P)`,
+        id: `sub-${state.planPreset}-${state.dietMode}-${meta.days.join('')}-${meta.activeKeys.join('')}`,
+        name: `${meta.presetLabel} (${meta.activeNames.join(' + ')} • ${timeSummary})`,
         price: netMonthly,
-        tag: `AI Auto-Reduced ₹${totalSaved}`
+        tag: `Saved ₹${skippedMealsCut + totalSaved}`
       });
     };
 
