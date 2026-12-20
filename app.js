@@ -1131,7 +1131,24 @@
         slotMult,
         mealShares: MEAL_SHARES,
         aiSubPct: 20,
-        aiSubReason: 'AI auto-reduces 20% for 30-day continuous subscription'
+        aiSubReason: '20% off auto-applied for 30-day continuous subscription'
+      };
+    }
+    if (state.planPreset === 'weekly_daily') {
+      return {
+        presetLabel: 'Weekly Daily Plan (7 Days / Week)',
+        shortTag: '7 Days / Week (28d/mo)',
+        days: ALL_DAYS,
+        daysPerMonth: 28,
+        activeKeys,
+        skippedKeys,
+        activeNames,
+        skippedNames,
+        slotLabel,
+        slotMult,
+        mealShares: MEAL_SHARES,
+        aiSubPct: 18,
+        aiSubReason: '18% off auto-applied for weekly daily subscription'
       };
     }
     if (state.planPreset === 'alternate') {
@@ -1148,34 +1165,14 @@
         slotMult,
         mealShares: MEAL_SHARES,
         aiSubPct: 16,
-        aiSubReason: 'AI auto-reduces 16% for recurring alternate-day subscription'
+        aiSubReason: '16% off auto-applied for weekly alternate-day subscription'
       };
     }
-    if (state.planPreset === 'friday_night') {
-      return {
-        presetLabel: 'Every Friday Night Plan (4 Fridays / Month)',
-        shortTag: 'Every Fri (4x/mo)',
-        days: ['Fri'],
-        daysPerMonth: 4,
-        activeKeys,
-        skippedKeys,
-        activeNames,
-        skippedNames,
-        slotLabel,
-        slotMult,
-        mealShares: MEAL_SHARES,
-        aiSubPct: 14,
-        aiSubReason: 'AI auto-reduces 14% + zero delivery for recurring Friday Night subscription'
-      };
-    }
-    const chosen = state.customDays.length ? state.customDays : ['Mon', 'Wed', 'Fri'];
-    const daysPerMonth = Math.min(30, chosen.length * 4);
-    const aiSubPct = Math.min(20, 11 + chosen.length);
     return {
-      presetLabel: `Custom Weekly Plan (${chosen.join(', ')})`,
-      shortTag: `${chosen.length} Days/Wk (${daysPerMonth}d/mo)`,
-      days: chosen,
-      daysPerMonth,
+      presetLabel: 'Every Friday Night Plan (4 Fridays / Month)',
+      shortTag: 'Every Fri (4x/mo)',
+      days: ['Fri'],
+      daysPerMonth: 4,
       activeKeys,
       skippedKeys,
       activeNames,
@@ -1183,8 +1180,8 @@
       slotLabel,
       slotMult,
       mealShares: MEAL_SHARES,
-      aiSubPct,
-      aiSubReason: `AI auto-reduces ${aiSubPct}% based on your ${chosen.length} days/week recurring subscription`
+      aiSubPct: 14,
+      aiSubReason: '14% off + zero surge auto-applied for recurring Friday Night subscription'
     };
   }
 
@@ -1450,7 +1447,7 @@
     const dMeal = recommended.find((x) => x.slotLabel === 'Dinner') || recommended[2];
 
     const planHeadEl = document.getElementById('plan-schedule-heading');
-    if (planHeadEl) planHeadEl.textContent = `AI ${meta.presetLabel}`;
+    if (planHeadEl) planHeadEl.textContent = `${meta.presetLabel}`;
     const planDescEl = document.getElementById('plan-schedule-desc');
     if (planDescEl) {
       planDescEl.textContent = `Active cadence: ${meta.days.join(', ')} • ${meta.slotLabel} — delivered at your chosen daily times:`;
@@ -1458,7 +1455,7 @@
     document.getElementById('monthly-total-protein-pill').textContent =
       `${Math.round(state.proteinTarget * meta.slotMult * meta.daysPerMonth).toLocaleString('en-IN')} g protein / mo`;
     const aiAutoPill = document.getElementById('ai-auto-off-pill');
-    if (aiAutoPill) aiAutoPill.textContent = `AI Auto-Reduces ${meta.aiSubPct}% OFF`;
+    if (aiAutoPill) aiAutoPill.textContent = `${meta.aiSubPct}% Subscription Off`;
 
     const mealLookup = {
       breakfast: { label: 'Breakfast', meal: bMeal },
@@ -1512,16 +1509,13 @@
       `
     ).join('');
 
-    // 6. Customisable Plan Builder (Presets + Days + Breakfast/Lunch/Dinner Toggles & Daily Delivery Times)
+    // 6. Customisable Plan Builder (Monthly / Weekly Daily / Weekly Alternate / Every Friday Night + B/L/D & Times)
     const presets = [
-      { id: 'monthly', label: 'Monthly (All 30d)', sub: '20% AI Off' },
-      { id: 'alternate', label: 'Weekly Alternate Days', sub: 'Mon/Wed/Fri/Sun • 16% Off' },
-      { id: 'friday_night', label: 'Every Friday Night', sub: 'Fri Dinner • 14% Off' },
-      { id: 'custom', label: 'Customise Days', sub: 'Pick Any Days' }
+      { id: 'monthly', label: 'Monthly (All 30d)', sub: '20% Off' },
+      { id: 'weekly_daily', label: 'Weekly — Daily', sub: 'All 7 Days • 18% Off' },
+      { id: 'alternate', label: 'Weekly — Alternate', sub: 'Mon/Wed/Fri/Sun • 16% Off' },
+      { id: 'friday_night', label: 'Every Friday Night', sub: 'Fri Dinner • 14% Off' }
     ];
-
-    const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const showDayPicker = state.planPreset === 'custom' || state.planPreset === 'alternate';
 
     const mealControls = [
       { key: 'breakfast', label: 'Breakfast', icon: '🌅' },
@@ -1544,19 +1538,6 @@
             )
             .join('')}
         </div>
-        ${
-          showDayPicker
-            ? `
-          <div class="custom-days-strip">
-            <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 4px;">Days:</span>
-            ${ALL_DAYS.map((d) => {
-              const active = meta.days.includes(d);
-              return `<button type="button" class="day-chip-btn ${active ? 'active' : ''}" data-custom-day="${d}">${d}</button>`;
-            }).join('')}
-          </div>
-        `
-            : ''
-        }
         <div class="meal-time-box">
           <div style="font-size: 11.5px; font-weight: 800; color: var(--text-secondary); margin-bottom: 6px;">
             Customise Meals &amp; Daily Delivery Time (Uncheck any meal to skip &amp; cut its price):
@@ -1595,28 +1576,10 @@
       builderEl.querySelectorAll('[data-plan-preset]').forEach((b) => {
         b.onclick = () => {
           state.planPreset = b.dataset.planPreset;
-          if (state.planPreset === 'monthly') {
+          if (state.planPreset === 'monthly' || state.planPreset === 'weekly_daily') {
             state.selectedMeals = { breakfast: true, lunch: true, dinner: true };
-          } else if (state.planPreset === 'alternate') {
-            state.customDays = ['Mon', 'Wed', 'Fri', 'Sun'];
           } else if (state.planPreset === 'friday_night') {
-            state.customDays = ['Fri'];
             state.selectedMeals = { breakfast: false, lunch: false, dinner: true };
-          }
-          renderPlanView();
-        };
-      });
-
-      builderEl.querySelectorAll('[data-custom-day]').forEach((b) => {
-        b.onclick = () => {
-          const day = b.dataset.customDay;
-          state.planPreset = 'custom';
-          if (state.customDays.includes(day)) {
-            if (state.customDays.length > 1) {
-              state.customDays = state.customDays.filter((x) => x !== day);
-            }
-          } else {
-            state.customDays = [...state.customDays, day];
           }
           renderPlanView();
         };
@@ -1650,7 +1613,7 @@
       <div class="toggle-option-card ${state.useMonthlySub ? 'selected' : ''}" id="toggle-sub-card">
         <div>
           <div style="font-weight: 800; font-size: 14px;">
-            AI Automatic Subscription Deduction (${meta.aiSubPct}% OFF Auto-Applied)
+            Subscription Discount (${meta.aiSubPct}% OFF Auto-Applied)
           </div>
           <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
             ${meta.aiSubReason} across BowlCo, FitTiffin &amp; Tandoor &amp; Greens.
@@ -1714,7 +1677,7 @@
         <span style="text-decoration: line-through;">₹${regularMonthly.toLocaleString('en-IN')}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 4px;">
-        <span>AI Auto-Reduced Subscription (${meta.aiSubPct}% Off)</span>
+        <span>Subscription Discount (${meta.aiSubPct}% Off)</span>
         <span>− ₹${subDiscount.toLocaleString('en-IN')}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6ee7b7; margin-bottom: 12px;">
