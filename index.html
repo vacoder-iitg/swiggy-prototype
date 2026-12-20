@@ -81,12 +81,6 @@
           <span>1,450 Pts</span>
         </button>
 
-        <button type="button" class="mcp-header-pill" id="open-mcp-drawer-btn" title="Swiggy MCP Connection & Live Tool Trace">
-          <span class="mcp-dot" id="mcp-status-dot" aria-hidden="true"></span>
-          <span>Swiggy MCP</span>
-          <span class="mcp-count-badge" id="mcp-call-count">0</span>
-        </button>
-
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch to Dark Mode">
           🌙 <span>Dark</span>
         </button>
@@ -719,77 +713,6 @@
     <div id="cart-footer" style="padding: 16px 20px; border-top: 1px solid var(--border-subtle);"></div>
   </aside>
 
-  <!-- Slide-Over Swiggy MCP Inspector & OAuth 2.1 Connection Drawer -->
-  <div class="drawer-backdrop" id="mcp-drawer-backdrop"></div>
-  <aside class="cart-drawer mcp-drawer" id="mcp-drawer" aria-label="Swiggy MCP Connection & Live Trace">
-    <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <h3 style="font-size: 16px; font-weight: 800;">⚡ Swiggy MCP Bridge</h3>
-          <span class="pill-green" id="mcp-mode-pill" style="font-size: 10.5px;">Sandbox MCP</span>
-        </div>
-        <span style="font-size: 11.5px; color: var(--text-secondary);">mcp.swiggy.com/food &amp; mcp.swiggy.com/im</span>
-      </div>
-      <button type="button" id="close-mcp-btn" style="font-size: 19px; font-weight: 800; color: var(--text-secondary); padding: 4px 8px;">✕</button>
-    </div>
-
-    <div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
-      <!-- Live OAuth 2.1 / Bearer Token Connect -->
-      <div class="mcp-panel-box">
-        <div style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Connect Live Swiggy MCP (OAuth 2.1 + PKCE)</div>
-        <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.45;">
-          Works on <code>http://localhost:8080</code> without approval. Connect via Swiggy OAuth 2.1 (phone + OTP) or paste a 5-day <code>mcp:tools</code> Bearer token, or run directly in Sandbox MCP mode.
-        </p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-          <button type="button" class="btn-orange" id="mcp-oauth-btn" style="font-size: 12px; padding: 8px 12px;">
-            🔐 Connect Swiggy OAuth 2.1
-          </button>
-          <button type="button" class="btn-outline" id="mcp-run-journey-btn" style="font-size: 12px; padding: 8px 12px;">
-            ▶ Run Full MCP Journey
-          </button>
-        </div>
-        <div style="display: flex; gap: 6px;">
-          <input
-            type="password"
-            id="mcp-token-input"
-            placeholder="Or paste Swiggy MCP Bearer token..."
-            style="flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong); font-size: 12px;"
-          />
-          <button type="button" class="btn-outline" id="mcp-connect-token-btn" style="font-size: 11.5px; padding: 7px 10px;">
-            Connect
-          </button>
-        </div>
-        <div id="mcp-auth-feedback" style="font-size: 11.5px; margin-top: 6px; color: var(--text-secondary);"></div>
-      </div>
-
-      <!-- Connected Tool Catalogue -->
-      <div class="mcp-panel-box">
-        <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">Active Swiggy MCP Capabilities Used</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px;">
-          <span class="mcp-tool-chip">food:get_addresses</span>
-          <span class="mcp-tool-chip">food:get_food_orders</span>
-          <span class="mcp-tool-chip">food:search_restaurants</span>
-          <span class="mcp-tool-chip">food:search_menu</span>
-          <span class="mcp-tool-chip">food:fetch_food_coupons</span>
-          <span class="mcp-tool-chip">food:apply_food_coupon</span>
-          <span class="mcp-tool-chip">food:update_food_cart</span>
-          <span class="mcp-tool-chip">food:place_food_order</span>
-          <span class="mcp-tool-chip im">im:search_products</span>
-          <span class="mcp-tool-chip im">im:update_cart</span>
-        </div>
-      </div>
-
-      <!-- Live JSON-RPC 2.0 Tool Call Log -->
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <strong style="font-size: 12.5px;">Live JSON-RPC Tool Calls (<span id="mcp-trace-count">0</span>)</strong>
-          <span style="font-size: 11px; color: var(--text-muted);">structuredContent + content</span>
-        </div>
-        <div id="mcp-trace-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>
-    </div>
-  </aside>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Hidden Preloaded Assets so Canvas & Meal Tiers Render with Zero Network Delay -->
@@ -802,7 +725,6 @@
   </div>
 
   <script src="./fudai-engine.js"></script>
-  <script src="./swiggy-mcp-client.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
