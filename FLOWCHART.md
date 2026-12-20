@@ -25,8 +25,8 @@ flowchart TD
     P1A --> P1B["Background ICMR-NIN & IFCT Engine\nBalances Protein, Fat ≤30%, Fibre, Sugar ≤25g"]
     P1B --> P1C["Live '99% Balanced' Score\n+ 'i' Info Breakdown Popover"]
     P1B --> P1D["Auto-Ranked Swiggy Meals\n+ Instamart Essentials (10-12 min)"]
-    P1B --> P1E["Customise Recurring Plan\nMonthly / Alternate Days / Every Friday Night / Custom"]
-    P1E --> P1F["AI Auto-Subscription Deduction\n12%-20% Off + 8%-11% Bulk/Friday Perk"]
+    P1B --> P1E["Recurring Plan & Meal/Time Customiser\nMonthly (30d) / Weekly Daily (7d) / Weekly Alternate / Every Friday Night\n+ Breakfast / Lunch / Dinner Toggles & Daily Delivery Times"]
+    P1E --> P1F["Automatic Skipped-Meal Price Cut\n+ Subscription Savings (14%-20% Off) + Bulk/Friday Perk (8%-11% Off)"]
 
     %% PANEL 2
     P2 --> P2A["Select Meal + Add 1+ Hostel Friends"]
@@ -42,7 +42,7 @@ flowchart TD
     %% PANEL 4
     P3D --> P4
     P4 --> P4A["Background Habit & Restaurant Matcher\nReads 30+ Days of Daily Meals + Veg/Non-Veg Mode"]
-    P4A --> P4B["Auto-Apply Progressive Streak Offers\nFirst 30d: 65% -> 40% -> 38% -> 36%...\n+ Secondary Healthy Tier (10-15% Off)"]
+    P4A --> P4B["Auto-Apply Capped Streak Offers (<= 4.0% GOV Burn)\nFirst 30d: 65% (up to ₹100) -> 40% (₹75) -> 38% (₹70) -> 36% (₹65)\nMOV ₹270 • Partner Co-Funded + Secondary Tier (10-15% Off)"]
 
     %% CART & CHECKOUT
     P1D --> BAG["Aarav's Swiggy Bag\nSilent food:update_food_cart & im:update_cart"]
@@ -96,14 +96,15 @@ flowchart LR
 
 ## 3. Summary of All Offer & Discount Types in the Prototype
 
-| Offer Category | Where It Appears | Trigger / Condition | Discount Applied Automatically |
+| Offer Category | Where It Appears | Trigger / Condition | Discount / Price Cut Applied Automatically |
 | --- | --- | --- | --- |
 | **30-Day Streak Cycle 1 (Habit-Matched)** | Tab 4 (Rewards Vault) | 30 continuous days of FudAI-verified meal uploads | **65% OFF (up to ₹100 · MOV ₹270 · Partner Co-Funded)** + **₹1,600 OFF** Monthly Pass |
-| **Post-30-Day Progressive Streak Cycles** | Tab 4 (Rewards Vault) | After first 30 days are over (Days 31–60, 61–90, 91–120…) | **40% (up to ₹75) → 38% (up to ₹70) → 36% (up to ₹65)** · MOV ₹270 · Partner Co-Funded (≤ 4.0% GOV burn) |
+| **Post-30-Day Tapered Streak Cycles** | Tab 4 (Rewards Vault) | After first 30 days are over (Days 31–60, 61–90, 91–120…) | **40% (up to ₹75) → 38% (up to ₹70) → 36% (up to ₹65)** · MOV ₹270 · Partner Co-Funded (≤ 4.0% GOV burn) |
 | **Secondary Healthy Catalogue** | Tab 4 (Rewards Vault) | General healthy dishes outside user's daily eating pattern | **10%–15% OFF** (always lower than habit-matched tier) |
-| **Friend-Share Delivery Discount** | Tab 2 (Share with Friends) | Sharing order with 1+ hostel friends (2+ people total) | **60% OFF on Delivery Charge** (shown cleanly on bill) |
-| **Monthly Full Subscription** | Tab 1 (Customise Plan) | All 30 days recurring plan | **20% AI Auto-Off** + **11% Bulk Weekly Crate Off** |
-| **Weekly Alternate Days Plan** | Tab 1 (Customise Plan) | Mon / Wed / Fri / Sun recurring (16 days/mo) | **16% AI Auto-Off** + **11% Bulk Crate Off** |
-| **Every Friday Night Plan** | Tab 1 (Customise Plan) | 4 Friday night dinners / month | **14% AI Auto-Off** + **8% Friday Zero-Surge Perk** |
-| **Custom Days & Slot Plan** | Tab 1 (Customise Plan) | User picks any Mon–Sun days + Full / Lunch / Dinner | **12%–20% AI Auto-Scaled Off** (scales by days/week) |
+| **Friend-Share Delivery Discount** | Tab 2 (Share with Friends) | Sharing order with 1+ hostel friends (2+ people total) | **60% OFF on Delivery Charge** (`₹40 → ₹16`/person) |
+| **Monthly Plan (All 30 Days)** | Tab 1 (Customise Plan) | All 30 days recurring subscription | **20% Subscription Off** + **11% Bulk Weekly Crate Off** |
+| **Weekly — Daily Plan (7 Days/Wk)** | Tab 1 (Customise Plan) | 7 days/week recurring subscription (28d/mo) | **18% Subscription Off** + **11% Bulk Weekly Crate Off** |
+| **Weekly — Alternate Days Plan** | Tab 1 (Customise Plan) | Mon / Wed / Fri / Sun recurring (16d/mo) | **16% Subscription Off** + **11% Bulk Weekly Crate Off** |
+| **Every Friday Night Plan** | Tab 1 (Customise Plan) | 4 Friday night dinners / month | **14% Subscription Off** + **8% Friday Zero-Surge Perk** |
+| **Skipped-Meal Automatic Price Cut** | Tab 1 (Meal & Time Customiser) | Unchecking Breakfast (26%), Lunch (39%), or Dinner (35%) | **Full price of skipped meal(s) cut automatically** + custom daily delivery time per active meal |
 | **Swiggy Home Restaurant Offers** | Swiggy Home UI | Standard restaurant promos (`ITEMS AT ₹129`, `50% OFF`, etc.) | Applied on standard Swiggy restaurant cards |
