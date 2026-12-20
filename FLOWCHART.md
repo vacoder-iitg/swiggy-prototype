@@ -78,8 +78,8 @@ flowchart LR
 
     subgraph DiscountTier ["4. Automatic Progressive Discount"]
         T1["Calculate Upload Cycle\ncycleIndex = floor((totalUploadDays - 1) / 30)"]
-        T2["Cycle 1 (First 30 Days): 65% OFF\n+ ₹1,600 Monthly Pass Grant"]
-        T3["Cycle 2 (Days 31-60): 40% OFF\nCycle 3 (Days 61-90): 38% OFF\nCycle 4 (Days 91-120): 36% OFF\n(-2% per cycle, floor 20%)"]
+        T2["Cycle 1 (First 30 Days):\n65% OFF (up to ₹100 · MOV ₹270 · Partner Co-Funded)\n+ ₹1,600 Monthly Pass Grant"]
+        T3["Cycle 2 (Days 31-60): 40% OFF (up to ₹75)\nCycle 3 (Days 61-90): 38% OFF (up to ₹70)\nCycle 4 (Days 91-120): 36% OFF (up to ₹65)\nLocks Swiggy Burn <= 4.0% GOV"]
         T4["Non-Habit Healthy Meals:\nLower Secondary Tier (10%-15% OFF)"]
     end
 
@@ -98,8 +98,8 @@ flowchart LR
 
 | Offer Category | Where It Appears | Trigger / Condition | Discount Applied Automatically |
 | --- | --- | --- | --- |
-| **30-Day Streak Cycle 1 (Habit-Matched)** | Tab 4 (Rewards Vault) | 30 continuous days of FudAI-verified meal uploads | **65% OFF** at auto-matched nearby restaurants + **₹1,600 OFF** Monthly Pass |
-| **Post-30-Day Progressive Streak Cycles** | Tab 4 (Rewards Vault) | After first 30 days are over (Days 31–60, 61–90, 91–120…) | **40% OFF → 38% OFF → 36% OFF…** (−2% each 30-day cycle, min 20%) |
+| **30-Day Streak Cycle 1 (Habit-Matched)** | Tab 4 (Rewards Vault) | 30 continuous days of FudAI-verified meal uploads | **65% OFF (up to ₹100 · MOV ₹270 · Partner Co-Funded)** + **₹1,600 OFF** Monthly Pass |
+| **Post-30-Day Progressive Streak Cycles** | Tab 4 (Rewards Vault) | After first 30 days are over (Days 31–60, 61–90, 91–120…) | **40% (up to ₹75) → 38% (up to ₹70) → 36% (up to ₹65)** · MOV ₹270 · Partner Co-Funded (≤ 4.0% GOV burn) |
 | **Secondary Healthy Catalogue** | Tab 4 (Rewards Vault) | General healthy dishes outside user's daily eating pattern | **10%–15% OFF** (always lower than habit-matched tier) |
 | **Friend-Share Delivery Discount** | Tab 2 (Share with Friends) | Sharing order with 1+ hostel friends (2+ people total) | **60% OFF on Delivery Charge** (shown cleanly on bill) |
 | **Monthly Full Subscription** | Tab 1 (Customise Plan) | All 30 days recurring plan | **20% AI Auto-Off** + **11% Bulk Weekly Crate Off** |
