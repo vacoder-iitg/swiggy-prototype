@@ -569,31 +569,40 @@
     return log;
   }
 
-  // Automatic Progressive Discount Schedule:
-  // First 30 days of uploading -> 65% OFF
-  // After 30 days are over -> 40% OFF, then 38% OFF, then 36% OFF, etc. (floor 20%)
+  // Automatic Progressive Discount Schedule with Explicit Caps & Co-Funding:
+  // Locks Swiggy burn at <= 4.0% GOV via tapered caps (₹100 -> ₹75 -> ₹70 -> ₹65), MOV ₹270 & Partner Co-Funding
   function getStreakDiscountSchedule(uploadDays) {
     const effectiveDays = Math.max(1, uploadDays);
     const cycleIndex = Math.floor((effectiveDays - 1) / 30); // 0 = Days 1..30, 1 = Days 31..60, 2 = Days 61..90...
+    const mov = 270;
+    const fundingLabel = 'Partner Co-Funded';
     let activePct;
+    let maxCap;
     if (cycleIndex === 0) {
       activePct = 65;
+      maxCap = 100;
     } else {
       activePct = Math.max(20, 40 - (cycleIndex - 1) * 2);
+      maxCap = Math.max(45, 75 - (cycleIndex - 1) * 5); // ₹75 -> ₹70 -> ₹65...
     }
     const nextPct = cycleIndex === 0 ? 40 : Math.max(20, activePct - 2);
+    const nextCap = cycleIndex === 0 ? 75 : Math.max(45, maxCap - 5);
+    const offerBadge = `${activePct}% OFF (up to ₹${maxCap} · MOV ₹${mov} · ${fundingLabel})`;
     const cycleLabel =
       cycleIndex === 0
-        ? 'First 30-Day Cycle (65% OFF)'
-        : cycleIndex === 1
-          ? 'Post-30 Days • Cycle 2 (40% OFF)'
-          : `Cycle ${cycleIndex + 1} (${activePct}% OFF)`;
+        ? `First 30 Days • ${activePct}% OFF (up to ₹${maxCap})`
+        : `Cycle ${cycleIndex + 1} • ${activePct}% OFF (up to ₹${maxCap})`;
 
     return {
       cycleIndex,
       cycleNumber: cycleIndex + 1,
       activePct,
       nextPct,
+      maxCap,
+      nextCap,
+      mov,
+      fundingLabel,
+      offerBadge,
       cycleLabel
     };
   }
@@ -608,7 +617,7 @@
     return 'paneer_dal';
   }
 
-  // Background engine: takes user's daily meal data -> finds best nearby restaurant -> applies 65/40/38% discount
+  // Background engine: takes user's daily meal data -> finds best nearby restaurant -> applies capped 65/40/38% discount
   function computeBackgroundDailyMealOffers() {
     const schedule = getStreakDiscountSchedule(state.totalUploadDays);
     const pct = schedule.activePct;
@@ -670,19 +679,19 @@
 
       if (bestMatch) {
         usedItemIds.add(bestMatch.item.id);
-        const origPrice = bestMatch.item.basePrice;
-        const offerPrice = Math.max(39, Math.round(origPrice * (1 - pct / 100)));
-        const saved = origPrice - offerPrice;
+        const origPrice = Math.max(schedule.mov, bestMatch.item.basePrice);
+        const saved = Math.min(Math.round(origPrice * (pct / 100)), schedule.maxCap);
+        const offerPrice = Math.max(49, origPrice - saved);
         matchedOffers.push({
           id: `auto-offer-${bestMatch.item.id}-c${schedule.cycleNumber}`,
-          ribbon: `FLAT ${pct}% OFF • ${idx === 0 ? '#1 Daily Meal Match' : 'Daily Habit Match'}`,
+          ribbon: `${schedule.offerBadge}`,
           name: bestMatch.item.dishName,
           restaurant: bestMatch.rest.restaurant,
           distanceLabel: `${bestMatch.rest.distanceKm} km away • ${bestMatch.rest.etaMins} mins • ★ ${bestMatch.rest.rating}`,
           why: `Auto-matched from your daily "${habit.sampleName}" intake to the best nearby restaurant serving this meal.`,
           origPrice,
           offerPrice,
-          savingsLabel: `Save ₹${saved} (${pct}% OFF • Auto-applied)`
+          savingsLabel: `Save ₹${saved} (Capped at ₹${schedule.maxCap} · MOV ₹${schedule.mov} · ${schedule.fundingLabel})`
         });
       }
     });
@@ -2412,10 +2421,10 @@
           <div style="max-width: 700px;">
             <span class="pill-orange">🔒 29 / 30 Continuous Days Uploaded</span>
             <h2 style="font-size: 21px; font-weight: 800; margin: 6px 0 4px;">
-              1 More FudAI Photo Analysis Away from Automatic 65% OFF Nearby Restaurant Offers!
+              1 More FudAI Scan Away from 65% OFF (up to ₹100 · MOV ₹270 · Partner Co-Funded)!
             </h2>
             <p style="font-size: 13.5px;">
-              You have uploaded and analyzed your meals for <strong>29 continuous days (1,450 NutriPoints)</strong>. Upload today’s meal photo in <strong>Panel 3 (FudAI)</strong> to unlock <strong>65% OFF</strong> on the best nearby restaurants matching your daily meals (auto-adjusting to 40%, 38%, 36% in subsequent 30-day cycles).
+              You have logged meals for <strong>29 continuous days (1,450 NutriPoints)</strong>. Upload today’s meal photo in <strong>Tab 3 (FudAI)</strong> to unlock <strong>65% OFF (up to ₹100 · MOV ₹270 · Partner Co-Funded)</strong> on nearby restaurants matching your daily meals — tapering cleanly across 30-day cycles (<strong>₹100 → ₹75 → ₹70</strong> cap).
             </p>
           </div>
           <button type="button" class="btn-orange" id="go-upload-from-vault-btn">
@@ -2426,10 +2435,10 @@
       document.getElementById('go-upload-from-vault-btn').onclick = () => switchTab('fudai');
     } else {
       const cycleButtons = [
-        { days: 30, label: 'First 30 Days (65%)' },
-        { days: 45, label: 'Post-30 Days (40%)' },
-        { days: 75, label: 'Cycle 3 (38%)' },
-        { days: 105, label: 'Cycle 4 (36%)' }
+        { days: 30, label: 'First 30d: 65% (up to ₹100)' },
+        { days: 45, label: 'Cycle 2: 40% (up to ₹75)' },
+        { days: 75, label: 'Cycle 3: 38% (up to ₹70)' },
+        { days: 105, label: 'Cycle 4: 36% (up to ₹65)' }
       ]
         .map((c) => {
           const isCur = getStreakDiscountSchedule(c.days).cycleNumber === schedule.cycleNumber;
@@ -2440,21 +2449,22 @@
       vaultHero.innerHTML = `
         <div class="huge-offer-hero unlocked">
           <div style="max-width: 720px;">
-            <span class="mega-discount-ribbon">🎉 ${state.totalUploadDays} DAYS LOGGED • ${schedule.cycleLabel.toUpperCase()}</span>
-            <h2 style="font-size: 22px; font-weight: 800; margin: 8px 0 4px;">
-              Auto-Matched Nearby Restaurant Offers (${schedule.activePct}% OFF Active)
+            <span class="mega-discount-ribbon">🎉 ${state.totalUploadDays} DAYS LOGGED • ${schedule.offerBadge.toUpperCase()}</span>
+            <h2 style="font-size: 21px; font-weight: 800; margin: 8px 0 4px;">
+              ${schedule.offerBadge}
             </h2>
             <p style="font-size: 13.5px; color: rgba(255,255,255,0.85);">
-              In the background, NutriAI read your daily meals, found the best nearby restaurants serving those exact or similar dishes, and applied <strong>FLAT ${schedule.activePct}% OFF</strong> automatically. Next 30-day cycle adjusts to <strong>${schedule.nextPct}% OFF</strong>.
+              Auto-matched from your daily meals to the best nearby restaurants. Caps taper cleanly across 30-day cycles (<strong>₹100 → ₹75 → ₹70</strong>) with Partner Co-Funding to keep Swiggy burn locked at <strong>≤ 4.0% GOV</strong>. Next cycle: <strong>${schedule.nextPct}% OFF (up to ₹${schedule.nextCap})</strong>.
             </p>
             <div class="cycle-step-bar" aria-label="Streak Cycle Discount Preview">
               ${cycleButtons}
             </div>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 11px; text-transform: uppercase; color: #fde68a; font-weight: 800;">Active Auto-Discount</div>
-            <div style="font-size: 28px; font-weight: 800; color: #6ee7b7;">${schedule.activePct}% OFF</div>
-            <div style="font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px;">Next cycle: ${schedule.nextPct}% OFF</div>
+            <div style="font-size: 11px; text-transform: uppercase; color: #fde68a; font-weight: 800;">${schedule.fundingLabel}</div>
+            <div style="font-size: 26px; font-weight: 800; color: #6ee7b7;">${schedule.activePct}% OFF</div>
+            <div style="font-size: 11.5px; color: #fde68a; font-weight: 700;">Up to ₹${schedule.maxCap} · MOV ₹${schedule.mov}</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px;">Next: ${schedule.nextPct}% (up to ₹${schedule.nextCap})</div>
           </div>
         </div>
       `;
@@ -2484,7 +2494,7 @@
       : 'Day 30 Status: <strong>Awaiting today’s photo upload &amp; FudAI protein analysis</strong>.';
 
     document.getElementById('thirty-day-fingerprint-box').innerHTML = `
-      <div><strong>Auto-Tier Rule:</strong> First 30 days → <strong>65% OFF</strong> • After 30 days → <strong>40% → 38% → 36%…</strong> automatically in the background.</div>
+      <div><strong>Tapered Cap &amp; Co-Funding Rule:</strong> Cycle 1 → <strong>65% OFF (up to ₹100)</strong> • Cycle 2 → <strong>40% (up to ₹75)</strong> • Cycle 3 → <strong>38% (up to ₹70)</strong> • MOV ₹270 · Partner Co-Funded (≤4.0% GOV burn).</div>
       <div style="margin-top: 4px; color: var(--text-secondary);">${latestProteinNote}</div>
     `;
 
@@ -2522,11 +2532,11 @@
 
     const megaSubEl = document.getElementById('mega-offers-subtitle');
     if (megaSubEl) {
-      megaSubEl.innerHTML = `Auto-matched from your daily meals to the best nearby restaurants — currently applying <strong>FLAT ${schedule.activePct}% OFF</strong> (${schedule.cycleLabel}; next cycle: ${schedule.nextPct}% OFF):`;
+      megaSubEl.innerHTML = `Auto-matched from your daily meals to the best nearby restaurants — <strong>${schedule.offerBadge}</strong> (next 30-day cycle: ${schedule.nextPct}% OFF up to ₹${schedule.nextCap}):`;
     }
 
     document.getElementById('mega-tier-status-pill').textContent = unlocked
-      ? `🎉 UNLOCKED • FLAT ${schedule.activePct}% OFF Active`
+      ? `🎉 UNLOCKED • ${schedule.offerBadge}`
       : '🔒 Complete Day 30 in Tab 3 to Unlock';
 
     // Huge Personalised Offers Grid (Dynamically matched to best nearby restaurants)
