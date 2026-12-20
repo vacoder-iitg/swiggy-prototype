@@ -108,3 +108,56 @@ flowchart LR
 | **Every Friday Night Plan** | Tab 1 (Customise Plan) | 4 Friday night dinners / month | **14% Subscription Off** + **8% Friday Zero-Surge Perk** |
 | **Skipped-Meal Automatic Price Cut** | Tab 1 (Meal & Time Customiser) | Unchecking Breakfast (26%), Lunch (39%), or Dinner (35%) | **Full price of skipped meal(s) cut automatically** + custom daily delivery time per active meal |
 | **Swiggy Home Restaurant Offers** | Swiggy Home UI | Standard restaurant promos (`ITEMS AT ₹129`, `50% OFF`, etc.) | Applied on standard Swiggy restaurant cards |
+
+---
+
+## 4. How Swiggy MCP Is Actually Used (Silent Background Architecture)
+
+To keep the consumer UI 100% clean (zero developer/MCP buttons), **Swiggy MCP runs silently in the background** via our local bridge ([`swiggy-mcp-bg.js`](swiggy-mcp-bg.js) → [`server.js`](server.js) `/api/mcp/call`).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant UI as Student NutriAI UI (swiggy-mcp-bg.js)
+    participant Bridge as Backend MCP Proxy (server.js)
+    participant FoodMCP as Swiggy Food MCP (mcp.swiggy.com/food)
+    participant ImMCP as Swiggy Instamart MCP (mcp.swiggy.com/im)
+    participant AI as ICMR + FudAI + Offer Engine
+
+    UI->>Bridge: Silent boot (on app load / diet switch)
+    Bridge->>FoodMCP: food:get_addresses & food:get_food_orders
+    FoodMCP-->>Bridge: User coordinates + past order history
+    Bridge->>FoodMCP: food:search_restaurants & food:get_restaurant_menu
+    FoodMCP-->>Bridge: Live nearby restaurants, ratings & menu prices
+    Bridge->>ImMCP: im:search_products (eggs, milk, paneer, curd, oats, sprouts)
+    ImMCP-->>Bridge: Live Instamart SKUs, stock & 10-min prices
+    Bridge-->>UI: Hydrate live restaurants, menu items & Instamart add-ons
+
+    Note over UI,AI: Prototype Fallback: Without a live OAuth token, server.js falls back seamlessly to local campus data so the prototype stays 100% interactive.
+
+    UI->>AI: User adjusts sliders, skips Dinner, or uploads FudAI photo
+    AI->>Bridge: Re-query im:search_products (gap fix) / food:search_restaurants (habit match)
+    Bridge-->>UI: Updated meals, live prices & capped streak discounts
+    UI->>Bridge: User adds items to Swiggy Bag
+    Bridge->>FoodMCP: food:update_food_cart
+    Bridge->>ImMCP: im:update_cart
+    UI->>Bridge: User clicks explicit Confirm Order
+    Bridge->>FoodMCP: food:place_food_order (only after explicit user confirmation)
+```
+
+### Swiggy MCP Tools Mapped to Product Features
+
+| Swiggy MCP Server | Tool Called | Trigger in App | Exact Role in Student NutriAI |
+| --- | --- | --- | --- |
+| **Swiggy Food** | `get_addresses` | App boot (silent) | Resolves hostel/campus delivery coordinates (e.g., IIT Guwahati) for nearby restaurant matching. |
+| **Swiggy Food** | `get_food_orders` | App boot (silent) | Reads past order history to seed daily meal habits & detect ordering patterns. |
+| **Swiggy Food** | `search_restaurants` | Diet switch / Slider change / Tab 4 | Discovers open nearby restaurants matching the student's Veg/Non-Veg preference and daily eating habits. |
+| **Swiggy Food** | `get_restaurant_menu` | Meal ranking & Tab 4 matching | Fetches real menu dishes and live prices so AI can estimate ICMR protein/calories and rank meals. |
+| **Swiggy Instamart** | `search_products` | Tab 1 essentials & Tab 3 FudAI gap-fix | Finds 10–12 min Instamart add-ons (curd, eggs, milk, sprouts, oats) to plug daily protein/fibre gaps or build weekly breakfast crates. |
+| **Swiggy Food & Instamart** | `update_food_cart` / `update_cart` | Clicking `+ Add` / `Activate Plan` | Syncs chosen meals, gap-fix add-ons, or subscription bundles directly into the user's Swiggy Bag. |
+| **Swiggy Food** | `place_food_order` | Explicit Checkout confirmation | Executes the final order only after explicit user confirmation (never autonomous checkout). |
+
+### Prototype vs. Production Pricing Note (Why ₹70/day Breakfast Is Viable)
+- **In this prototype:** Daily meal prices are apportioned from the selected meal bundle (`Breakfast 26%`, `Lunch 39%`, `Dinner 35%`), which lands around **₹70/day for breakfast**, and skipped meals automatically deduct their full share from the monthly total.
+- **In production with live Swiggy MCP:** Prices are **never hardcoded**—they are computed directly from live `get_restaurant_menu` and `im:search_products` responses. When a student sets a tight budget (e.g., `~₹70/day` breakfast), the planner routes **Breakfast to Swiggy Instamart weekly crates** (`im:search_products` — milk, eggs/paneer, oats, bananas, sprouts split across 7 mornings at ₹55–₹75/day with zero daily delivery fee) while **Swiggy Food** (`food:get_restaurant_menu`) fulfils Lunch and Dinner.
+
